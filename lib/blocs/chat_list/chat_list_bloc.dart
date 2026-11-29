@@ -35,51 +35,7 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
   void _onShown(ChatListShownEvent event, Emitter<ChatsListState> emit) async {
     emit(ChatsListLoadingState());
     try {
-      try {
-        final stat = await _statRepository.getAll();
-        if (stat.appLaunchCount <= 1) {
-          if (!_charsRepository.defaultCreated) {
-            final chars = await _charsRepository.getCharacters();
-            if (chars.isEmpty) {
-              final charData = event.getLocalizedChar(Consts.defaultChar);
-              if (charData != null) {
-                final avatar = await rootBundle.load(charData.avatar);
-                final ext = charData.avatar.split('.').last;
-                final avatarPath = await FileTool.saveAvatarBytes(avatar.buffer.asUint8List(), ext);
-                final bg = await rootBundle.load(charData.background);
-                final extBg = charData.background.split('.').last;
-                final backgroundPath = await FileTool.saveBackgroundBytes(
-                  bg.buffer.asUint8List(),
-                  extBg,
-                );
-                final char = await _charsRepository.saveCharacter(
-                  name: charData.name,
-                  title: charData.title,
-                  appearance: charData.description,
-                  personality: charData.personality,
-                  scenario: charData.scenario,
-                  greeting: charData.greeting,
-                  prompt: charData.instructions,
-                  notes: charData.notes,
-                  lorebookIds: [],
-                  isDefault: true,
-                  avatarPath: avatarPath,
-                  backgroundPath: backgroundPath,
-                );
-
-                await _chatsRepository.createNewChat(
-                  char.id,
-                  null,
-                  title: charData.chatTitle,
-                  voice: null,
-                );
-              }
-            }
-          }
-        }
-      } catch (e, st) {
-        AppLogger.error('Create default character error', error: e, stackTrace: st);
-      }
+      await _tryAddDefaultChar(event.getLocalizedChar);
       final chats = await _repository.getChats();
       emit(ChatsListLoadedState(chats));
     } catch (e, st) {
@@ -112,6 +68,48 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.deleteChat, error: e, stackTrace: st));
       emit(currentState.copyWith());
+    }
+  }
+
+  Future<void> _tryAddDefaultChar(
+    ImportedFromAssetsCardData? Function(String name) getLocalizedChar,
+  ) async {
+    try {
+      final char = await _charsRepository.getSystemCharacter();
+      if (char == null) {
+        final charData = getLocalizedChar(Consts.defaultChar);
+        if (charData != null) {
+          final avatar = await rootBundle.load(charData.avatar);
+          final ext = charData.avatar.split('.').last;
+          final avatarPath = await FileTool.saveAvatarBytes(avatar.buffer.asUint8List(), ext);
+          final bg = await rootBundle.load(charData.background);
+          final extBg = charData.background.split('.').last;
+          final backgroundPath = await FileTool.saveBackgroundBytes(bg.buffer.asUint8List(), extBg);
+          final char = await _charsRepository.saveCharacter(
+            name: charData.name,
+            title: charData.title,
+            appearance: charData.description,
+            personality: charData.personality,
+            scenario: charData.scenario,
+            greeting: charData.greeting,
+            prompt: charData.instructions,
+            notes: charData.notes,
+            lorebookIds: [],
+            isDefault: true,
+            avatarPath: avatarPath,
+            backgroundPath: backgroundPath,
+          );
+
+          await _chatsRepository.createNewChat(
+            char.id,
+            null,
+            title: charData.chatTitle,
+            voice: null,
+          );
+        }
+      }
+    } catch (e, st) {
+      AppLogger.error('Create default character error', error: e, stackTrace: st);
     }
   }
 }
