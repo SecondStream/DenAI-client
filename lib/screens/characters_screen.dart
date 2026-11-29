@@ -42,51 +42,53 @@ class CharactersScreen extends StatelessWidget {
             ),
             drawer: const AppDrawer(),
 
-            body: BlocBuilder<CharactersBloc, CharactersState>(
-              builder: (context, state) {
-                if (state is CharactersLoadingState) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+            body: SafeArea(
+              child: BlocBuilder<CharactersBloc, CharactersState>(
+                builder: (context, state) {
+                  if (state is CharactersLoadingState) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                if (state is CharactersErrorState) {
-                  return Center(
-                    child: Text(
-                      AppLocalization.of(context).getError(state.errType, state.error),
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  );
-                }
-
-                if (state is CharactersLoadedState) {
-                  if (state.characters.isEmpty) {
-                    return EmptyPlaceholder(
-                      icon: Icons.no_accounts_outlined,
-                      label: loc.noCharactersMessage,
+                  if (state is CharactersErrorState) {
+                    return Center(
+                      child: Text(
+                        AppLocalization.of(context).getError(state.errType, state.error),
+                        style: const TextStyle(color: Colors.red),
+                      ),
                     );
                   }
 
-                  return GridView.builder(
-                    padding: const EdgeInsets.all(16),
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 220,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
-                      childAspectRatio: 0.68,
-                    ),
-                    itemCount: state.characters.length,
-                    itemBuilder: (context, index) {
-                      final character = state.characters[index];
-                      return CharacterCard(
-                        character: character,
-                        onPressed: (_) => _onChat(context, character),
-                        onEditPressed: (_) => _onEditCharacterPressed(context, character),
+                  if (state is CharactersLoadedState) {
+                    if (state.characters.isEmpty) {
+                      return EmptyPlaceholder(
+                        icon: Icons.no_accounts_outlined,
+                        label: loc.noCharactersMessage,
                       );
-                    },
-                  );
-                }
+                    }
 
-                return const SizedBox();
-              },
+                    return GridView.builder(
+                      padding: const EdgeInsets.all(12),
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 220,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.68,
+                      ),
+                      itemCount: state.characters.length,
+                      itemBuilder: (context, index) {
+                        final character = state.characters[index];
+                        return CharacterCard(
+                          character: character,
+                          onPressed: (_) => _onChat(context, character),
+                          onEditPressed: (_) => _onEditCharacterPressed(context, character),
+                        );
+                      },
+                    );
+                  }
+
+                  return const SizedBox();
+                },
+              ),
             ),
           );
         },

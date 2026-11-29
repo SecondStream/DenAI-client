@@ -62,81 +62,83 @@ class LorebookEntriesScreen extends StatelessWidget {
             ),
           ],
         ),
-        body: BlocBuilder<LorebookEntriesBloc, LorebookEntriesState>(
-          builder: (context, state) {
-            if (state is LorebookEntriesLoadingState) {
-              return const Center(child: CircularProgressIndicator());
-            }
-            if (state is LorebookEntriesErrorState) {
-              return Center(
-                child: Text(state.error, style: const TextStyle(color: Colors.red)),
-              );
-            }
-            if (state is LorebookEntriesLoadedState) {
-              final entries = state.entries;
+        body: SafeArea(
+          child: BlocBuilder<LorebookEntriesBloc, LorebookEntriesState>(
+            builder: (context, state) {
+              if (state is LorebookEntriesLoadingState) {
+                return const Center(child: CircularProgressIndicator());
+              }
+              if (state is LorebookEntriesErrorState) {
+                return Center(
+                  child: Text(state.error, style: const TextStyle(color: Colors.red)),
+                );
+              }
+              if (state is LorebookEntriesLoadedState) {
+                final entries = state.entries;
 
-              if (entries.isEmpty) {
+                if (entries.isEmpty) {
+                  return Column(
+                    children: [
+                      if (!canCreate) LoreUnavailableBanner(),
+                      Expanded(
+                        child: EmptyPlaceholder(
+                          icon: Icons.developer_board_off_outlined,
+                          label: loc.noLorebookEntries,
+                        ),
+                      ),
+                    ],
+                  );
+                }
+
                 return Column(
                   children: [
                     if (!canCreate) LoreUnavailableBanner(),
                     Expanded(
-                      child: EmptyPlaceholder(
-                        icon: Icons.developer_board_off_outlined,
-                        label: loc.noLorebookEntries,
+                      child: ListView.builder(
+                        padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
+                        itemCount: entries.length,
+                        itemBuilder: (context, index) {
+                          final entry = entries[index];
+
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 6),
+                            color: theme.cardColor,
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                                child: Text(
+                                  "#${index + 1}",
+                                  style: TextStyle(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ),
+                              title: Text(
+                                entry.title,
+                                style: const TextStyle(fontWeight: FontWeight.bold),
+                              ),
+                              subtitle: Text(
+                                entry.content,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: theme.hintColor),
+                              ),
+                              trailing: Icon(Icons.chevron_right, color: theme.hintColor, size: 18),
+                              onTap: () =>
+                                  _openEntryEditor(context, bookId, entry, readonly: !canCreate),
+                            ),
+                          );
+                        },
                       ),
                     ),
                   ],
                 );
               }
-
-              return Column(
-                children: [
-                  if (!canCreate) LoreUnavailableBanner(),
-                  Expanded(
-                    child: ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                      itemCount: entries.length,
-                      itemBuilder: (context, index) {
-                        final entry = entries[index];
-
-                        return Card(
-                          margin: const EdgeInsets.symmetric(vertical: 6),
-                          color: theme.cardColor,
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: theme.colorScheme.primary.withValues(alpha: 0.15),
-                              child: Text(
-                                "#${index + 1}",
-                                style: TextStyle(
-                                  color: theme.colorScheme.primary,
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ),
-                            title: Text(
-                              entry.title,
-                              style: const TextStyle(fontWeight: FontWeight.bold),
-                            ),
-                            subtitle: Text(
-                              entry.content,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(color: theme.hintColor),
-                            ),
-                            trailing: Icon(Icons.chevron_right, color: theme.hintColor, size: 18),
-                            onTap: () =>
-                                _openEntryEditor(context, bookId, entry, readonly: !canCreate),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ],
-              );
-            }
-            return const SizedBox();
-          },
+              return const SizedBox();
+            },
+          ),
         ),
       ),
     );

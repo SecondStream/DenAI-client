@@ -42,54 +42,56 @@ class LorebooksScreen extends StatelessWidget {
             ),
             drawer: const AppDrawer(),
 
-            body: BlocBuilder<LorebookListBloc, LorebookListState>(
-              builder: (context, state) {
-                if (state is LorebookListLoadingState) {
-                  return const Center(child: CircularProgressIndicator());
-                }
+            body: SafeArea(
+              child: BlocBuilder<LorebookListBloc, LorebookListState>(
+                builder: (context, state) {
+                  if (state is LorebookListLoadingState) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
 
-                if (state is LorebookListErrorState) {
-                  return Center(
-                    child: Text(
-                      AppLocalization.of(context).getError(state.errType, state.error),
-                      style: const TextStyle(color: Colors.red),
-                    ),
-                  );
-                }
-
-                if (state is LorebookListLoadedState) {
-                  if (state.lorebooks.isEmpty) {
-                    return EmptyPlaceholder(
-                      icon: Icons.font_download_off_outlined,
-                      label: loc.noLorebooksMessage,
+                  if (state is LorebookListErrorState) {
+                    return Center(
+                      child: Text(
+                        AppLocalization.of(context).getError(state.errType, state.error),
+                        style: const TextStyle(color: Colors.red),
+                      ),
                     );
                   }
 
-                  return GridView.builder(
-                    padding: const EdgeInsets.all(16),
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 220,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
-                      childAspectRatio: 0.75,
-                    ),
-                    itemCount: state.lorebooks.length,
-                    itemBuilder: (context, index) {
-                      final lorebook = state.lorebooks[index];
-                      return LorebookCard(
-                        lorebook: lorebook,
-                        onPressed: (_) => context.push(
-                          AppRoutes.loreEntries,
-                          arguments: LorebookEntriesScreenArgs(lorebook.id, lorebook.name),
-                        ),
-                        onEditPressed: (_) => _onEditPressed(context, lorebook),
+                  if (state is LorebookListLoadedState) {
+                    if (state.lorebooks.isEmpty) {
+                      return EmptyPlaceholder(
+                        icon: Icons.font_download_off_outlined,
+                        label: loc.noLorebooksMessage,
                       );
-                    },
-                  );
-                }
+                    }
 
-                return const SizedBox();
-              },
+                    return GridView.builder(
+                      padding: const EdgeInsets.all(12),
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 220,
+                        mainAxisSpacing: 12,
+                        crossAxisSpacing: 12,
+                        childAspectRatio: 0.75,
+                      ),
+                      itemCount: state.lorebooks.length,
+                      itemBuilder: (context, index) {
+                        final lorebook = state.lorebooks[index];
+                        return LorebookCard(
+                          lorebook: lorebook,
+                          onPressed: (_) => context.push(
+                            AppRoutes.loreEntries,
+                            arguments: LorebookEntriesScreenArgs(lorebook.id, lorebook.name),
+                          ),
+                          onEditPressed: (_) => _onEditPressed(context, lorebook),
+                        );
+                      },
+                    );
+                  }
+
+                  return const SizedBox();
+                },
+              ),
             ),
           );
         },

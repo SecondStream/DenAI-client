@@ -40,7 +40,7 @@ class UserCardsScreen extends StatelessWidget {
               ],
             ),
             drawer: const AppDrawer(),
-            body: BlocBuilder<UserCardsListBloc, UserCardsListState>(
+            body: SafeArea(child: BlocBuilder<UserCardsListBloc, UserCardsListState>(
               builder: (context, state) {
                 if (state is UserCardsListLoadingState) {
                   return const Center(child: CircularProgressIndicator());
@@ -63,11 +63,11 @@ class UserCardsScreen extends StatelessWidget {
                     );
                   }
                   return GridView.builder(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(12),
                     gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                       maxCrossAxisExtent: 220,
-                      mainAxisSpacing: 16,
-                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
                       childAspectRatio: 0.68,
                     ),
                     itemCount: state.cards.length,
@@ -83,7 +83,7 @@ class UserCardsScreen extends StatelessWidget {
 
                 return const SizedBox();
               },
-            ),
+            )),
           );
         },
       ),

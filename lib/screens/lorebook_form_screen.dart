@@ -65,112 +65,114 @@ class _LorebookFormScreenState extends PersonaFormScreenState<LorebookFormScreen
             widget.lorebookId != null ? loc.lorebookFormTitleEdit : loc.lorebookFormTitleCreate,
           ),
         ),
-        body: BlocConsumer<LorebookFormBloc, LorebookFormState>(
-          listener: (context, state) {
-            if (state is LorebookFormSaveSuccessState || state is LorebookFormDeleteSuccessState) {
-              context.pop(true);
-            }
-          },
-          builder: (context, state) {
-            if (state is LorebookFormSuccessState) {
-              final isEditing = state.lorebook != null;
-              if (!_isFieldsInitialized) {
-                _initializeControllersOnce(state.lorebook);
+        body: SafeArea(
+          child: BlocConsumer<LorebookFormBloc, LorebookFormState>(
+            listener: (context, state) {
+              if (state is LorebookFormSaveSuccessState ||
+                  state is LorebookFormDeleteSuccessState) {
+                context.pop(true);
               }
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(24.0),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(child: _buildAvatarPicker(context, theme, state.lorebook)),
-                      const SizedBox(height: 24),
+            },
+            builder: (context, state) {
+              if (state is LorebookFormSuccessState) {
+                final isEditing = state.lorebook != null;
+                if (!_isFieldsInitialized) {
+                  _initializeControllersOnce(state.lorebook);
+                }
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(child: _buildAvatarPicker(context, theme, state.lorebook)),
+                        const SizedBox(height: 24),
 
-                      _buildTextField(
-                        controller: _nameController,
-                        label: loc.lorebookNameLabel,
-                        hint: loc.lorebookNameHint,
-                        validator: (v) => v!.trim().isEmpty ? loc.validationCharName : null,
-                      ),
-                      _buildTextField(
-                        controller: _aboutController,
-                        label: loc.lorebookAboutLabel,
-                        hint: loc.lorebookAboutHint,
-                        maxLines: 6,
-                      ),
-                      const SizedBox(height: 24),
+                        _buildTextField(
+                          controller: _nameController,
+                          label: loc.lorebookNameLabel,
+                          hint: loc.lorebookNameHint,
+                          validator: (v) => v!.trim().isEmpty ? loc.validationCharName : null,
+                        ),
+                        _buildTextField(
+                          controller: _aboutController,
+                          label: loc.lorebookAboutLabel,
+                          hint: loc.lorebookAboutHint,
+                          maxLines: 6,
+                        ),
+                        const SizedBox(height: 24),
 
-                      Row(
-                        children: [
-                          if (isEditing) ...[
-                            Expanded(
-                              flex: 1,
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.red.shade400,
-                                  side: BorderSide(color: Colors.red.shade400, width: 1.5),
-                                ),
-                                icon: const Icon(Icons.delete_outline, size: 22),
-                                label: Text(
-                                  loc.deleteButton,
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                                onPressed: () async {
-                                  final res = await ConfirmationDialog.open(
-                                    context,
-                                    loc.removeLoreConfirmTitle,
-                                    loc.removeLoreConfirmMessage,
-                                  );
-                                  if (res == true && context.mounted) {
-                                    context.read<LorebookFormBloc>().add(
-                                      DeleteLorebookEvent(state.lorebook!.id),
+                        Row(
+                          children: [
+                            if (isEditing) ...[
+                              Expanded(
+                                flex: 1,
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.red.shade400,
+                                    side: BorderSide(color: Colors.red.shade400, width: 1.5),
+                                  ),
+                                  icon: const Icon(Icons.delete_outline, size: 22),
+                                  label: Text(
+                                    loc.deleteButton,
+                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                  onPressed: () async {
+                                    final res = await ConfirmationDialog.open(
+                                      context,
+                                      loc.removeLoreConfirmTitle,
+                                      loc.removeLoreConfirmMessage,
                                     );
-                                  }
-                                },
+                                    if (res == true && context.mounted) {
+                                      context.read<LorebookFormBloc>().add(
+                                        DeleteLorebookEvent(state.lorebook!.id),
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                            ],
+
+                            Expanded(
+                              flex: 2,
+                              child: ElevatedButton(
+                                onPressed: () => _submitForm(context, state.lorebook?.id),
+                                child: Text(
+                                  isEditing ? loc.saveButton : loc.createButton,
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
                               ),
                             ),
-                            const SizedBox(width: 16),
                           ],
-
-                          Expanded(
-                            flex: 2,
-                            child: ElevatedButton(
-                              onPressed: () => _submitForm(context, state.lorebook?.id),
-                              child: Text(
-                                isEditing ? loc.saveButton : loc.createButton,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              );
-            }
+                );
+              }
 
-            if (state is LorebookFormErrorState) {
-              return Center(
-                child: Text(
-                  AppLocalization.of(context).getError(state.errType, state.error),
-                  style: const TextStyle(color: Colors.red),
-                  textAlign: TextAlign.center,
-                ),
-              );
-            }
+              if (state is LorebookFormErrorState) {
+                return Center(
+                  child: Text(
+                    AppLocalization.of(context).getError(state.errType, state.error),
+                    style: const TextStyle(color: Colors.red),
+                    textAlign: TextAlign.center,
+                  ),
+                );
+              }
 
-            return const Center(child: CircularProgressIndicator());
-          },
+              return const Center(child: CircularProgressIndicator());
+            },
+          ),
         ),
       ),
     );
   }
 
   Widget _buildAvatarPicker(BuildContext context, ThemeData theme, Lorebook? lorebook) {
-    final avatarUrl =
-        selectedAvatarFile?.path ?? lorebook?.getAvatar(AppEnv.baseUrl);
+    final avatarUrl = selectedAvatarFile?.path ?? lorebook?.getAvatar(AppEnv.baseUrl);
     return InkWell(
       onTap: () => handleAvatarClick(context, lorebook),
       borderRadius: BorderRadius.circular(60),

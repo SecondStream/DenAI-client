@@ -29,94 +29,93 @@ class AppDrawer extends StatelessWidget {
       child: Drawer(
         width: 280,
         backgroundColor: theme.scaffoldBackgroundColor,
-        child: Column(
-          children: [
-            DrawerHeader(
-              decoration: BoxDecoration(color: theme.appBarTheme.backgroundColor),
-              child: Center(
-                child: BlocBuilder<DrawerBloc, DrawerState>(
-                  builder: (context, state) {
-                    return _buildUserCard(
-                      context,
-                      theme,
-                      state is DrawerLoadSuccessState ? state.userCard : null,
-                    );
-                  },
+        child: SafeArea(
+          child: Column(
+            children: [
+              DrawerHeader(
+                decoration: BoxDecoration(color: theme.appBarTheme.backgroundColor),
+                child: Center(
+                  child: BlocBuilder<DrawerBloc, DrawerState>(
+                    builder: (context, state) {
+                      return _buildUserCard(
+                        context,
+                        theme,
+                        state is DrawerLoadSuccessState ? state.userCard : null,
+                      );
+                    },
+                  ),
                 ),
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.chat_bubble, color: Colors.white70),
-              title: Text(loc.myChats, style: TextStyle(color: Colors.white)),
-              selected: currentRoute == AppRoutes.home,
-              selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
-              titleAlignment: ListTileTitleAlignment.center,
-              onTap: () {
-                context.replace(AppRoutes.home);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.people, color: Colors.white70),
-              title: Text(loc.characters, style: TextStyle(color: Colors.white)),
-              selected: currentRoute == AppRoutes.characters,
-              selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
-              titleAlignment: ListTileTitleAlignment.center,
-              onTap: () {
-                context.replace(AppRoutes.characters);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.account_box, color: Colors.white70),
-              title: Text(loc.myCards, style: TextStyle(color: Colors.white)),
-              selected: currentRoute == AppRoutes.userCards,
-              selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
-              titleAlignment: ListTileTitleAlignment.center,
-              onTap: () {
-                context.replace(AppRoutes.userCards);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.menu_book, color: Colors.white70),
-              title: Text(loc.lorebooks, style: TextStyle(color: Colors.white)),
-              selected: currentRoute == AppRoutes.lorebooks,
-              selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
-              titleAlignment: ListTileTitleAlignment.center,
-              onTap: () {
-                context.replace(AppRoutes.lorebooks);
-              },
-            ),
-            ListTile(
-              leading: const Icon(Icons.settings, color: Colors.white70),
-              title: Text(loc.settings, style: TextStyle(color: Colors.white)),
-              selected: currentRoute == AppRoutes.settings,
-              selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
-              titleAlignment: ListTileTitleAlignment.center,
-              onTap: () {
-                context.replace(AppRoutes.settings);
-              },
-            ),
-            Spacer(),
-            _buildLogo(context, theme),
-            GestureDetector(
-              onTap: () async {
-                final file = await AppLogger.getLogFileForExport();
-                if (file != null) {
-                  if (Platform.isAndroid) {
-                    await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
-                    return;
-                  }
-
-                  final path = await FileTool.getSaveLogPath(loc);
-                  if (path != null) file.copy(path);
-                }
-              },
-              child: Text(
-                AppEnv.version,
-                style: TextStyle(color: theme.hintColor, fontSize: 11),
+              ListTile(
+                leading: const Icon(Icons.chat_bubble, color: Colors.white70),
+                title: Text(loc.myChats, style: TextStyle(color: Colors.white)),
+                selected: currentRoute == AppRoutes.home,
+                selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                titleAlignment: ListTileTitleAlignment.center,
+                onTap: () {
+                  context.replace(AppRoutes.home);
+                },
               ),
-            ),
-            SizedBox(height: 20),
-          ],
+              ListTile(
+                leading: const Icon(Icons.people, color: Colors.white70),
+                title: Text(loc.characters, style: TextStyle(color: Colors.white)),
+                selected: currentRoute == AppRoutes.characters,
+                selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                titleAlignment: ListTileTitleAlignment.center,
+                onTap: () {
+                  context.replace(AppRoutes.characters);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.account_box, color: Colors.white70),
+                title: Text(loc.myCards, style: TextStyle(color: Colors.white)),
+                selected: currentRoute == AppRoutes.userCards,
+                selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                titleAlignment: ListTileTitleAlignment.center,
+                onTap: () {
+                  context.replace(AppRoutes.userCards);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.menu_book, color: Colors.white70),
+                title: Text(loc.lorebooks, style: TextStyle(color: Colors.white)),
+                selected: currentRoute == AppRoutes.lorebooks,
+                selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                titleAlignment: ListTileTitleAlignment.center,
+                onTap: () {
+                  context.replace(AppRoutes.lorebooks);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.settings, color: Colors.white70),
+                title: Text(loc.settings, style: TextStyle(color: Colors.white)),
+                selected: currentRoute == AppRoutes.settings,
+                selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                titleAlignment: ListTileTitleAlignment.center,
+                onTap: () {
+                  context.replace(AppRoutes.settings);
+                },
+              ),
+              Spacer(),
+              _buildLogo(context, theme),
+              GestureDetector(
+                onTap: () async {
+                  final file = await AppLogger.getLogFileForExport();
+                  if (file != null) {
+                    if (Platform.isAndroid) {
+                      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+                      return;
+                    }
+
+                    final path = await FileTool.getSaveLogPath(loc);
+                    if (path != null) file.copy(path);
+                  }
+                },
+                child: Text(AppEnv.version, style: TextStyle(color: theme.hintColor, fontSize: 11)),
+              ),
+              SizedBox(height: 12),
+            ],
+          ),
         ),
       ),
     );

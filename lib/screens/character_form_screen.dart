@@ -150,34 +150,37 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
                 ),
               ],
             ),
-            body: Builder(
-              builder: (context) {
-                if (state is CharacterFormLoadedState) {
-                  CharacterFormLoadedCardState? cardState;
-                  if (state is CharacterFormLoadedCardState) cardState = state;
-                  if (!_isFieldsInitialized || cardState != null) {
-                    _initializeControllersOnce(
-                      state.character,
-                      state.selectedLorebookIds,
-                      avatarFile: cardState?.avatar,
+            body: SafeArea(
+              minimum: const EdgeInsets.only(bottom: 16),
+              child: Builder(
+                builder: (context) {
+                  if (state is CharacterFormLoadedState) {
+                    CharacterFormLoadedCardState? cardState;
+                    if (state is CharacterFormLoadedCardState) cardState = state;
+                    if (!_isFieldsInitialized || cardState != null) {
+                      _initializeControllersOnce(
+                        state.character,
+                        state.selectedLorebookIds,
+                        avatarFile: cardState?.avatar,
+                      );
+                    }
+
+                    return _buildBody(context, state);
+                  }
+
+                  if (state is CharacterFormErrorState) {
+                    return Center(
+                      child: Text(
+                        AppLocalization.of(context).getError(state.errType, state.error),
+                        style: const TextStyle(color: Colors.red),
+                        textAlign: TextAlign.center,
+                      ),
                     );
                   }
 
-                  return _buildBody(context, state);
-                }
-
-                if (state is CharacterFormErrorState) {
-                  return Center(
-                    child: Text(
-                      AppLocalization.of(context).getError(state.errType, state.error),
-                      style: const TextStyle(color: Colors.red),
-                      textAlign: TextAlign.center,
-                    ),
-                  );
-                }
-
-                return const Center(child: CircularProgressIndicator());
-              },
+                  return const Center(child: CircularProgressIndicator());
+                },
+              ),
             ),
           );
         },
@@ -191,7 +194,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
 
     final isEditing = state.character != null;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(24.0),
+      padding: const EdgeInsets.all(16),
       child: Form(
         key: _formKey,
         child: Column(

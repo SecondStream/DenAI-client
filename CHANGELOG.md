@@ -13,6 +13,7 @@
 
 - Overflow issues (in the UI) on the settings screen
 - Phantom navigation bug during replace
+- SafeArea
 
 ## v1.0.5 (2026-11-20)
 

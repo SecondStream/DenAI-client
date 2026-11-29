@@ -47,52 +47,54 @@ class ChatsListScreen extends StatelessWidget {
               ),
               drawer: AppDrawer(),
 
-              body: BlocBuilder<ChatsListBloc, ChatsListState>(
-                builder: (context, state) {
-                  if (state is ChatsListLoadingState) {
-                    return const Center(child: CircularProgressIndicator());
-                  }
+              body: SafeArea(
+                child: BlocBuilder<ChatsListBloc, ChatsListState>(
+                  builder: (context, state) {
+                    if (state is ChatsListLoadingState) {
+                      return const Center(child: CircularProgressIndicator());
+                    }
 
-                  if (state is ChatsListErrorState) {
-                    return Center(
-                      child: Text(
-                        AppLocalization.of(context).getError(state.errType, state.error),
-                        style: const TextStyle(color: Colors.red),
-                      ),
-                    );
-                  }
-
-                  if (state is ChatsListLoadedState) {
-                    if (state.chats.isEmpty) {
-                      return EmptyPlaceholder(
-                        icon: Icons.comments_disabled_outlined,
-                        label: loc.noChats,
+                    if (state is ChatsListErrorState) {
+                      return Center(
+                        child: Text(
+                          AppLocalization.of(context).getError(state.errType, state.error),
+                          style: const TextStyle(color: Colors.red),
+                        ),
                       );
                     }
 
-                    return ListView.builder(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      itemCount: state.chats.length,
-                      itemBuilder: (context, index) {
-                        final chat = state.chats[index];
-
-                        return ChatItem(
-                          chat: chat,
-                          onPressed: (_) async {
-                            final bloc = context.read<ChatsListBloc>();
-                            await context.push(
-                              AppRoutes.chat,
-                              arguments: ChatScreenArgs(chatId: chat.id, charId: chat.char.id),
-                            );
-                            bloc.add(LoadAllChatsEvent());
-                          },
-                          onRemovePressed: (_) => _onDeleteChat(context, loc, chat.id),
+                    if (state is ChatsListLoadedState) {
+                      if (state.chats.isEmpty) {
+                        return EmptyPlaceholder(
+                          icon: Icons.comments_disabled_outlined,
+                          label: loc.noChats,
                         );
-                      },
-                    );
-                  }
-                  return const SizedBox();
-                },
+                      }
+
+                      return ListView.builder(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        itemCount: state.chats.length,
+                        itemBuilder: (context, index) {
+                          final chat = state.chats[index];
+
+                          return ChatItem(
+                            chat: chat,
+                            onPressed: (_) async {
+                              final bloc = context.read<ChatsListBloc>();
+                              await context.push(
+                                AppRoutes.chat,
+                                arguments: ChatScreenArgs(chatId: chat.id, charId: chat.char.id),
+                              );
+                              bloc.add(LoadAllChatsEvent());
+                            },
+                            onRemovePressed: (_) => _onDeleteChat(context, loc, chat.id),
+                          );
+                        },
+                      );
+                    }
+                    return const SizedBox();
+                  },
+                ),
               ),
             ),
           );

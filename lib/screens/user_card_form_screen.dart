@@ -71,120 +71,122 @@ class _UserCardFormScreenState extends PersonaFormScreenState<UserCardFormScreen
             widget.cardId != null ? loc.userCardFormTitleEdit : loc.userCardFormTitleCreate,
           ),
         ),
-        body: BlocConsumer<UserCardFormBloc, UserCardFormState>(
-          listener: (context, state) {
-            if (state is UserCardFormSaveSuccessState || state is UserCardFormDeleteSuccessState) {
-              context.pop(true);
-            }
-          },
-          builder: (context, state) {
-            if (state is UserCardFormSuccessState) {
-              final isEditing = state.card != null;
-              if (!_isFieldsInitialized) _initializeControllersOnce(state.card);
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(24.0),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(child: _buildAvatarPicker(context, theme, state.card)),
-                      const SizedBox(height: 24),
-                      _buildTextField(
-                        controller: _titleController,
-                        label: loc.cardTitleLabel,
-                        hint: loc.cardTitleHint,
-                        validator: (v) => v!.trim().isEmpty ? loc.validationCharName : null,
-                      ),
-                      _buildTextField(
-                        controller: _nameController,
-                        label: loc.cardNameLabel,
-                        hint: loc.cardNameHint,
-                        validator: (v) => v!.trim().isEmpty ? loc.validationCharName : null,
-                      ),
-                      _buildTextField(
-                        controller: _descriptionController,
-                        label: loc.descriptionLabel,
-                        hint: loc.descriptionHint,
-                        maxLines: 6,
-                      ),
-                      SwitchListTile(
-                        title: Text(loc.defaultSwitchTitle),
-                        subtitle: Text(
-                          loc.defaultSwitchSubtitle,
-                          style: TextStyle(color: theme.hintColor, fontSize: 12),
+        body: SafeArea(
+          child: BlocConsumer<UserCardFormBloc, UserCardFormState>(
+            listener: (context, state) {
+              if (state is UserCardFormSaveSuccessState ||
+                  state is UserCardFormDeleteSuccessState) {
+                context.pop(true);
+              }
+            },
+            builder: (context, state) {
+              if (state is UserCardFormSuccessState) {
+                final isEditing = state.card != null;
+                if (!_isFieldsInitialized) _initializeControllersOnce(state.card);
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(child: _buildAvatarPicker(context, theme, state.card)),
+                        const SizedBox(height: 24),
+                        _buildTextField(
+                          controller: _titleController,
+                          label: loc.cardTitleLabel,
+                          hint: loc.cardTitleHint,
                         ),
-                        value: _isDefault,
-                        activeThumbColor: theme.colorScheme.primary,
-                        onChanged: (bool value) {
-                          setState(() {
-                            _isDefault = value;
-                          });
-                        },
-                      ),
-                      const SizedBox(height: 24),
-
-                      Row(
-                        children: [
-                          if (isEditing) ...[
-                            Expanded(
-                              flex: 1,
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.red.shade400,
-                                  side: BorderSide(color: Colors.red.shade400, width: 1.5),
-                                ),
-                                icon: const Icon(Icons.delete_outline, size: 22),
-                                label: Text(
-                                  loc.deleteButton,
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                                onPressed: () async {
-                                  final res = await ConfirmationDialog.open(
-                                    context,
-                                    loc.removeUserConfirmTitle,
-                                    loc.removeUserConfirmMessage,
-                                  );
-                                  if (res == true && context.mounted) {
-                                    context.read<UserCardFormBloc>().add(
-                                      DeleteUserCardEvent(state.card!.id),
-                                    );
-                                  }
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                          ],
-
-                          Expanded(
-                            flex: 2,
-                            child: ElevatedButton(
-                              onPressed: () => _submitForm(context, state.card?.id),
-                              child: Text(
-                                isEditing ? loc.saveButton : loc.cardCreateButton,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                              ),
-                            ),
+                        _buildTextField(
+                          controller: _nameController,
+                          label: loc.cardNameLabel,
+                          hint: loc.cardNameHint,
+                          validator: (v) => v!.trim().isEmpty ? loc.validationCharName : null,
+                        ),
+                        _buildTextField(
+                          controller: _descriptionController,
+                          label: loc.descriptionLabel,
+                          hint: loc.descriptionHint,
+                          maxLines: 6,
+                        ),
+                        SwitchListTile(
+                          title: Text(loc.defaultSwitchTitle),
+                          subtitle: Text(
+                            loc.defaultSwitchSubtitle,
+                            style: TextStyle(color: theme.hintColor, fontSize: 12),
                           ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            }
-            if (state is UserCardFormErrorState) {
-              return Center(
-                child: Text(
-                  AppLocalization.of(context).getError(state.errType, state.error),
-                  style: const TextStyle(color: Colors.red),
-                  textAlign: TextAlign.center,
-                ),
-              );
-            }
+                          value: _isDefault,
+                          activeThumbColor: theme.colorScheme.primary,
+                          onChanged: (bool value) {
+                            setState(() {
+                              _isDefault = value;
+                            });
+                          },
+                        ),
+                        const SizedBox(height: 24),
 
-            return const Center(child: CircularProgressIndicator());
-          },
+                        Row(
+                          children: [
+                            if (isEditing) ...[
+                              Expanded(
+                                flex: 1,
+                                child: OutlinedButton.icon(
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: Colors.red.shade400,
+                                    side: BorderSide(color: Colors.red.shade400, width: 1.5),
+                                  ),
+                                  icon: const Icon(Icons.delete_outline, size: 22),
+                                  label: Text(
+                                    loc.deleteButton,
+                                    style: TextStyle(fontWeight: FontWeight.bold),
+                                  ),
+                                  onPressed: () async {
+                                    final res = await ConfirmationDialog.open(
+                                      context,
+                                      loc.removeUserConfirmTitle,
+                                      loc.removeUserConfirmMessage,
+                                    );
+                                    if (res == true && context.mounted) {
+                                      context.read<UserCardFormBloc>().add(
+                                        DeleteUserCardEvent(state.card!.id),
+                                      );
+                                    }
+                                  },
+                                ),
+                              ),
+                              const SizedBox(width: 16),
+                            ],
+
+                            Expanded(
+                              flex: 2,
+                              child: ElevatedButton(
+                                onPressed: () => _submitForm(context, state.card?.id),
+                                child: Text(
+                                  isEditing ? loc.saveButton : loc.cardCreateButton,
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }
+              if (state is UserCardFormErrorState) {
+                return Center(
+                  child: Text(
+                    AppLocalization.of(context).getError(state.errType, state.error),
+                    style: const TextStyle(color: Colors.red),
+                    textAlign: TextAlign.center,
+                  ),
+                );
+              }
+
+              return const Center(child: CircularProgressIndicator());
+            },
+          ),
         ),
       ),
     );
