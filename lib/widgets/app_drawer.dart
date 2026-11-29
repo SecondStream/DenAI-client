@@ -52,7 +52,6 @@ class AppDrawer extends StatelessWidget {
               selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
               titleAlignment: ListTileTitleAlignment.center,
               onTap: () {
-                context.pop();
                 context.replace(AppRoutes.home);
               },
             ),
@@ -63,7 +62,6 @@ class AppDrawer extends StatelessWidget {
               selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
               titleAlignment: ListTileTitleAlignment.center,
               onTap: () {
-                context.pop();
                 context.replace(AppRoutes.characters);
               },
             ),
@@ -74,7 +72,6 @@ class AppDrawer extends StatelessWidget {
               selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
               titleAlignment: ListTileTitleAlignment.center,
               onTap: () {
-                context.pop();
                 context.replace(AppRoutes.userCards);
               },
             ),
@@ -85,7 +82,6 @@ class AppDrawer extends StatelessWidget {
               selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
               titleAlignment: ListTileTitleAlignment.center,
               onTap: () {
-                context.pop();
                 context.replace(AppRoutes.lorebooks);
               },
             ),
@@ -96,7 +92,6 @@ class AppDrawer extends StatelessWidget {
               selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
               titleAlignment: ListTileTitleAlignment.center,
               onTap: () {
-                context.pop();
                 context.replace(AppRoutes.settings);
               },
             ),

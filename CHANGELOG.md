@@ -7,6 +7,7 @@
 ### Fixed
 
 - Overflow issues (in the UI) on the settings screen
+- Phantom navigation bug during replace
 
 ## v1.0.5 (2026-11-20)
 

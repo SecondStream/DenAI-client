@@ -7,7 +7,9 @@ extension NavigationExt on BuildContext {
   }
 
   Future<T?> replace<T>(String routeName, {Object? arguments}) async {
-    final result = await Navigator.of(this).pushReplacementNamed(routeName, arguments: arguments);
+    final result = await Navigator.of(
+      this,
+    ).pushNamedAndRemoveUntil(routeName, (route) => false, arguments: arguments);
     return result as T?;
   }
 
