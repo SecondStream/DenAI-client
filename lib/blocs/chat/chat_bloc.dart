@@ -4,9 +4,9 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
-import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/application/logger.dart';
+import 'package:den_ai/blocs/model_download/model_download_cubit.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/clients/openai_client.dart';
 import 'package:den_ai/consts/consts.dart';
@@ -43,9 +43,11 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   final CharactersRepository _charactersRepository;
   final UserCardsRepository _userCardsRepository;
   final NotifyBloc _notification;
+  final ModelDownloadCubit _download;
+  StreamSubscription<ModelDownloadState>? _downloadSub;
   StreamSubscription<StreamMessage>? _messageSubscription;
   STTTool? sttTool;
-  final TTSPlayerService? _ttsPlayerService;
+  TTSPlayerService? _ttsPlayerService;
 
   final Map<int, List<List<double>>> _loreVectors = {};
 
@@ -60,7 +62,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     this._charactersRepository,
     this._userCardsRepository,
     this._notification,
-    this._ttsPlayerService,
+    this._download,
   ) : super(ChatInitialState()) {
     on<ShownChatEvent>(_onShown);
     on<SendUserMessageEvent>(_onSendUserMessage);
@@ -78,6 +80,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<UpdateCharacterEvent>(_onUpdateCharacter);
     on<RecordedUserMessageEvent>(_onRecordedUserMessage);
     on<ChatChangeVoiceEvent>(_onChangeVoiceEvent);
+    on<ModelsDownloadedEvent>(_onModelsDownloadedEvent);
 
     _messageSubscription = _generationService.allMessagesStream.listen(
       (message) => add(ReceivedAiTokenEvent(message)),
@@ -86,12 +89,21 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       },
       cancelOnError: false,
     );
+
+    _downloadSub = _download.stream.listen((downloadState) {
+      if (downloadState is ModelDownloadLoadingState &&
+          downloadState.stage == DownloadStage.completed) {
+        add(ModelsDownloadedEvent());
+      }
+    });
   }
 
   @override
   Future<void> close() {
     _messageSubscription?.cancel();
     _messageSubscription = null;
+    _downloadSub?.cancel();
+    _downloadSub = null;
     //sttTool?.dispose();
     return super.close();
   }
@@ -102,6 +114,16 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     if (event.chatId != null) {
       try {
         final chat = await _repository.getChatById(event.chatId!);
+        bool soundFeatureAvailable = false;
+        try {
+          soundFeatureAvailable = await FileTool.checkModelFiles();
+          if (soundFeatureAvailable) {
+            _ttsPlayerService ??= GetIt.instance.get();
+          } else {
+            _ttsPlayerService = null;
+          }
+        } catch (_) {}
+
         emit(
           ChatLoadedState(
             chatId: chat.id,
@@ -111,6 +133,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             userCard: chat.userCard,
             summary: chat.summaries.lastOrNull?.content ?? '',
             voice: chat.voice,
+            soundFeatureAvailable: soundFeatureAvailable,
           ),
         );
 
@@ -124,8 +147,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   }
 
   void _onRecordedUserMessage(RecordedUserMessageEvent event, Emitter<ChatState> emit) async {
-    if (state is! ChatLoadedState || !AppEnv.isFull) return;
+    if (state is! ChatLoadedState) return;
     var currentState = state as ChatLoadedState;
+    if (!currentState.soundFeatureAvailable) return;
+
     currentState = currentState.copyWith(isRecognizing: true);
     sttTool ??= GetIt.instance.get<STTTool>();
     emit(currentState);
@@ -145,6 +170,16 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     Emitter<ChatState> emit,
     bool onFallback,
   ) async {
+    bool soundFeatureAvailable = false;
+    try {
+      soundFeatureAvailable = await FileTool.checkModelFiles();
+      if (soundFeatureAvailable) {
+        _ttsPlayerService ??= GetIt.instance.get();
+      } else {
+        _ttsPlayerService = null;
+      }
+    } catch (_) {}
+
     try {
       final Chat? existingChat = await _repository.getActiveChatByCharId(charId);
 
@@ -162,6 +197,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             ),
             userCard: existingChat.userCard,
             summary: existingChat.summaries.lastOrNull?.content ?? '',
+            soundFeatureAvailable: soundFeatureAvailable,
           ),
         );
 
@@ -207,6 +243,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
                 1,
               ),
           ],
+          soundFeatureAvailable: soundFeatureAvailable,
         ),
       );
 
@@ -903,5 +940,20 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       content: char.greeting,
       createdAt: DateTime.now(),
     );
+  }
+
+  Future<void> _onModelsDownloadedEvent(ModelsDownloadedEvent event, Emitter<ChatState> emit) async {
+    if (state is! ChatLoadedState) return;
+    final currentState = state as ChatLoadedState;
+    bool soundFeatureAvailable = false;
+    try {
+      soundFeatureAvailable = await FileTool.checkModelFiles();
+      if (soundFeatureAvailable) {
+        _ttsPlayerService ??= GetIt.instance.get();
+      } else {
+        _ttsPlayerService = null;
+      }
+    } catch (_) {}
+    emit(currentState.copyWith(soundFeatureAvailable: soundFeatureAvailable));
   }
 }

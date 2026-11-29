@@ -4,6 +4,13 @@ abstract class NotifyState {}
 
 class NotifyInitialState extends NotifyState {}
 
+class NotifyShowInfoState extends NotifyState {
+  final Char? char;
+  final String message;
+
+  NotifyShowInfoState({required this.char, required this.message});
+}
+
 class NotifyShowErrorState extends NotifyState {
   final ErrType type;
 

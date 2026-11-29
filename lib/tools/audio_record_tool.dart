@@ -1,6 +1,7 @@
 import 'dart:collection';
 import 'dart:typed_data';
 
+import 'package:den_ai/application/env.dart';
 import 'package:den_ai/tools/file_tool.dart';
 import 'package:record/record.dart';
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa_onnx;
@@ -37,11 +38,7 @@ class AudioRecordTool {
     _isRecording = true;
 
     final stream = await _recorder.startStream(
-      const RecordConfig(
-        encoder: AudioEncoder.pcm16bits,
-        sampleRate: 16000,
-        numChannels: 1,
-      ),
+      const RecordConfig(encoder: AudioEncoder.pcm16bits, sampleRate: 16000, numChannels: 1),
     );
 
     stream.listen((Uint8List chunk) {
@@ -49,7 +46,7 @@ class AudioRecordTool {
     });
   }
 
-  Float32List _toFloat32List(Uint8List chunk){
+  Float32List _toFloat32List(Uint8List chunk) {
     final byteData = ByteData.sublistView(chunk);
     final numSamples = chunk.length ~/ 2;
     final samples = Float32List(numSamples);
@@ -60,6 +57,7 @@ class AudioRecordTool {
 
     return samples;
   }
+
   void _processChunk(Float32List chunk) {
     final vad = _detector;
     if (vad != null) {
@@ -89,10 +87,7 @@ class AudioRecordTool {
         } else {
           if (_isWriting &&
               _lastSpeechTime != null &&
-              DateTime
-                  .now()
-                  .difference(_lastSpeechTime!)
-                  .inMilliseconds <= 1000) {
+              DateTime.now().difference(_lastSpeechTime!).inMilliseconds <= 1000) {
             _recordedSamples.addAll(window);
           } else {
             _isWriting = false;
@@ -107,8 +102,6 @@ class AudioRecordTool {
       _recordedSamples.addAll(chunk);
     }
   }
-
-
 
   Future<Float32List> stopRecording() async {
     await _recorder.stop();
@@ -126,6 +119,7 @@ class AudioRecordTool {
   static sherpa_onnx.VoiceActivityDetector? _createSmartGateVad() {
     final path = FileTool.sttModelsPath;
     if (path != null) {
+      sherpa_onnx.initBindings();
       final config = sherpa_onnx.SileroVadModelConfig(
         model: FileTool.sttModelsPath!.vad,
         threshold: 0.5,
@@ -139,6 +133,7 @@ class AudioRecordTool {
         sampleRate: 16000,
         numThreads: 1,
         provider: 'cpu',
+        debug: !AppEnv.isProduction,
       );
 
       return sherpa_onnx.VoiceActivityDetector(config: vadConfig, bufferSizeInSeconds: 5);

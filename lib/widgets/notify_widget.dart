@@ -25,6 +25,8 @@ class NotifyWidget extends StatelessWidget {
           if (context != null) {
             if (state is NotifyShowErrorState) {
               _showError(context, loc, state.type);
+            } else if (state is NotifyShowInfoState) {
+              _showInfo(context, state.char, state.message);
             } else if (state is NotifyShowChatState) {
               final currentRoute = GetIt.instance.get<AppRouteObserver>().currentRouteName;
               if (currentRoute != AppRoutes.chat) {
@@ -39,14 +41,32 @@ class NotifyWidget extends StatelessWidget {
   }
 
   void _showError(BuildContext context, AppLocalization loc, ErrType type) {
-    showTopNotification(context, Icon(Icons.error, color: Colors.redAccent, size: 44), loc.getError(type), isError: true);
+    showTopNotification(
+      context,
+      Icon(Icons.error, color: Colors.redAccent, size: 44),
+      loc.getError(type),
+      isError: true,
+    );
+  }
+
+  void _showInfo(BuildContext context, Char? char, String message) {
+    showTopNotification(
+      context,
+      char != null ? PersonaAvatar(char) : Icon(Icons.info, color: Colors.indigoAccent, size: 44),
+      message,
+    );
   }
 
   void _showChatMessage(BuildContext context, Char char, String message) {
     showTopNotification(context, PersonaAvatar(char), message);
   }
 
-  void showTopNotification(BuildContext context, Widget icon, String message, {bool isError = false}) {
+  void showTopNotification(
+    BuildContext context,
+    Widget icon,
+    String message, {
+    bool isError = false,
+  }) {
     final theme = Theme.of(context);
     final overlayState = navKey.currentState?.overlay;
     if (overlayState == null) return;
@@ -73,7 +93,10 @@ class NotifyWidget extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: theme.colorScheme.surface,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: isError ? Colors.redAccent.shade700 : theme.dividerColor, width: 1),
+                    border: Border.all(
+                      color: isError ? Colors.redAccent.shade700 : theme.dividerColor,
+                      width: 1,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.4),
@@ -98,10 +121,7 @@ class NotifyWidget extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   message,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                  ),
+                                  style: const TextStyle(color: Colors.white, fontSize: 16),
                                   maxLines: 3,
                                   overflow: TextOverflow.ellipsis,
                                 ),
@@ -112,7 +132,6 @@ class NotifyWidget extends StatelessWidget {
                       ),
                     ],
                   ),
-
                 ),
               ),
             ),

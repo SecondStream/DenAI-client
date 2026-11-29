@@ -5,6 +5,7 @@ import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/blocs/app_status/app_status_bloc.dart';
+import 'package:den_ai/blocs/model_download/model_download_cubit.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/clients/openai_client.dart';
 import 'package:den_ai/consts/consts.dart';
@@ -13,8 +14,12 @@ import 'package:den_ai/models/models.dart';
 import 'package:den_ai/repositories/lorebooks_repository.dart';
 import 'package:den_ai/repositories/settings_repository.dart';
 import 'package:den_ai/screens/settings_screen.dart';
+import 'package:den_ai/tools/file_tool.dart';
+import 'package:den_ai/tools/stt_tool.dart';
+import 'package:den_ai/tools/tts_tool.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
 import 'package:path/path.dart' as p;
 
 part 'settings_event.dart';
@@ -28,12 +33,15 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final OpenAIClient _client;
   final AppStatusBloc statusBloc;
   final NotifyBloc _notification;
+  final ModelDownloadCubit _download;
+  StreamSubscription<ModelDownloadState>? _downloadSub;
 
   SettingsBloc(
     this._repository,
     this._lorebooksRepository,
     this._client,
     this._storage,
+    this._download,
     this.statusBloc,
     this._notification,
   ) : super(SettingsInitialState()) {
@@ -43,6 +51,23 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     on<DeleteProviderEvent>(_onDeleteProvider);
     on<SaveSettingsEvent>(_onSaveSettings);
     on<TokenizerUploadedEvent>(_onTokenizerUploaded);
+    on<ModelsDownloadedEvent>(_onModelsDownloaded);
+    on<ModelsRemovedEvent>(_onModelsRemove);
+
+    _downloadSub = _download.stream.listen((downloadState) {
+      if (downloadState is ModelDownloadLoadingState &&
+          downloadState.stage == DownloadStage.completed) {
+        add(ModelsDownloadedEvent());
+      }
+    });
+  }
+
+
+  @override
+  Future<void> close() {
+    _downloadSub?.cancel();
+    _downloadSub = null;
+    return super.close();
   }
 
   void _onLoadAllSettings(LoadAllSettingsEvent event, Emitter<SettingsState> emit) async {
@@ -53,6 +78,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       final (models, visionModels, embeddingModels, success) = await _getModels(settings);
       final tokenizers = await getAvailableTokenizers();
       final activeModes = await _repository.getActiveModels(settings);
+      final fileModelsAvailable = await FileTool.checkModelFiles();
       emit(
         SettingsLoadedState(
           models: models,
@@ -62,6 +88,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
           settings: settings,
           providers: providers,
           activeModels: activeModes,
+          fileModelsAvailable: fileModelsAvailable,
         ),
       );
     } catch (e) {
@@ -317,11 +344,36 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     }
   }
 
-  Future<void> _onTokenizerUploaded(TokenizerUploadedEvent event, Emitter<SettingsState> emit) async {
+  Future<void> _onTokenizerUploaded(
+    TokenizerUploadedEvent event,
+    Emitter<SettingsState> emit,
+  ) async {
     final currentState = state;
     if (currentState is! SettingsLoadedState) return;
     final tokenizers = await getAvailableTokenizers();
     emit(currentState.copyWith(tokenizers: tokenizers));
+  }
+
+  Future<void> _onModelsDownloaded(ModelsDownloadedEvent event, Emitter<SettingsState> emit) async {
+    final currentState = state;
+    if (currentState is! SettingsLoadedState) return;
+    emit(currentState.copyWith(fileModelsAvailable: await FileTool.checkModelFiles()));
+  }
+
+  Future<void> _onModelsRemove(ModelsRemovedEvent event, Emitter<SettingsState> emit) async {
+    final currentState = state;
+    if (currentState is! SettingsLoadedState) return;
+    try {
+      final stt = GetIt.instance.get<STTTool>();
+      await stt.dispose();
+      final tts = GetIt.instance.get<TTSTool>();
+      await tts.dispose();
+      await FileTool.removeModels();
+    } catch(e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.remove, error: e, stackTrace: st));
+    } finally {
+      emit(currentState.copyWith(fileModelsAvailable: await FileTool.checkModelFiles()));
+    }
   }
 }
 

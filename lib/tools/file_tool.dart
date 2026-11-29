@@ -9,6 +9,8 @@ import 'package:path/path.dart' as p;
 import 'package:den_ai/application/l10n.dart';
 import 'package:file_selector/file_selector.dart';
 
+enum FileModelType { tts, stt }
+
 abstract class FileTool {
   static STTModelsPath? sttModelsPath;
   static TTSModelsPath? ttsModelsPath;
@@ -17,6 +19,13 @@ abstract class FileTool {
   static const String _attachmentsDir = 'attachments';
   static const String _sttDir = 'stt';
   static const String _ttsDir = 'tts';
+
+  static const String _sttTempArchive = 'stt_tmp_archive.tar.bz2';
+  static const String _ttsTempArchive = 'tts_tmp_archive.tar.bz2';
+  static const String _sttTempVad = 'stt_tmp_vad.onnx';
+  static String get sttArchivePathTmp => p.join(AppEnv.tempDir, _sttTempArchive);
+  static String get ttsArchivePathTmp => p.join(AppEnv.tempDir, _ttsTempArchive);
+  static String get sttVadPathTmp => p.join(AppEnv.tempDir, _sttTempVad);
 
   static Future<File?> pickImage() async {
     const XTypeGroup typeGroup = XTypeGroup(
@@ -105,7 +114,7 @@ abstract class FileTool {
     final dir = AppEnv.tokenizersDir;
     final path = p.join(dir, file.name);
     if (!replace) {
-      if(File(path).existsSync()) return false;
+      if (File(path).existsSync()) return false;
     }
     final Uint8List bytes = await file.readAsBytes();
     await File(path).writeAsBytes(bytes);
@@ -135,78 +144,131 @@ abstract class FileTool {
     return p.join(directoryName, fileName);
   }
 
-  static Future<void> copyModelFromAssets() async {
+  static Future<void> saveModels(Map<String, Uint8List> modelFiles, FileModelType type) async {
+    final Directory modelDir = await _getDirectory(type == FileModelType.tts ? _ttsDir : _sttDir);
+    if (!await modelDir.exists()) {
+      await modelDir.create(recursive: true);
+    }
+    final path = modelDir.path;
+    final fileNames = type == FileModelType.tts
+        ? [
+            TTSAssets.predictor,
+            TTSAssets.textEncoder,
+            TTSAssets.vectorEstimator,
+            TTSAssets.vocoder,
+            TTSAssets.unicodeIndexer,
+            TTSAssets.voice,
+            TTSAssets.tts,
+          ]
+        : [STTAssets.encoder, STTAssets.decoder, STTAssets.joiner, STTAssets.tokens, STTAssets.vad];
+
+    for (final fileName in fileNames) {
+      final targetFile = File(p.join(path, fileName));
+      final k = modelFiles.keys.firstWhere(
+        (e) => e.contains(fileName) || e.contains(_int8Name(fileName)),
+      );
+      final bytes = modelFiles[k] as List<int>;
+      await targetFile.writeAsBytes(bytes);
+    }
+
+    if (type == FileModelType.tts) {
+      ttsModelsPath = TTSModelsPath(
+        predictor: p.join(path, TTSAssets.predictor),
+        textEncoder: p.join(path, TTSAssets.textEncoder),
+        vectorEstimator: p.join(path, TTSAssets.vectorEstimator),
+        vocoder: p.join(path, TTSAssets.vocoder),
+        unicodeIndexer: p.join(path, TTSAssets.unicodeIndexer),
+        voice: p.join(path, TTSAssets.voice),
+        tts: p.join(path, TTSAssets.tts),
+      );
+    } else {
+      sttModelsPath = STTModelsPath(
+        encoder: p.join(path, STTAssets.encoder),
+        decoder: p.join(path, STTAssets.decoder),
+        joiner: p.join(path, STTAssets.joiner),
+        tokens: p.join(path, STTAssets.tokens),
+        vad: p.join(path, STTAssets.vad),
+      );
+    }
+  }
+
+  static String _int8Name(String name) {
+    final parts = name.split('.');
+    parts.insert(parts.length - 1, 'int8');
+    return parts.join('.');
+  }
+
+  static Future<bool> checkModelFiles() async {
+    if (ttsModelsPath != null && sttModelsPath != null) {
+      return true;
+    } else {
+      final Directory modelSTTDir = await _getDirectory(_sttDir);
+      final Directory modelTTSDir = await _getDirectory(_ttsDir);
+
+      final pathSTT = modelSTTDir.path;
+      final pathTTS = modelTTSDir.path;
+
+      final sttFiles = [
+        STTAssets.encoder,
+        STTAssets.decoder,
+        STTAssets.joiner,
+        STTAssets.tokens,
+        STTAssets.vad,
+      ];
+
+      for (final fileName in sttFiles) {
+        final targetFile = File(p.join(pathSTT, fileName));
+        if (!await targetFile.exists()) return false;
+      }
+
+      final ttsFiles = [
+        TTSAssets.predictor,
+        TTSAssets.textEncoder,
+        TTSAssets.vectorEstimator,
+        TTSAssets.vocoder,
+        TTSAssets.unicodeIndexer,
+        TTSAssets.voice,
+        TTSAssets.tts,
+      ];
+
+      for (final fileName in ttsFiles) {
+        final targetFile = File(p.join(pathTTS, fileName));
+        if (!await targetFile.exists()) return false;
+      }
+
+      sttModelsPath = STTModelsPath(
+        encoder: p.join(pathSTT, STTAssets.encoder),
+        decoder: p.join(pathSTT, STTAssets.decoder),
+        joiner: p.join(pathSTT, STTAssets.joiner),
+        tokens: p.join(pathSTT, STTAssets.tokens),
+        vad: p.join(pathSTT, STTAssets.vad),
+      );
+
+      ttsModelsPath = TTSModelsPath(
+        predictor: p.join(pathTTS, TTSAssets.predictor),
+        textEncoder: p.join(pathTTS, TTSAssets.textEncoder),
+        vectorEstimator: p.join(pathTTS, TTSAssets.vectorEstimator),
+        vocoder: p.join(pathTTS, TTSAssets.vocoder),
+        unicodeIndexer: p.join(pathTTS, TTSAssets.unicodeIndexer),
+        voice: p.join(pathTTS, TTSAssets.voice),
+        tts: p.join(pathTTS, TTSAssets.tts),
+      );
+
+      return true;
+    }
+  }
+
+  static Future<void> removeModels() async {
     final Directory modelSTTDir = await _getDirectory(_sttDir);
     final Directory modelTTSDir = await _getDirectory(_ttsDir);
-
-    if (!await modelSTTDir.exists()) {
-      await modelSTTDir.create(recursive: true);
+    if (await modelSTTDir.exists()) {
+      await modelSTTDir.delete(recursive: true);
+      sttModelsPath = null;
     }
-
-    if (!await modelTTSDir.exists()) {
-      await modelTTSDir.create(recursive: true);
+    if (await modelTTSDir.exists()) {
+      await modelTTSDir.delete(recursive: true);
+      ttsModelsPath = null;
     }
-
-    final pathSTT = modelSTTDir.path;
-    final pathTTS = modelTTSDir.path;
-
-    final sttFiles = [
-      STTAssets.encoder,
-      STTAssets.decoder,
-      STTAssets.joiner,
-      STTAssets.tokens,
-      STTAssets.vad,
-    ];
-
-    for (final fileName in sttFiles) {
-      final targetFile = File(p.join(pathSTT, fileName));
-      if (!await targetFile.exists()) {
-        final byteData = await rootBundle.load(STTAssets.folder + fileName);
-        final buffer = byteData.buffer;
-        await targetFile.writeAsBytes(
-          buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes),
-        );
-      }
-    }
-
-    final ttsFiles = [
-      TTSAssets.predictor,
-      TTSAssets.textEncoder,
-      TTSAssets.vectorEstimator,
-      TTSAssets.vocoder,
-      TTSAssets.unicodeIndexer,
-      TTSAssets.voice,
-      TTSAssets.tts,
-    ];
-
-    for (final fileName in ttsFiles) {
-      final targetFile = File(p.join(pathTTS, fileName));
-      if (!await targetFile.exists()) {
-        final byteData = await rootBundle.load(TTSAssets.folder + fileName);
-        final buffer = byteData.buffer;
-        await targetFile.writeAsBytes(
-          buffer.asUint8List(byteData.offsetInBytes, byteData.lengthInBytes),
-        );
-      }
-    }
-
-    sttModelsPath = STTModelsPath(
-      encoder: p.join(pathSTT, STTAssets.encoder),
-      decoder: p.join(pathSTT, STTAssets.decoder),
-      joiner: p.join(pathSTT, STTAssets.joiner),
-      tokens: p.join(pathSTT, STTAssets.tokens),
-      vad: p.join(pathSTT, STTAssets.vad),
-    );
-
-    ttsModelsPath = TTSModelsPath(
-      predictor: p.join(pathTTS, TTSAssets.predictor),
-      textEncoder: p.join(pathTTS, TTSAssets.textEncoder),
-      vectorEstimator: p.join(pathTTS, TTSAssets.vectorEstimator),
-      vocoder: p.join(pathTTS, TTSAssets.vocoder),
-      unicodeIndexer: p.join(pathTTS, TTSAssets.unicodeIndexer),
-      voice: p.join(pathTTS, TTSAssets.voice),
-      tts: p.join(pathTTS, TTSAssets.tts),
-    );
   }
 }
 

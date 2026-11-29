@@ -10,6 +10,7 @@ abstract class AppEnv {
   static const String tokenizersDirName = 'tokenizers';
   static late final String docDir;
   static late final String supportDir;
+  static late final String tempDir;
   static late final String tokenizersDir;
   static late final bool isProduction;
   static late final bool isDesktop;
@@ -17,23 +18,21 @@ abstract class AppEnv {
   static late final PackageInfo info;
   static String get version => '${info.version}-beta';
   static String get baseUrl => supportDir;
-  static late final bool
-  isFull; // Temporary flag, pending implementation of loading models over the network
 
   static void init({
     required String docPath,
     required String supportPath,
+    required String tempPath,
     required String siteBaseUrl,
     required PackageInfo packageInfo,
     bool prod = false,
     bool desktop = true,
-    bool full = true,
   }) {
     docDir = p.join(docPath, appName);
     supportDir = supportPath;
+    tempDir = tempPath;
     isProduction = prod;
     isDesktop = desktop;
-    isFull = full;
     siteUrl = siteBaseUrl;
     info = packageInfo;
 

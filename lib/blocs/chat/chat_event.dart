@@ -2,6 +2,8 @@ part of 'chat_bloc.dart';
 
 abstract class ChatEvent {}
 
+class ModelsDownloadedEvent extends ChatEvent {}
+
 class ShownChatEvent extends ChatEvent {
   final int? chatId;
   final int charId;

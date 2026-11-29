@@ -18,6 +18,11 @@ class CharactersRepository extends BaseRepository {
     return rows.map((row) => Char.fromDb(row, lorebooks: [])).toList();
   }
 
+  Future<Char?> getSystemCharacter() async {
+    final row = await (db.select(db.chars)..where((t) => t.type.equals(CharType.system.name))).getSingleOrNull();
+    return row != null ? Char.fromDb(row, lorebooks: []) : null;
+  }
+
   Future<Char?> getCharacterById(int characterId) async {
     final query =
         db.select(db.chars).join([

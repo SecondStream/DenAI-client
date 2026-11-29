@@ -37,6 +37,7 @@ class SettingsLoadedState extends SettingsState {
   final List<Provider> providers;
   final SettingsBase settings;
   final ActiveModels activeModels;
+  final bool fileModelsAvailable;
 
   SettingsLoadedState({
     required this.models,
@@ -45,7 +46,8 @@ class SettingsLoadedState extends SettingsState {
     required this.tokenizers,
     required this.settings,
     required this.providers,
-    required this.activeModels
+    required this.activeModels,
+    required this.fileModelsAvailable,
   });
 
   SettingsLoadedState copyWith({
@@ -56,6 +58,7 @@ class SettingsLoadedState extends SettingsState {
     SettingsBase? settings,
     List<Provider>? providers,
     ActiveModels? activeModels,
+    bool? fileModelsAvailable,
   }) {
     return SettingsLoadedState(
       models: models ?? this.models.toList(),
@@ -65,6 +68,7 @@ class SettingsLoadedState extends SettingsState {
       settings: settings ?? this.settings.copy(),
       providers: providers ?? this.providers.toList(),
       activeModels: activeModels ?? this.activeModels.copyWith(),
+      fileModelsAvailable: fileModelsAvailable ?? this.fileModelsAvailable,
     );
   }
 }

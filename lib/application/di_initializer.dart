@@ -1,4 +1,3 @@
-import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/routes.dart';
 import 'package:den_ai/clients/openai_client.dart';
 import 'package:den_ai/managers/lore_vector_storage.dart';
@@ -13,7 +12,9 @@ import 'package:den_ai/repositories/user_cards_repository.dart';
 import 'package:den_ai/services/chat_generation_service.dart';
 import 'package:den_ai/services/lore_search_service.dart';
 import 'package:den_ai/services/token_counter_service.dart';
+import 'package:den_ai/services/tts_player_service.dart';
 import 'package:den_ai/tools/audio_record_tool.dart';
+import 'package:den_ai/tools/download_tool.dart';
 import 'package:den_ai/tools/russian_stress_dic.dart';
 import 'package:den_ai/tools/stt_tool.dart';
 import 'package:den_ai/tools/tts_tool.dart';
@@ -58,14 +59,13 @@ class DiInitializer {
     di.registerSingleton(LorebooksRepository(database));
     di.registerSingleton(StatisticsRepository(database));
     di.registerSingleton(ChatGenerationService(client, chatsRepo, tokenCounter));
+    di.registerSingleton(DownloadTool(dio));
 
-    if (AppEnv.isFull) {
-      final dict =  di.registerSingleton<RussianStressDic>(RussianStressDic());
-      await dict.init();
-      di.registerLazySingleton<STTTool>(() => STTTool());
-      di.registerLazySingleton<AudioRecordTool>(() => AudioRecordTool());
-      di.registerLazySingleton<TTSTool>(() => TTSTool());
-    }
-
+    final dict = di.registerSingleton<RussianStressDic>(RussianStressDic());
+    await dict.init();
+    di.registerLazySingleton<STTTool>(() => STTTool());
+    di.registerLazySingleton<AudioRecordTool>(() => AudioRecordTool());
+    di.registerLazySingleton<TTSTool>(() => TTSTool());
+    di.registerLazySingleton<TTSPlayerService>(() => TTSPlayerService(di.get(), di.get()));
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/routes.dart';
 import 'package:den_ai/blocs/app_status/app_status_bloc.dart';
+import 'package:den_ai/blocs/model_download/model_download_cubit.dart';
 import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
@@ -12,6 +13,7 @@ import 'package:den_ai/tools/file_tool.dart';
 import 'package:den_ai/widgets/app_drawer.dart';
 import 'package:den_ai/widgets/dialogs/confirmation_dialog.dart';
 import 'package:den_ai/widgets/dialogs/edit_provider_dialog.dart';
+import 'package:den_ai/widgets/download_progress.dart';
 import 'package:den_ai/widgets/model_selector.dart';
 import 'package:den_ai/widgets/status_button.dart';
 import 'package:flutter/material.dart';
@@ -141,6 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         GetIt.instance.get(),
         GetIt.instance.get(),
         GetIt.instance.get(),
+        context.read<ModelDownloadCubit>(),
         context.read<AppStatusBloc>(),
         context.notifyBloc,
       )..add(LoadAllSettingsEvent()),
@@ -346,6 +349,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 displayValue: loc.contextSize(_maxContext.toInt()),
                 onChanged: (v) => setState(() => _maxContext = v),
               ),
+              _buildSectionTitle(theme, loc.ttsAndStt),
+              SizedBox(height: 12),
+              _buildFileModels(context, loc, theme, state.fileModelsAvailable),
+              const SizedBox(height: 16),
+
               // Spacer(),
 
               // const SizedBox(height: 16),
@@ -508,6 +516,72 @@ class _SettingsScreenState extends State<SettingsScreen> {
         fontWeight: FontWeight.bold,
       ),
     );
+  }
+
+  Widget _buildFileModels(BuildContext context, AppLocalization loc, ThemeData theme, bool loaded) {
+    if (loaded) {
+      return Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(loc.modelsConnected, style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
+            ),),
+            IconButton(
+              onPressed: () => _removeModels(context, loc),
+              icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+            ),
+          ],
+        ),
+      );
+    } else {
+      return BlocBuilder<ModelDownloadCubit, ModelDownloadState>(
+        builder: (context, state) {
+          switch (state) {
+            case ModelDownloadLoadingState():
+              if (state.inProgress) {
+                return DownloadProgress(state.stage, state.type, state.progress);
+              } else {
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ElevatedButton.icon(
+                        icon: Icon(
+                          AppEnv.isDesktop ? Icons.install_desktop : Icons.install_mobile,
+                          size: 22,
+                        ),
+                        label: Text(
+                          loc.modelsDownloadBtnLabel,
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        ),
+                        onPressed: () => context.read<ModelDownloadCubit>().load(loc.modelsLoaded),
+                      ),
+                      if (!AppEnv.isDesktop) ...[
+                        SizedBox(height: 8),
+                        Text(
+                          loc.modelsSysRequirements,
+                          style: TextStyle(color: theme.hintColor),
+                        ),
+                      ],
+                    ],
+                  ),
+                );
+              }
+          }
+        },
+      );
+    }
   }
 
   Widget _buildDropdownProviders(
@@ -719,6 +793,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         );
       }
+    }
+  }
+
+  Future<void> _removeModels(BuildContext context, AppLocalization loc) async {
+    final res = await ConfirmationDialog.open(context, loc.removeModelsTitle, loc.removeModelsMsg);
+    if (res == true && context.mounted) {
+      context.read<SettingsBloc>().add(ModelsRemovedEvent());
     }
   }
 }

@@ -22,12 +22,14 @@ void main() async {
   final paths = await Future.wait([
     getApplicationDocumentsDirectory(),
     getApplicationSupportDirectory(),
+    getTemporaryDirectory(),
   ]);
 
   final info = await PackageInfo.fromPlatform();
   AppEnv.init(
     docPath: paths[0].path,
     supportPath: paths[1].path,
+    tempPath: paths[2].path,
     prod: kReleaseMode,
     siteBaseUrl: 'https://realwaifu.ru',
     packageInfo: info,
@@ -84,7 +86,10 @@ void main() async {
 
     FlutterError.onError = (FlutterErrorDetails details) {
       FlutterError.presentError(details);
-      AppLogger.error('FlutterError', error: details.exception, stackTrace: details.stack);
+      final str = details.exception.toString();
+      if (!str.contains('RenderFlex')) {
+        AppLogger.error('FlutterError', error: details.exception, stackTrace: details.stack);
+      }
     };
 
     PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {

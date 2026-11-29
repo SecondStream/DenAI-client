@@ -10,35 +10,45 @@ import 'package:sherpa_onnx/sherpa_onnx.dart';
 
 class TTSTool {
   SendPort? _workerSendPort;
-  late final Future<void> _readyFuture;
+  ReceivePort? _receivePort;
+  ReceivePort? _errorPort;
+  ReceivePort? _exitPort;
+  Completer<void>? _disposeCompleter;
   final Map<int, Completer<Uint8List?>> _pending = {};
   int _nextId = 0;
-
-  TTSTool() {
-    _readyFuture = init();
-  }
+  bool _initAttempted = false;
 
   Future<void> init() async {
-    final receivePort = ReceivePort();
-    final errorPort = ReceivePort();
-    final exitPort = ReceivePort();
+    if (_initAttempted) return;
+    _initAttempted = true;
+    final path = FileTool.ttsModelsPath;
+    if (path == null) {
+      _initAttempted = false;
+      return;
+    }
+
+    _receivePort = ReceivePort();
+    _errorPort = ReceivePort();
+    _exitPort = ReceivePort();
     final portCompleter = Completer<SendPort>();
 
-    errorPort.listen((err) {
+    _errorPort!.listen((err) {
       if (!portCompleter.isCompleted) portCompleter.completeError(err);
       _failAllPending(err);
     });
 
-    exitPort.listen((_) {
+    _exitPort!.listen((_) {
       if (!portCompleter.isCompleted) {
         portCompleter.completeError(StateError('TTS Isolate completed'));
       }
       _failAllPending(StateError('TTS Isolate completed'));
     });
 
-    receivePort.listen((message) {
+    _receivePort!.listen((message) {
       if (message is SendPort) {
         portCompleter.complete(message);
+      } else if (message == 'disposed') {
+        _disposeCompleter?.complete();
       } else if (message is List) {
         final int id = message[0];
         final Uint8List? wavBytes = message[1];
@@ -48,9 +58,14 @@ class TTSTool {
 
     await Isolate.spawn(
       _workerEntry,
-      [receivePort.sendPort, FileTool.ttsModelsPath, AppEnv.docDir, GetIt.instance.get<RussianStressDic>()],
-      onError: errorPort.sendPort,
-      onExit: exitPort.sendPort,
+      [
+        _receivePort!.sendPort,
+        path,
+        AppEnv.docDir,
+        GetIt.instance.get<RussianStressDic>(),
+      ],
+      onError: _errorPort!.sendPort,
+      onExit: _exitPort!.sendPort,
     );
 
     _workerSendPort = await portCompleter.future;
@@ -70,7 +85,7 @@ class TTSTool {
     required String voice,
     int numSteps = 8,
   }) async {
-    await _readyFuture;
+    if (!_initAttempted) await init();
 
     final port = _workerSendPort;
     if (port == null) return null;
@@ -85,6 +100,37 @@ class TTSTool {
     return completer.future;
   }
 
+  Future<void> dispose() async {
+    _errorPort?.close();
+    _exitPort?.close();
+    _errorPort = null;
+    _exitPort = null;
+
+    for (final completer in _pending.values) {
+      if (!completer.isCompleted) {
+        completer.complete(null);
+      }
+    }
+    _pending.clear();
+
+    final port = _workerSendPort;
+    if (port != null) {
+      _disposeCompleter = Completer<void>();
+      port.send('dispose');
+
+      await _disposeCompleter!.future.timeout(
+        const Duration(seconds: 3),
+        onTimeout: () {},
+      );
+    }
+
+    _receivePort?.close();
+    _receivePort = null;
+    _workerSendPort = null;
+    _disposeCompleter = null;
+    _initAttempted = false;
+  }
+
   static void _workerEntry(List<dynamic> initArgs) {
     final SendPort mainSendPort = initArgs[0];
     final TTSModelsPath path = initArgs[1];
@@ -97,6 +143,13 @@ class TTSTool {
     mainSendPort.send(workerReceivePort.sendPort);
 
     workerReceivePort.listen((message) {
+      if (message == 'dispose') {
+        tts.free();
+        workerReceivePort.close();
+        mainSendPort.send('disposed');
+        return;
+      }
+
       if (message is List) {
         final int id = message[0];
         final String text = message[1];
@@ -117,11 +170,9 @@ class TTSTool {
 
           final wavBytes = _samplesToWavBytes(audio.samples, audio.sampleRate);
 
-
           mainSendPort.send([id, wavBytes]);
         } catch (e) {
           mainSendPort.send([id, null]);
-          rethrow;
         }
       }
     });
@@ -129,7 +180,7 @@ class TTSTool {
 
   static Uint8List _samplesToWavBytes(Float32List samples, int sampleRate) {
     final numSamples = samples.length;
-    final dataSize = numSamples * 2; // 16-bit PCM = 2 bytes per sample
+    final dataSize = numSamples * 2;
     final byteData = ByteData(44 + dataSize);
 
     void writeString(int offset, String value) {
@@ -138,7 +189,6 @@ class TTSTool {
       }
     }
 
-    // RIFF/WAV (44 bytes)
     writeString(0, 'RIFF');
     byteData.setUint32(4, 36 + dataSize, Endian.little);
     writeString(8, 'WAVE');
@@ -153,7 +203,6 @@ class TTSTool {
     writeString(36, 'data');
     byteData.setUint32(40, dataSize, Endian.little);
 
-    // Convert Float32 [-1.0, 1.0] to Int16
     for (int i = 0; i < numSamples; i++) {
       final clamped = samples[i].clamp(-1.0, 1.0);
       final int16 = (clamped * 32767).round();

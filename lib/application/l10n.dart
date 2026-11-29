@@ -41,6 +41,7 @@ class AppLocalization {
       'err_regenerate': 'An error occurred while regenerating the message',
       'err_recognize': 'An error occurred during audio recognition',
       'err_tts': 'Failed to play the message',
+      'err_load_model': 'An error occurred while loading models',
       'error_network': 'Network error. Check your connection.',
       'err_image': 'Could not recognize the image; the character will only respond to text.',
       'err_load': 'An error occurred during loading',
@@ -183,6 +184,17 @@ class AppLocalization {
       'model_name_hint': 'Enter model name',
       'to_models_list': 'Back to list',
       'to_model_manual': 'Enter manually',
+      'models_loaded': 'I have loaded and connected the models. Now we can talk and listen!',
+      'models_sys_requirements': 'For voice input and text-to-speech message playback, your device must have at least 4 GB of RAM.',
+      'models_download_btn_label': 'Download models (225 MB)',
+      'models_connected': 'Connected',
+      'tts_and_stt': 'Text-to-speech and voice input',
+      'remove_models_title': 'Removing models',
+      'remove_models_msg': 'Are you sure you want to remove the voice synthesis and speech recognition models?',
+      'loading_models_tts': 'Loading text-to-speech models',
+      'extracting_models_tts': 'Extracting text-to-speech models',
+      'loading_models_stt': 'Loading speech-to-text models',
+      'extracting_models_stt': 'Extracting speech-to-text models',
       'select_model': 'Select a model',
       'not_models': 'No models found',
       'nothing_found': 'Nothing found',
@@ -303,6 +315,7 @@ class AppLocalization {
       'err_regenerate': 'При перегенерации сообщения возникла ошибка',
       'err_recognize': 'При распознавании аудио произошла ошибка',
       'err_tts': 'Не удалось воспроизвести сообщение',
+      'err_load_model': 'При загрузке моделей возникла ошибка',
       'err_load': 'При загрузке произошла ошибка',
       'err_save': 'При сохранении произошла ошибка',
       'err_remove': 'При удалении произошла ошибка',
@@ -444,6 +457,17 @@ class AppLocalization {
       'model_name_hint': 'Введите название модели',
       'to_models_list': 'Вернуться к списку',
       'to_model_manual': 'Ввести вручную',
+      'models_loaded': 'Я загрузила и подключила модели. Теперь мы можем говорить и слушать!',
+      'models_sys_requirements': 'Для голосового ввода и озвучки сообщений у вашего устройства должно быть не менее 4ГБ оперативной памяти.',
+      'models_download_btn_label': 'Скачать модели (225 MB)',
+      'models_connected': 'Подключено',
+      'tts_and_stt': 'Озвучка и головой ввод',
+      'remove_models_title': 'Удаление моделей',
+      'remove_models_msg': 'Вы действительно хотите удалить модели озвучки и распознавания голоса?',
+      'loading_models_tts': 'Загрузка моделей озвучки',
+      'extracting_models_tts': 'Распаковка моделей озвучки',
+      'loading_models_stt': 'Загрузка моделей распознавания голоса',
+      'extracting_models_stt': 'Распаковка моделей распознавания голоса',
       'select_model': 'Выберите модель',
       'not_models': 'Не найдено моделей',
       'nothing_found': 'Ничего не найдено',
@@ -778,6 +802,18 @@ class AppLocalization {
   String get modelNameHint => _localizedValues[locale.languageCode]?['model_name_hint'] ?? empty;
   String get toModelsList => _localizedValues[locale.languageCode]?['to_models_list'] ?? empty;
   String get toModelManual => _localizedValues[locale.languageCode]?['to_model_manual'] ?? empty;
+  String get modelsLoaded => _localizedValues[locale.languageCode]?['models_loaded'] ?? empty;
+  String get modelsSysRequirements => _localizedValues[locale.languageCode]?['models_sys_requirements'] ?? empty;
+  String get modelsDownloadBtnLabel => _localizedValues[locale.languageCode]?['models_download_btn_label'] ?? empty;
+  String get modelsConnected => _localizedValues[locale.languageCode]?['models_connected'] ?? empty;
+  String get ttsAndStt => _localizedValues[locale.languageCode]?['tts_and_stt'] ?? empty;
+  String get removeModelsTitle => _localizedValues[locale.languageCode]?['remove_models_title'] ?? empty;
+  String get removeModelsMsg => _localizedValues[locale.languageCode]?['remove_models_msg'] ?? empty;
+
+  String get loadingModelsTTS => _localizedValues[locale.languageCode]?['loading_models_tts'] ?? empty;
+  String get extractingModelsTTS => _localizedValues[locale.languageCode]?['extracting_models_tts'] ?? empty;
+  String get loadingModelsSTT => _localizedValues[locale.languageCode]?['loading_models_stt'] ?? empty;
+  String get extractingModelsSTT => _localizedValues[locale.languageCode]?['extracting_models_stt'] ?? empty;
 
   String get cropAvatarTitle =>
       _localizedValues[locale.languageCode]?['crop_avatar_title'] ?? empty;
@@ -945,6 +981,8 @@ class AppLocalization {
         return _localizedValues[locale.languageCode]?['err_recognize'] ?? type.name;
       case ErrType.tts:
         return _localizedValues[locale.languageCode]?['err_tts'] ?? type.name;
+      case ErrType.loadModel:
+        return _localizedValues[locale.languageCode]?['err_load_model'] ?? type.name;
     }
   }
 }
@@ -981,6 +1019,7 @@ enum ErrType {
   regenerate,
   recognize,
   tts,
+  loadModel,
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalization> {

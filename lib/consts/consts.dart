@@ -6,6 +6,10 @@ class Consts {
   static const notFoundCode = 404;
   static const unknownCode = 520;
   static const defaultChar = 'Lynx';
+
+  static const ttsArchiveUrl = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2';
+  static const sttArchiveUrl = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/sherpa-onnx-nemo-fast-conformer-transducer-be-de-en-es-fr-hr-it-pl-ru-uk-20k-int8.tar.bz2';
+  static const vadUrl = 'https://github.com/k2-fsa/sherpa-onnx/releases/download/asr-models/silero_vad.int8.onnx';
 }
 
 class MessageTags {

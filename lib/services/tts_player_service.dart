@@ -1,10 +1,7 @@
 import 'dart:async';
 import 'dart:collection';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:den_ai/application/l10n.dart';
-import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/consts/consts.dart';
-import 'package:den_ai/repositories/provider/interceptor.dart';
 import 'package:flutter/foundation.dart';
 import 'package:den_ai/tools/tts_tool.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -15,7 +12,6 @@ class TTSPlayerService {
   static const _prefAutoTts = 'tts_auto_enabled';
   static const _prefOnlyDialogue = 'tts_only_dialogue';
   final TTSTool _ttsTool;
-  final NotifyBloc notifyBloc;
   final AudioPlayer _player = AudioPlayer();
   final ValueNotifier<int?> activeMessageId = ValueNotifier<int?>(null);
   final SharedPreferences _prefs;
@@ -33,7 +29,8 @@ class TTSPlayerService {
   bool _isPlaying = false;
   String? _activeVoice;
 
-  TTSPlayerService(this._ttsTool, this.notifyBloc, this._prefs) {
+  TTSPlayerService(this._ttsTool, this._prefs) {
+    _ttsTool.init();
     isAutoEnabled = ValueNotifier<bool>(_prefs.getBool(_prefAutoTts) ?? false);
     onlyDialogue = ValueNotifier<bool>(_prefs.getBool(_prefOnlyDialogue) ?? true);
     _player.onPlayerComplete.listen((_) {
@@ -180,8 +177,6 @@ class TTSPlayerService {
         if (wavBytes != null && wavBytes.isNotEmpty) {
           _audioQueue.addLast(wavBytes);
           _playNextFromQueue();
-        } else {
-          notifyBloc.add(ErrorOccurredEvent(type: ErrType.tts, error: AppException('Wav bytes is empty')));
         }
       }
     }

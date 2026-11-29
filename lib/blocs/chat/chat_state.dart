@@ -24,6 +24,7 @@ class ChatLoadedState extends ChatState {
   final bool isRecognizing;
   final File? selectedImageFile;
   final String? voice;
+  final bool soundFeatureAvailable;
 
   ChatLoadedState({
     required this.chatId,
@@ -37,6 +38,7 @@ class ChatLoadedState extends ChatState {
     this.selectedImageFile,
     this.isRecognizing = false,
     this.isAiTyping = false,
+    this.soundFeatureAvailable = false,
   });
 
   ChatLoadedState copyWith({
@@ -52,6 +54,7 @@ class ChatLoadedState extends ChatState {
     bool? isRecognizing,
     bool? isAiTyping,
     bool isResetImage = false,
+    bool? soundFeatureAvailable,
   }) {
     return ChatLoadedState(
       chatId: chatId ?? this.chatId,
@@ -65,6 +68,7 @@ class ChatLoadedState extends ChatState {
       selectedImageFile: selectedImageFile ?? (!isResetImage ? this.selectedImageFile : null),
       isRecognizing: isRecognizing ?? this.isRecognizing,
       isAiTyping: isAiTyping ?? this.isAiTyping,
+      soundFeatureAvailable: soundFeatureAvailable ?? this.soundFeatureAvailable,
     );
   }
 }

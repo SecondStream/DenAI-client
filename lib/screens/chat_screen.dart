@@ -4,6 +4,7 @@ import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/application/routes.dart';
+import 'package:den_ai/blocs/model_download/model_download_cubit.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/services/tts_player_service.dart';
@@ -70,17 +71,6 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (AppEnv.isFull) {
-      try {
-        _ttsPlayerService ??= TTSPlayerService(
-          GetIt.instance.get(),
-          context.read(),
-          GetIt.instance.get(),
-        );
-      } catch (e, st) {
-        AppLogger.error('TTSPlayerService create', error: e, stackTrace: st);
-      }
-    }
   }
 
   @override
@@ -88,8 +78,21 @@ class _ChatScreenState extends State<ChatScreen> {
     _textController.dispose();
     _scrollController.dispose();
     _audioRecordTool?.reset();
-    _ttsPlayerService?.dispose();
+    _ttsPlayerService?.stop();
     super.dispose();
+  }
+
+  void _initPlayer(ChatLoadedState state) {
+    try {
+      if (state.soundFeatureAvailable) {
+        _ttsPlayerService ??= GetIt.instance.get();
+      } else {
+        _ttsPlayerService?.stop();
+        _ttsPlayerService = null;
+      }
+    } catch (e, st) {
+      AppLogger.error('TTSPlayerService create', error: e, stackTrace: st);
+    }
   }
 
   @override
@@ -110,7 +113,7 @@ class _ChatScreenState extends State<ChatScreen> {
         GetIt.instance.get(),
         GetIt.instance.get(),
         context.notifyBloc,
-        _ttsPlayerService,
+        context.read<ModelDownloadCubit>()
       )..add(ShownChatEvent(chatId: widget.chatId, charId: widget.charId)),
       child: BlocConsumer<ChatBloc, ChatState>(
         listenWhen: (prev, current) {
@@ -135,6 +138,7 @@ class _ChatScreenState extends State<ChatScreen> {
           }
         },
         builder: (context, state) {
+          if (state is ChatLoadedState) _initPlayer(state);
           final isActionsBlocked = state is! ChatLoadedState || state.isAiTyping;
           return Scaffold(
             appBar: AppBar(
@@ -159,7 +163,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ],
                     ),
               actions: [
-                if (AppEnv.isFull)
+                if (_ttsPlayerService != null)
                   Tooltip(
                     message: isActionsBlocked ? loc.empty : loc.voiceSettingsHint,
                     child: IconButton(
@@ -298,6 +302,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   state.availableCards,
                   state.isAiTyping || (_audioRecordTool != null && _audioRecordTool!.isRecording),
                   isDesktop,
+                  state.soundFeatureAvailable
                 ),
               ],
             ),
@@ -520,6 +525,7 @@ class _ChatScreenState extends State<ChatScreen> {
     List<UserCard>? availableCards,
     bool isBlocked,
     bool isDesktop,
+    bool soundFeatureAvailable,
   ) {
     final theme = Theme.of(context);
     final hasUserCard = userCard != null;
@@ -622,7 +628,7 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
               IconButton(
                 icon: Icon(
-                  (currentText.isNotEmpty || !AppEnv.isFull) && !isRecording
+                  (currentText.isNotEmpty || !soundFeatureAvailable) && !isRecording
                       ? Icons.send
                       : isRecording
                       ? Icons.stop
@@ -635,11 +641,11 @@ class _ChatScreenState extends State<ChatScreen> {
                     ? null
                     : () {
                         if (isRecording) {
-                          _recording(context);
-                        } else if (currentText.isNotEmpty || !AppEnv.isFull) {
+                          _recording(context, soundFeatureAvailable);
+                        } else if (currentText.isNotEmpty || !soundFeatureAvailable) {
                           _sendMessage(context, status);
                         } else {
-                          _recording(context);
+                          _recording(context, soundFeatureAvailable);
                         }
                       },
               ),
@@ -709,8 +715,8 @@ class _ChatScreenState extends State<ChatScreen> {
     _textController.clear();
   }
 
-  Future<void> _recording(BuildContext context) async {
-    if (!AppEnv.isFull) return;
+  Future<void> _recording(BuildContext context, bool soundFeatureAvailable) async {
+    if (!soundFeatureAvailable) return;
     if (_audioRecordTool == null || !_audioRecordTool!.isRecording) {
       _audioRecordTool ??= GetIt.instance.get<AudioRecordTool>();
       await _audioRecordTool!.startRecording();

@@ -18,6 +18,7 @@ class NotifyBloc extends Bloc<NotifyEvent, NotifyState> {
 
   NotifyBloc(this._generationService, this._charactersRepository) : super(NotifyInitialState()) {
     on<ErrorOccurredEvent>(_onErrorReceived);
+    on<NotifyInfoEvent>(_onNotifyInfo);
     on<ChatReceivedNotifyEvent>(_onChatReceived);
     _subscription = _generationService.allMessagesStream.listen(
       (message) => _onMessageReceived(message),
@@ -54,5 +55,10 @@ class NotifyBloc extends Bloc<NotifyEvent, NotifyState> {
 
   FutureOr<void> _onChatReceived(ChatReceivedNotifyEvent event, Emitter<NotifyState> emit) {
     emit(NotifyShowChatState(char: event.message.char, message: event.message.message));
+  }
+
+  Future<void> _onNotifyInfo(NotifyInfoEvent event, Emitter<NotifyState> emit) async {
+    final lynx =  await _charactersRepository.getSystemCharacter();
+    emit(NotifyShowInfoState(char: lynx, message: event.message));
   }
 }

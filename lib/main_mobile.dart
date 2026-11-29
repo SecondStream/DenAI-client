@@ -23,6 +23,7 @@ void main() async {
   final paths = await Future.wait([
     getApplicationDocumentsDirectory(),
     getApplicationSupportDirectory(),
+    getTemporaryDirectory(),
   ]);
 
   final info = await PackageInfo.fromPlatform();
@@ -30,9 +31,9 @@ void main() async {
   AppEnv.init(
     docPath: paths[0].path,
     supportPath: paths[1].path,
+    tempPath: paths[2].path,
     prod: kReleaseMode,
     desktop: false,
-    full: false,
     siteBaseUrl: 'https://realwaifu.ru',
     packageInfo: info,
   );

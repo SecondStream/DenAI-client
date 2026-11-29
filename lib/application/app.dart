@@ -1,9 +1,12 @@
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/application/routes.dart';
+import 'package:den_ai/blocs/model_download/model_download_cubit.dart';
+import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/screens/chat_lists_screen.dart';
 import 'package:den_ai/widgets/notify_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:get_it/get_it.dart';
 
@@ -130,7 +133,18 @@ class ChatApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      builder: (context, child) => NotifyWidget(navKey: navigatorKey, child: child),
+      builder: (context, child) => NotifyWidget(
+        navKey: navigatorKey,
+        child: Builder(
+          builder: (context) {
+            return BlocProvider<ModelDownloadCubit>(
+              create: (context) =>
+                  ModelDownloadCubit(GetIt.instance.get(), context.read<NotifyBloc>()),
+              child: child,
+            );
+          },
+        ),
+      ),
       home: const ChatsListScreen(),
       initialRoute: AppRoutes.home,
       onGenerateRoute: _onGenerateRoute,

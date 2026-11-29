@@ -2,6 +2,10 @@ part of 'settings_bloc.dart';
 
 abstract class SettingsEvent {}
 
+class ModelsDownloadedEvent extends SettingsEvent {}
+
+class ModelsRemovedEvent extends SettingsEvent {}
+
 class TokenizerUploadedEvent extends SettingsEvent {}
 
 class LoadAllSettingsEvent extends SettingsEvent {}

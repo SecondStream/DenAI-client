@@ -7,9 +7,17 @@ class ErrorOccurredEvent extends NotifyEvent {
   final Object? error;
   final StackTrace? stackTrace;
 
-  ErrorOccurredEvent({required this.type, required this.error, this.stackTrace}) {
-    AppLogger.error('ErrorOccurredEvent: ${type.name}', error: error, stackTrace: stackTrace);
+  ErrorOccurredEvent({required this.type, this.error, this.stackTrace}) {
+    if (error != null) {
+      AppLogger.error('ErrorOccurredEvent: ${type.name}', error: error, stackTrace: stackTrace);
+    }
   }
+}
+
+class NotifyInfoEvent extends NotifyEvent {
+  final String message;
+
+  NotifyInfoEvent({required this.message});
 }
 
 class ChatReceivedNotifyEvent extends NotifyEvent {
