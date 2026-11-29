@@ -386,9 +386,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
             final promptField = TextField(
               controller: _systemPromptController,
-              maxLines: null,
-              minLines: isMobile ? 6 : null,
-              expands: !isMobile,
+              maxLines: isMobile ? 12 : 18,
+              minLines: isMobile ? 6 : 18,
               style: const TextStyle(fontSize: 14, height: 1.4, color: Colors.white),
               textAlignVertical: TextAlignVertical.top,
               decoration: InputDecoration(
@@ -451,7 +450,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               const SizedBox(height: 16),
               _buildSectionTitle(theme, loc.sectionSystemPrompt),
               const SizedBox(height: 12),
-              isMobile ? promptField : Expanded(child: promptField),
+              promptField,
               const SizedBox(height: 24),
               ElevatedButton.icon(
                 icon: const Icon(Icons.save_as, size: 22),
@@ -463,26 +462,18 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ];
 
-            return isMobile
-                ? SingleChildScrollView(
+            return SingleChildScrollView(
                     padding: const EdgeInsets.all(24.0),
                     child: Form(
                       key: _formKey,
-                      child: Column(
+                      child: isMobile ? Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           ...leftColumnWidgets,
                           const SizedBox(height: 32),
                           ...rightColumnWidgets,
                         ],
-                      ),
-                    ),
-                  )
-                : Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Form(
-                      key: _formKey,
-                      child: Row(
+                      ) : Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
@@ -663,9 +654,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required String displayValue,
     required ValueChanged onChanged,
   }) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
-      child: Column(
+    return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
@@ -693,7 +682,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ),
         ],
-      ),
     );
   }
 
