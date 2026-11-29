@@ -81,11 +81,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
     final card = await FileTool.pickCard();
     if (card != null && context.mounted) {
       context.read<CharacterFormBloc>().add(
-        SelectedCardEvent(
-          card,
-          AppEnv.baseUrl,
-          AppStatus.of(context).embeddingsAvailable,
-        ),
+        SelectedCardEvent(card, AppEnv.baseUrl, AppStatus.of(context).embeddingsAvailable),
       );
     }
   }
@@ -109,7 +105,6 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final loc = AppLocalization.of(context);
 
     return BlocProvider<CharacterFormBloc>(
@@ -122,221 +117,228 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
         GetIt.instance.get(),
         context.notifyBloc,
       )..add(InitCharacterFormEvent(widget.characterId)),
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(
-            widget.characterId != null ? loc.characterFormTitleEdit : loc.characterFormTitleCreate,
-          ),
-          actions: [
-            IconButton(
-              icon: const Icon(Icons.help_outline, size: 28),
-              onPressed: () =>
-                  launchUrl(Uri.parse('${AppEnv.getSiteUrl(loc)}/denai/character')),
+      child: BlocConsumer<CharacterFormBloc, CharacterFormState>(
+        listener: (context, state) {
+          if (state is CharacterFormSuccessState || state is CharacterDeleteSuccessState) {
+            context.pop(true);
+          } else if (state is CharacterFormExportCardSucessState) {
+            _exportCardSave(context, loc, state.name, jsonEncode(state.json), state.image);
+          }
+        },
+        builder: (context, state) {
+          return Scaffold(
+            appBar: AppBar(
+              title: Text(
+                widget.characterId != null
+                    ? loc.characterFormTitleEdit
+                    : loc.characterFormTitleCreate,
+              ),
+              actions: [
+                if (state is CharacterFormLoadedState)
+                  IconButton(
+                    onPressed: () => _submitForm(context, state.character?.id),
+                    icon: Icon(Icons.save_outlined, size: 28),
+                  ),
+                IconButton(
+                  icon: const Icon(Icons.help_outline, size: 28),
+                  onPressed: () =>
+                      launchUrl(Uri.parse('${AppEnv.getSiteUrl(loc)}/denai/character')),
+                ),
+              ],
             ),
-          ],
-        ),
-        body: BlocConsumer<CharacterFormBloc, CharacterFormState>(
-          listener: (context, state) {
-            if (state is CharacterFormSuccessState || state is CharacterDeleteSuccessState) {
-              context.pop(true);
-            } else if (state is CharacterFormExportCardSucessState) {
-              _exportCardSave(context, loc, state.name, jsonEncode(state.json), state.image);
-            }
-          },
-          builder: (context, state) {
-            if (state is CharacterFormLoadedState) {
-              CharacterFormLoadedCardState? cardState;
-              if (state is CharacterFormLoadedCardState) cardState = state;
-              if (!_isFieldsInitialized || cardState != null) {
-                _initializeControllersOnce(
-                  state.character,
-                  state.selectedLorebookIds,
-                  avatarFile: cardState?.avatar,
-                );
-              }
-              final isEditing = state.character != null;
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(24.0),
-                child: Form(
-                  key: _formKey,
+            body: Builder(
+              builder: (context) {
+                if (state is CharacterFormLoadedState) {
+                  CharacterFormLoadedCardState? cardState;
+                  if (state is CharacterFormLoadedCardState) cardState = state;
+                  if (!_isFieldsInitialized || cardState != null) {
+                    _initializeControllersOnce(
+                      state.character,
+                      state.selectedLorebookIds,
+                      avatarFile: cardState?.avatar,
+                    );
+                  }
+
+                  return _buildBody(context, state);
+                }
+
+                if (state is CharacterFormErrorState) {
+                  return Center(
+                    child: Text(
+                      AppLocalization.of(context).getError(state.errType, state.error),
+                      style: const TextStyle(color: Colors.red),
+                      textAlign: TextAlign.center,
+                    ),
+                  );
+                }
+
+                return const Center(child: CircularProgressIndicator());
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildBody(BuildContext context, CharacterFormLoadedState state) {
+    final theme = Theme.of(context);
+    final loc = AppLocalization.of(context);
+
+    final isEditing = state.character != null;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.all(24.0),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Column(
+                  children: [
+                    Text(
+                      loc.avatarLabel,
+                      style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+                    ),
+                    const SizedBox(height: 8),
+                    _buildAvatarPicker(context, theme, state.character),
+                  ],
+                ),
+                const SizedBox(width: 24),
+                Expanded(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Column(
-                            children: [
-                              Text(
-                                loc.avatarLabel,
-                                style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
-                              ),
-                              const SizedBox(height: 8),
-                              _buildAvatarPicker(context, theme, state.character),
-                            ],
+                      Text(
+                        loc.backgroundLabel,
+                        style: theme.textTheme.bodySmall?.copyWith(color: theme.hintColor),
+                      ),
+                      const SizedBox(height: 8),
+                      InkWell(
+                        onTap: _pickBackground,
+                        borderRadius: BorderRadius.circular(16),
+                        child: Container(
+                          height: 120,
+                          decoration: BoxDecoration(
+                            color: theme.colorScheme.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(16),
                           ),
-                          const SizedBox(width: 24),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  loc.backgroundLabel,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: theme.hintColor,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                InkWell(
-                                  onTap: _pickBackground,
-                                  borderRadius: BorderRadius.circular(16),
-                                  child: Container(
-                                    height: 120,
-                                    decoration: BoxDecoration(
-                                      color: theme.colorScheme.primary.withValues(alpha: 0.1),
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    clipBehavior: Clip.antiAliasWithSaveLayer,
-                                    child: _buildBackgroundPreview(
-                                      context,
-                                      loc,
-                                      theme,
-                                      state.character,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 20),
-                      Row(
-                        children: [
-                          Expanded(child: _buildImportButton(context, loc, theme)),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _buildExportButton(context, loc, theme, state.character?.id),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 24),
-                      _buildTextField(
-                        controller: _nameController,
-                        label: loc.charNameLabel,
-                        hint: loc.charNameHint,
-                        minLines: 1,
-                        maxLines: 15,
-                        validator: (v) => v!.trim().isEmpty ? loc.validationCharName : null,
-                      ),
-                      _buildTextField(
-                        controller: _greetingController,
-                        label: loc.greetingLabel,
-                        hint: loc.greetingHint,
-                        minLines: 4,
-                        maxLines: 15,
-                      ),
-                      _buildTextField(
-                        controller: _appearanceController,
-                        label: loc.appearanceLabel,
-                        hint: loc.appearanceHint,
-                        minLines: 4,
-                        maxLines: 15,
-                      ),
-                      _buildTextField(
-                        controller: _personalityController,
-                        label: loc.personalityLabel,
-                        hint: loc.personalityHint,
-                        minLines: 4,
-                        maxLines: 15,
-                      ),
-                      _buildTextField(
-                        controller: _scenarioController,
-                        label: loc.scenarioLabel,
-                        hint: loc.scenarioHint,
-                        minLines: 4,
-                        maxLines: 15,
-                      ),
-                      _buildTextField(
-                        controller: _promptController,
-                        label: loc.promptLabel,
-                        hint: loc.promptHint,
-                        minLines: 3,
-                        maxLines: 10,
-                      ),
-                      _buildTextField(
-                        controller: _notesController,
-                        label: loc.notesLabel,
-                        hint: loc.notesHint,
-                        minLines: 3,
-                        maxLines: 10,
-                      ),
-
-                      _buildLorebookButton(context, loc, theme, state.allLorebooks),
-
-                      const SizedBox(height: 30),
-
-                      Row(
-                        children: [
-                          if (isEditing) ...[
-                            Expanded(
-                              flex: 1,
-                              child: OutlinedButton.icon(
-                                style: OutlinedButton.styleFrom(
-                                  foregroundColor: Colors.red.shade400,
-                                  side: BorderSide(color: Colors.red.shade400, width: 1.5),
-                                ),
-                                icon: const Icon(Icons.delete_outline, size: 22),
-                                label: Text(
-                                  loc.delete,
-                                  style: TextStyle(fontWeight: FontWeight.bold),
-                                ),
-                                onPressed: () async {
-                                  final res = await ConfirmationDialog.open(
-                                    context,
-                                    loc.removeCharConfirmTitle,
-                                    loc.removeCharConfirmMessage,
-                                  );
-                                  if (res == true && context.mounted) {
-                                    context.read<CharacterFormBloc>().add(
-                                      DeleteCharacterEvent(state.character!.id),
-                                    );
-                                  }
-                                },
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                          ],
-                          Expanded(
-                            flex: 2,
-                            child: ElevatedButton(
-                              onPressed: () => _submitForm(context, state.character?.id),
-                              child: Text(
-                                isEditing ? loc.saveButton : loc.charCreateButton,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                              ),
-                            ),
-                          ),
-                        ],
+                          clipBehavior: Clip.antiAliasWithSaveLayer,
+                          child: _buildBackgroundPreview(context, loc, theme, state.character),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              );
-            }
+              ],
+            ),
+            const SizedBox(height: 20),
+            Row(
+              children: [
+                Expanded(child: _buildImportButton(context, loc, theme)),
+                const SizedBox(width: 12),
+                Expanded(child: _buildExportButton(context, loc, theme, state.character?.id)),
+              ],
+            ),
+            const SizedBox(height: 24),
+            _buildTextField(
+              controller: _nameController,
+              label: loc.charNameLabel,
+              hint: loc.charNameHint,
+              minLines: 1,
+              maxLines: 15,
+              validator: (v) => v!.trim().isEmpty ? loc.validationCharName : null,
+            ),
+            _buildTextField(
+              controller: _greetingController,
+              label: loc.greetingLabel,
+              hint: loc.greetingHint,
+              minLines: 4,
+              maxLines: 15,
+            ),
+            _buildTextField(
+              controller: _appearanceController,
+              label: loc.appearanceLabel,
+              hint: loc.appearanceHint,
+              minLines: 4,
+              maxLines: 15,
+            ),
+            _buildTextField(
+              controller: _personalityController,
+              label: loc.personalityLabel,
+              hint: loc.personalityHint,
+              minLines: 4,
+              maxLines: 15,
+            ),
+            _buildTextField(
+              controller: _scenarioController,
+              label: loc.scenarioLabel,
+              hint: loc.scenarioHint,
+              minLines: 4,
+              maxLines: 15,
+            ),
+            _buildTextField(
+              controller: _promptController,
+              label: loc.promptLabel,
+              hint: loc.promptHint,
+              minLines: 3,
+              maxLines: 10,
+            ),
+            _buildTextField(
+              controller: _notesController,
+              label: loc.notesLabel,
+              hint: loc.notesHint,
+              minLines: 3,
+              maxLines: 10,
+            ),
 
-            if (state is CharacterFormErrorState) {
-              return Center(
-                child: Text(
-                  AppLocalization.of(context).getError(state.errType, state.error),
-                  style: const TextStyle(color: Colors.red),
-                  textAlign: TextAlign.center,
+            _buildLorebookButton(context, loc, theme, state.allLorebooks),
+
+            const SizedBox(height: 30),
+
+            Row(
+              children: [
+                if (isEditing) ...[
+                  Expanded(
+                    flex: 1,
+                    child: OutlinedButton.icon(
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.red.shade400,
+                        side: BorderSide(color: Colors.red.shade400, width: 1.5),
+                      ),
+                      icon: const Icon(Icons.delete_outline, size: 22),
+                      label: Text(loc.delete, style: TextStyle(fontWeight: FontWeight.bold)),
+                      onPressed: () async {
+                        final res = await ConfirmationDialog.open(
+                          context,
+                          loc.removeCharConfirmTitle,
+                          loc.removeCharConfirmMessage,
+                        );
+                        if (res == true && context.mounted) {
+                          context.read<CharacterFormBloc>().add(
+                            DeleteCharacterEvent(state.character!.id),
+                          );
+                        }
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                ],
+                Expanded(
+                  flex: 2,
+                  child: ElevatedButton(
+                    onPressed: () => _submitForm(context, state.character?.id),
+                    child: Text(
+                      isEditing ? loc.saveButton : loc.charCreateButton,
+                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                  ),
                 ),
-              );
-            }
-
-            return const Center(child: CircularProgressIndicator());
-          },
+              ],
+            ),
+          ],
         ),
       ),
     );

@@ -3,6 +3,7 @@
 ### Added
 
 - Loading TTS and STT models from repositories
+- Character save button in the app bar
 
 ### Fixed
 
