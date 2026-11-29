@@ -45,6 +45,7 @@ class ChatGenerationService {
     required bool isNew,
     required int? parentId,
     required int? lastActiveMsgId,
+    required String lang,
     String? lastUserTextForError,
     File? lastUserImageForError,
   }) async {
@@ -146,6 +147,7 @@ class ChatGenerationService {
             checkAndRunBackgroundSummarize(
               chatId: chatId,
               settings: settings,
+              lang: lang,
               model: model, // TODO: Maybe other model.
             ),
           );
@@ -184,6 +186,7 @@ class ChatGenerationService {
     required int chatId,
     required SettingsBase settings,
     required Model model,
+    required String lang,
   }) async {
     try {
       final chat = await _repository.getChatById(chatId);
@@ -192,6 +195,7 @@ class ChatGenerationService {
         settings: settings,
         chat: chat,
         summary: null,
+        lang: lang,
       );
 
       final int maxTokens = (settings.maxContextTokens * 0.9).round();

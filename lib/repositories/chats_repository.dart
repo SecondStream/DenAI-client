@@ -372,20 +372,15 @@ class ChatsRepository extends BaseRepository {
     return await db.into(db.messages).insert(companion);
   }
 
-  Future<Chat> createNewChat(
+  Future<int> createNewChat(
     int charId,
     int? userCardId, {
     required String title,
     required String? voice,
+    required String greeting,
+    String? background,
   }) async {
     return await db.transaction(() async {
-      final charData = await (db.select(
-        db.chars,
-      )..where((tbl) => tbl.id.equals(charId))).getSingleOrNull();
-      if (charData == null) {
-        throw StateError('Character not found');
-      }
-
       UserCardData? userCardData;
       if (userCardId != null && userCardId > 0) {
         userCardData = await (db.select(
@@ -394,21 +389,17 @@ class ChatsRepository extends BaseRepository {
       }
 
       final chatCompanion = ChatsCompanion.insert(
-        title: title.isNotEmpty
-            ? title
-            : charData.title.isNotEmpty
-            ? charData.title
-            : charData.name,
+        title: title,
         charId: charId,
         userCardId: userCardData != null ? Value(userCardData.id) : const Value.absent(),
         voice: voice != null ? Value(voice) : const Value.absent(),
-        background: Value(charData.background),
+        background: Value(background),
         createdAt: DateTime.now(),
       );
 
       final int newChatId = await db.into(db.chats).insert(chatCompanion);
       final List<Message> initialMessages = <Message>[];
-      final String trimmedGreeting = charData.greeting.trim();
+      final String trimmedGreeting = greeting.trim();
 
       if (trimmedGreeting.isNotEmpty) {
         final int messageId = await insertMessage(
@@ -427,19 +418,7 @@ class ChatsRepository extends BaseRepository {
         );
       }
 
-      final finalChar = Char.fromDb(charData, lorebooks: const <Lorebook>[]);
-      final finalUserCard = userCardData != null ? UserCard.fromDb(userCardData) : null;
-
-      return Chat(
-        id: newChatId,
-        title: charData.title,
-        char: finalChar,
-        messages: initialMessages,
-        summaries: [],
-        userCard: finalUserCard,
-        background: charData.background,
-        createdAt: DateTime.now(),
-      );
+      return newChatId;
     });
   }
 

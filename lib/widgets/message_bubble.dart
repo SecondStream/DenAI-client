@@ -33,6 +33,7 @@ class MessageBubble extends StatelessWidget {
       constraints: BoxConstraints(minWidth: 200, maxWidth: size.width > 550 ? size.width * .65 : size.width - 40),
       child: GptMarkdown(
         message,
+        useDollarSignsForLatex: true,
         style: TextStyle(color: isRight ? Colors.white70 : Colors.white, fontSize: 15, height: 1.4),
         inlineComponents: [
           ATagMd(),

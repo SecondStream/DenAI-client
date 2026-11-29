@@ -6,8 +6,8 @@ import 'package:den_ai/models/character_card.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:den_ai/repositories/characters_repository.dart';
 import 'package:den_ai/repositories/chats_repository.dart';
-import 'package:den_ai/repositories/statistics_repository.dart';
 import 'package:den_ai/tools/file_tool.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 part 'chat_list_event.dart';
@@ -15,18 +15,12 @@ part 'chat_list_state.dart';
 
 class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
   final ChatsRepository _repository;
-  final StatisticsRepository _statRepository;
   final CharactersRepository _charsRepository;
   final ChatsRepository _chatsRepository;
   final NotifyBloc _notification;
 
-  ChatsListBloc(
-    this._repository,
-    this._notification,
-    this._statRepository,
-    this._charsRepository,
-    this._chatsRepository,
-  ) : super(ChatsListInitialState()) {
+  ChatsListBloc(this._repository, this._notification, this._charsRepository, this._chatsRepository)
+    : super(ChatsListInitialState()) {
     on<ChatListShownEvent>(_onShown);
     on<LoadAllChatsEvent>(_onLoadAllChats);
     on<DeleteChatEvent>(_onDeleteChat);
@@ -105,6 +99,8 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
             null,
             title: charData.chatTitle,
             voice: null,
+            greeting: char.greeting.trim(),
+            background: char.background,
           );
         }
       }

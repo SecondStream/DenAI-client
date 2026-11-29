@@ -45,7 +45,7 @@ class OpenAIClient {
     final Map<String, dynamic> payload = _getPayload(settings, model, messages);
 
     if (kDebugMode) {
-      print('PAYLOAD: $payload');
+      debugPrint('PAYLOAD: $payload', wrapWidth: 1024);
     }
 
     const int maxRetries = 1;

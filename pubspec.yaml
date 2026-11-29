@@ -20,7 +20,7 @@ dependencies:
   flutter_bloc: ^9.1.1
   flutter_secure_storage: ^11.2.0
   get_it: ^9.2.1
-  gpt_markdown: ^1.1.7
+  gpt_markdown: ^1.4.1
 
   intl: ^0.20.2
   dart_sentencepiece_tokenizer: ^1.0.0

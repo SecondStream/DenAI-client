@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/logger.dart';
+import 'package:den_ai/common/def_chars_data.dart';
 import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:intl/intl.dart';
@@ -11,21 +12,27 @@ class PromptRenderer {
     required SettingsBase settings,
     required Chat chat,
     required String? summary,
+    required String lang,
   }) {
     final char = chat.char;
     final String charName = char.name;
     final String userName = chat.userCard?.name ?? "User";
 
+    final sysData = char.type == CharType.system
+        ? (DefCharsData().data[lang]?[Consts.defaultChar])
+        : null;
+
     String renderPromptW(String text) {
       return renderPrompt(text, charName: charName, userName: userName);
     }
 
-    final String trimmedAppearance = char.appearance.trim();
-    final String trimmedPersonality = char.personality.trim();
-    final String trimmedScenario = char.scenario.trim();
+    final String trimmedAppearance = sysData?.description ?? char.appearance.trim();
+    final String trimmedPersonality = sysData?.personality ?? char.personality.trim();
+    final String trimmedScenario = sysData?.scenario ?? char.scenario.trim();
     final String trimmedSummary = summary?.trim() ?? "";
 
-    String instructions = char.prompt.trim().isNotEmpty ? renderPromptW(char.prompt) : "";
+    String instructions =
+        sysData?.instructions ?? (char.prompt.trim().isNotEmpty ? renderPromptW(char.prompt) : "");
     if (settings.globalSystemPrompt.trim().isNotEmpty) {
       if (instructions.isNotEmpty) instructions += "\n";
       instructions += renderPromptW(settings.globalSystemPrompt);
@@ -36,10 +43,10 @@ class PromptRenderer {
     sb.writeln('[YOUR ROLES & IDENTITY:');
     sb.writeln('Name: $charName');
     if (trimmedAppearance.isNotEmpty) {
-      sb.writeln('Physical Appearance & Lore: ${renderPromptW(trimmedAppearance)}');
+      sb.writeln('Description: ${renderPromptW(trimmedAppearance)}');
     }
     if (trimmedPersonality.isNotEmpty) {
-      sb.writeln('Personality/Traits: ${renderPromptW(trimmedPersonality)}');
+      sb.writeln('Personality: ${renderPromptW(trimmedPersonality)}');
     }
     sb.write(']');
 
@@ -54,13 +61,13 @@ class PromptRenderer {
     }
 
     if (trimmedScenario.isNotEmpty) {
-      sb.writeln('\n\n[SCENARIO & CONTEXT:');
+      sb.writeln('\n\n[Scenario/Context:');
       sb.writeln(renderPromptW(trimmedScenario));
       sb.write(']');
     }
 
     if (trimmedSummary.isNotEmpty) {
-      sb.writeln('\n\n[THE STORY LOG SO FAR (PAST EVENTS):');
+      sb.writeln('\n\n[Context from past conversation (Memory):');
       sb.writeln(trimmedSummary);
       sb.write(']');
     }

@@ -7,6 +7,7 @@
 - A title field for the character and the custom card
 - Changing the chat title
 - Adding Lynx if it is not in the database
+- Prompts for Lynx are passed to it directly, rather than from a database.
 
 ### Fixed
 

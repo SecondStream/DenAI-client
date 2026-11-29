@@ -7,8 +7,9 @@ class ModelsDownloadedEvent extends ChatEvent {}
 class ShownChatEvent extends ChatEvent {
   final int? chatId;
   final int charId;
+  final String lang;
 
-  ShownChatEvent({required this.chatId, required this.charId});
+  ShownChatEvent({required this.chatId, required this.charId, required this.lang});
 }
 
 class RecordedUserMessageEvent extends ChatEvent {
@@ -18,14 +19,16 @@ class RecordedUserMessageEvent extends ChatEvent {
 }
 
 class UpdateCharacterEvent extends ChatEvent {
-  UpdateCharacterEvent();
+  final String lang;
+  UpdateCharacterEvent(this.lang);
 }
 
 class SendUserMessageEvent extends ChatEvent {
   final String text;
   final bool loreActive;
+  final String lang;
 
-  SendUserMessageEvent(this.text, this.loreActive);
+  SendUserMessageEvent(this.text, this.loreActive, this.lang);
 }
 
 class ReceivedAiTokenEvent extends ChatEvent {
@@ -44,8 +47,10 @@ class RequestUserCardsForDialogEvent extends ChatEvent {
 
 class ChangeUserCardEvent extends ChatEvent {
   final int cardId;
-  ChangeUserCardEvent(this.cardId);
+  final String lang;
+  ChangeUserCardEvent(this.cardId, this.lang);
 }
+
 class ChatChangeVoiceEvent extends ChatEvent {
   final String voice;
   ChatChangeVoiceEvent(this.voice);
@@ -56,10 +61,11 @@ class ChatTitleChangedEvent extends ChatEvent {
   ChatTitleChangedEvent(this.title);
 }
 
-
 class StartNewChatSessionEvent extends ChatEvent {
   final bool shouldDeleteCurrent;
-  StartNewChatSessionEvent(this.shouldDeleteCurrent);
+  final String lang;
+
+  StartNewChatSessionEvent(this.shouldDeleteCurrent, this.lang);
 }
 
 class SwitchMessageBranchEvent extends ChatEvent {
@@ -72,8 +78,9 @@ class SwitchMessageBranchEvent extends ChatEvent {
 class RegenerateLastAiMessageEvent extends ChatEvent {
   final int messageId;
   final bool loreActive;
+  final String lang;
 
-  RegenerateLastAiMessageEvent(this.messageId, this.loreActive);
+  RegenerateLastAiMessageEvent(this.messageId, this.lang, this.loreActive);
 }
 
 class EditMessageEvent extends ChatEvent {

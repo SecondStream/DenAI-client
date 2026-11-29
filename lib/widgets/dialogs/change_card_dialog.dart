@@ -102,7 +102,7 @@ class ChangeCardDialog extends StatelessWidget {
                               ? const Icon(Icons.check_circle, color: Colors.green)
                               : null,
                           onTap: () {
-                            bloc.add(ChangeUserCardEvent(card.id));
+                            bloc.add(ChangeUserCardEvent(card.id, loc.locale.languageCode));
                             context.pop();
                           },
                         ),

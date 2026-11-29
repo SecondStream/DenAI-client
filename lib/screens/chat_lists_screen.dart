@@ -26,7 +26,6 @@ class ChatsListScreen extends StatelessWidget {
         context.notifyBloc,
         GetIt.instance.get(),
         GetIt.instance.get(),
-        GetIt.instance.get(),
       )..add(ChatListShownEvent(loc.getCharacter)),
       child: Builder(
         builder: (context) {

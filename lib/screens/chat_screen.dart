@@ -103,19 +103,26 @@ class _ChatScreenState extends State<ChatScreen> {
     final status = AppStatus.of(context);
     final isDesktop = context.isDesktop;
     return BlocProvider<ChatBloc>(
-      create: (context) => ChatBloc(
-        GetIt.instance.get(),
-        GetIt.instance.get(),
-        GetIt.instance.get(),
-        GetIt.instance.get(),
-        GetIt.instance.get(),
-        GetIt.instance.get(),
-        GetIt.instance.get(),
-        GetIt.instance.get(),
-        GetIt.instance.get(),
-        context.notifyBloc,
-        context.read<ModelDownloadCubit>(),
-      )..add(ShownChatEvent(chatId: widget.chatId, charId: widget.charId)),
+      create: (context) =>
+          ChatBloc(
+            GetIt.instance.get(),
+            GetIt.instance.get(),
+            GetIt.instance.get(),
+            GetIt.instance.get(),
+            GetIt.instance.get(),
+            GetIt.instance.get(),
+            GetIt.instance.get(),
+            GetIt.instance.get(),
+            GetIt.instance.get(),
+            context.notifyBloc,
+            context.read<ModelDownloadCubit>(),
+          )..add(
+            ShownChatEvent(
+              chatId: widget.chatId,
+              charId: widget.charId,
+              lang: loc.locale.languageCode,
+            ),
+          ),
       child: BlocConsumer<ChatBloc, ChatState>(
         listenWhen: (prev, current) {
           return current is ChatErrorState ||
@@ -154,9 +161,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   child: isDesktop
                       ? Row(
                           mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
-                          ],
+                          children: [Flexible(child: Text(title, overflow: TextOverflow.ellipsis))],
                         )
                       : Row(
                           children: [
@@ -196,7 +201,9 @@ class _ChatScreenState extends State<ChatScreen> {
                               context,
                             ).pushNamed(AppRoutes.characterEdit, arguments: state.char.id);
                             if (context.mounted) {
-                              context.read<ChatBloc>().add(UpdateCharacterEvent());
+                              context.read<ChatBloc>().add(
+                                UpdateCharacterEvent(loc.locale.languageCode),
+                              );
                             }
                           },
                   ),
@@ -424,7 +431,11 @@ class _ChatScreenState extends State<ChatScreen> {
         onRegenerateMessage: isRegeneratinonActive
             ? (messageId) {
                 context.read<ChatBloc>().add(
-                  RegenerateLastAiMessageEvent(messageId, status.embeddingsAvailable),
+                  RegenerateLastAiMessageEvent(
+                    messageId,
+                    loc.locale.languageCode,
+                    status.embeddingsAvailable,
+                  ),
                 );
               }
             : null,
@@ -599,7 +610,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     actions: <Type, Action<Intent>>{
                       SendMessageIntent: CallbackAction<SendMessageIntent>(
                         onInvoke: (SendMessageIntent intent) {
-                          if (!isBlocked) _sendMessage(context, status);
+                          if (!isBlocked) _sendMessage(context, loc, status);
                           return null;
                         },
                       ),
@@ -626,7 +637,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             ? EdgeInsets.symmetric(horizontal: 16, vertical: 10)
                             : EdgeInsets.all(6),
                       ),
-                      onSubmitted: (text) => isBlocked ? null : _sendMessage(context, status),
+                      onSubmitted: (text) => isBlocked ? null : _sendMessage(context, loc, status),
                     ),
                   ),
                 ),
@@ -648,7 +659,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         if (isRecording) {
                           _recording(context, soundFeatureAvailable);
                         } else if (currentText.isNotEmpty || !soundFeatureAvailable) {
-                          _sendMessage(context, status);
+                          _sendMessage(context, loc, status);
                         } else {
                           _recording(context, soundFeatureAvailable);
                         }
@@ -708,14 +719,18 @@ class _ChatScreenState extends State<ChatScreen> {
     final res = await NewChatConfirmationDialog.open(context);
     if (res != null) {
       _ttsPlayerService?.stop();
-      chatBloc.add(StartNewChatSessionEvent(res.deleteCurrent));
+      chatBloc.add(StartNewChatSessionEvent(res.deleteCurrent, loc.locale.languageCode));
     }
   }
 
-  void _sendMessage(BuildContext context, AppStatus status) {
+  void _sendMessage(BuildContext context, AppLocalization loc, AppStatus status) {
     if (_textController.text.trim().isEmpty) return;
     context.read<ChatBloc>().add(
-      SendUserMessageEvent(_textController.text, status.embeddingsAvailable),
+      SendUserMessageEvent(
+        _textController.text,
+        status.embeddingsAvailable,
+        loc.locale.languageCode,
+      ),
     );
     _textController.clear();
   }

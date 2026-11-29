@@ -9,6 +9,7 @@ import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/blocs/model_download/model_download_cubit.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/clients/openai_client.dart';
+import 'package:den_ai/common/def_chars_data.dart';
 import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/managers/lore_vector_storage.dart';
 import 'package:den_ai/models/models.dart';
@@ -145,7 +146,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         error = true;
       }
     }
-    await _onCheckOrCreateVirtualChat(event.charId, emit, error);
+    await _onCheckOrCreateVirtualChat(event.charId, event.lang, emit, error);
   }
 
   void _onRecordedUserMessage(RecordedUserMessageEvent event, Emitter<ChatState> emit) async {
@@ -169,6 +170,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
   Future<void> _onCheckOrCreateVirtualChat(
     int charId,
+    String lang,
     Emitter<ChatState> emit,
     bool onFallback,
   ) async {
@@ -243,7 +245,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           messages: [
             if (char.greeting.trim().isNotEmpty)
               MessageView.fromMessage(
-                _getTempGreeting(char),
+                _getTempGreeting(char, lang: lang),
                 char.name,
                 defaultUserCard?.name ?? defUser,
                 1,
@@ -340,6 +342,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         currentState.chatId,
         event.messageId,
         await _settingsRepository.getSettings(),
+        event.lang,
         event.loreActive,
       );
     } catch (e, st) {
@@ -443,13 +446,17 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       final settings = await _settingsRepository.getSettings();
       var activeChatId = currentState.chatId;
       if (activeChatId <= 0) {
-        final Chat newChat = await _repository.createNewChat(
-          updatedState.char.id,
+        final char = updatedState.char;
+        activeChatId = await _repository.createNewChat(
+          char.id,
           updatedState.userCard?.id,
           title: updatedState.title,
           voice: updatedState.voice,
+          greeting: char.greeting.trim().isNotEmpty
+              ? _getTempGreeting(char, lang: event.lang).content
+              : '',
+          background: char.background,
         );
-        activeChatId = newChat.id;
         updatedState = updatedState.copyWith(chatId: activeChatId);
         emit(updatedState);
       }
@@ -458,6 +465,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         activeChatId,
         event.text,
         settings,
+        event.lang,
         event.loreActive,
         imageFile,
         imagePath: imagePath,
@@ -473,8 +481,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     int chatId,
     String text,
     SettingsBase settings,
+    String lang,
     bool loreActive,
-
     File? imageFile, {
     String? imagePath,
   }) async {
@@ -517,6 +525,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       settings: settings,
       chat: chat,
       summary: latestSummaryContent,
+      lang: lang,
     );
 
     final messages = await _getMessages(chat, systemContent, settings, text, loreActive);
@@ -534,6 +543,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         lastActiveMsgId: null,
         lastUserTextForError: text,
         lastUserImageForError: imageError ? null : imageFile,
+        lang: lang,
       ),
     );
   }
@@ -590,6 +600,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     int chatId,
     int messageId,
     SettingsBase settings,
+    String lang,
     bool loreActive,
   ) async {
     await _repository.updateMessageActivity(messageId, false);
@@ -603,6 +614,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       settings: settings,
       chat: chat,
       summary: latestSummaryContent,
+      lang: lang,
     );
 
     final userMessageText = message.parentId != null
@@ -620,6 +632,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         isNew: false,
         parentId: message.parentId,
         lastActiveMsgId: message.id,
+        lang: lang,
       ),
     );
   }
@@ -800,7 +813,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         final messages = currentState.chatId > 0
             ? (await _repository.getChatById(currentState.chatId)).messages
             : currentState.char.greeting.trim().isNotEmpty
-            ? [_getTempGreeting(currentState.char)]
+            ? [_getTempGreeting(currentState.char, lang: event.lang)]
             : <Message>[];
         final updMessages = _getChatActiveMV(messages, currentState.char, card);
 
@@ -836,7 +849,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         messages: [
           if (char.greeting.trim().isNotEmpty)
             MessageView.fromMessage(
-              _getTempGreeting(char),
+              _getTempGreeting(char, lang: event.lang),
               char.name,
               currentState.userCard?.name ?? defUser,
               1,
@@ -858,7 +871,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       final messages = currentState.chatId > 0
           ? (await _repository.getChatById(currentState.chatId)).messages
           : currentState.char.greeting.trim().isNotEmpty
-          ? [_getTempGreeting(currentState.char)]
+          ? [_getTempGreeting(currentState.char, lang: event.lang)]
           : <Message>[];
       final updMessages = _getChatActiveMV(messages, char, currentState.userCard);
 
@@ -947,11 +960,14 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     }
   }
 
-  Message _getTempGreeting(Char char) {
+  Message _getTempGreeting(Char char, {required String lang}) {
+    final greeting = char.type == CharType.system
+        ? (DefCharsData().data[lang]?[Consts.defaultChar]?.greeting ?? char.greeting)
+        : char.greeting;
     return Message(
       id: Consts.greetingTmp,
       role: MessageRole.assistant,
-      content: char.greeting,
+      content: greeting,
       createdAt: DateTime.now(),
     );
   }
