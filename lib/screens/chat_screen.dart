@@ -10,6 +10,7 @@ import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/services/tts_player_service.dart';
 import 'package:den_ai/tools/audio_record_tool.dart';
 import 'package:den_ai/tools/stt_tool.dart';
+import 'package:den_ai/widgets/dialogs/edit_title_dialog.dart';
 import 'package:den_ai/widgets/dialogs/voice_settings.dart';
 import 'package:den_ai/widgets/status.dart';
 import 'package:den_ai/blocs/chat/chat_bloc.dart';
@@ -141,22 +142,33 @@ class _ChatScreenState extends State<ChatScreen> {
           if (state is ChatLoadedState) _initPlayer(state);
           final isActionsBlocked = state is! ChatLoadedState || state.isAiTyping;
           final title = state is! ChatLoadedState ? loc.chatTitle : state.title;
+          final canEditTitle = state is ChatLoadedState && !state.isAiTyping;
           return Scaffold(
             appBar: AppBar(
               titleSpacing: 0,
-              title: isDesktop
-                  ? Text(title, style: TextStyle(overflow: TextOverflow.ellipsis))
-                  : Row(
-                      children: [
-                        state is ChatLoadedState
-                            ? PersonaAvatar(state.char, size: 35)
-                            : SizedBox.shrink(),
-                        SizedBox(width: 8),
-                        Expanded(
-                          child: Text(title, style: TextStyle(overflow: TextOverflow.ellipsis)),
+              title: InkWell(
+                borderRadius: BorderRadius.circular(8),
+                onTap: canEditTitle ? () => _showEditTitleDialog(context, title) : null,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                  child: isDesktop
+                      ? Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(child: Text(title, overflow: TextOverflow.ellipsis)),
+                          ],
+                        )
+                      : Row(
+                          children: [
+                            if (state is ChatLoadedState) ...[
+                              PersonaAvatar(state.char, size: 35),
+                              const SizedBox(width: 8),
+                            ],
+                            Expanded(child: Text(title, overflow: TextOverflow.ellipsis)),
+                          ],
                         ),
-                      ],
-                    ),
+                ),
+              ),
               actions: [
                 if (_ttsPlayerService != null)
                   Tooltip(
@@ -727,6 +739,14 @@ class _ChatScreenState extends State<ChatScreen> {
         context.read<ChatBloc>().add(RecordedUserMessageEvent(samples: samples));
       }
     }
+  }
+
+  Future<void> _showEditTitleDialog(BuildContext context, String currentTitle) {
+    return EditTitleDialog.open(context, currentTitle, (newTitle) {
+      if (newTitle.isNotEmpty && newTitle != currentTitle && context.mounted) {
+        context.read<ChatBloc>().add(ChatTitleChangedEvent(newTitle));
+      }
+    });
   }
 }
 

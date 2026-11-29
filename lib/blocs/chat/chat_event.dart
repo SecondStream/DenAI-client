@@ -51,6 +51,11 @@ class ChatChangeVoiceEvent extends ChatEvent {
   ChatChangeVoiceEvent(this.voice);
 }
 
+class ChatTitleChangedEvent extends ChatEvent {
+  final String title;
+  ChatTitleChangedEvent(this.title);
+}
+
 
 class StartNewChatSessionEvent extends ChatEvent {
   final bool shouldDeleteCurrent;

@@ -91,9 +91,6 @@ class _NewChatConfirmationDialogState extends State<NewChatConfirmationDialog> {
                     onPressed: () => context.pop(),
                     style: TextButton.styleFrom(
                       minimumSize: const Size(88, 40),
-                      // shape: RoundedRectangleBorder(
-                      //   borderRadius: BorderRadius.circular(8),
-                      // ),
                     ),
                     child: Text(
                       loc.no,

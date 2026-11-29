@@ -372,7 +372,12 @@ class ChatsRepository extends BaseRepository {
     return await db.into(db.messages).insert(companion);
   }
 
-  Future<Chat> createNewChat(int charId, int? userCardId, String? voice) async {
+  Future<Chat> createNewChat(
+    int charId,
+    int? userCardId, {
+    required String title,
+    required String? voice,
+  }) async {
     return await db.transaction(() async {
       final charData = await (db.select(
         db.chars,
@@ -389,10 +394,14 @@ class ChatsRepository extends BaseRepository {
       }
 
       final chatCompanion = ChatsCompanion.insert(
-        title: charData.title,
+        title: title.isNotEmpty
+            ? title
+            : charData.title.isNotEmpty
+            ? charData.title
+            : charData.name,
         charId: charId,
         userCardId: userCardData != null ? Value(userCardData.id) : const Value.absent(),
-        voice: voice != null ? Value(voice): const Value.absent(),
+        voice: voice != null ? Value(voice) : const Value.absent(),
         background: Value(charData.background),
         createdAt: DateTime.now(),
       );
@@ -529,11 +538,14 @@ class ChatsRepository extends BaseRepository {
   }
 
   Future<void> changeVoice(int chatId, String voice) async {
-    await (db.update(db.chats)..where((tbl) => tbl.id.equals(chatId))).write(
-      ChatsCompanion(
-        voice: Value(voice),
-      ),
-    );
+    await (db.update(
+      db.chats,
+    )..where((tbl) => tbl.id.equals(chatId))).write(ChatsCompanion(voice: Value(voice)));
   }
 
+  Future<void> changeTitle(int chatId, String title) async {
+    await (db.update(
+      db.chats,
+    )..where((tbl) => tbl.id.equals(chatId))).write(ChatsCompanion(title: Value(title)));
+  }
 }

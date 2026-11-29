@@ -81,6 +81,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<RecordedUserMessageEvent>(_onRecordedUserMessage);
     on<ChatChangeVoiceEvent>(_onChangeVoiceEvent);
     on<ModelsDownloadedEvent>(_onModelsDownloadedEvent);
+    on<ChatTitleChangedEvent>(_onChatTitleChanged);
 
     _messageSubscription = _generationService.allMessagesStream.listen(
       (message) => add(ReceivedAiTokenEvent(message)),
@@ -445,7 +446,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         final Chat newChat = await _repository.createNewChat(
           updatedState.char.id,
           updatedState.userCard?.id,
-          updatedState.voice,
+          title: updatedState.title,
+          voice: updatedState.voice,
         );
         activeChatId = newChat.id;
         updatedState = updatedState.copyWith(chatId: activeChatId);
@@ -901,8 +903,13 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     if (state is! ChatLoadedState) return;
     final currentState = state as ChatLoadedState;
 
-    if (currentState.chatId > 0) {
-      await _repository.changeVoice(currentState.chatId, event.voice);
+    try {
+      if (currentState.chatId > 0) {
+        await _repository.changeVoice(currentState.chatId, event.voice);
+      }
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.save, error: e, stackTrace: st));
+      emit(currentState.copyWith());
     }
 
     emit(currentState.copyWith(voice: event.voice));
@@ -965,5 +972,19 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       }
     } catch (_) {}
     emit(currentState.copyWith(soundFeatureAvailable: soundFeatureAvailable));
+  }
+
+  Future<void> _onChatTitleChanged(ChatTitleChangedEvent event, Emitter<ChatState> emit) async {
+    if (state is! ChatLoadedState) return;
+    final currentState = state as ChatLoadedState;
+    try {
+      if (currentState.chatId > 0) {
+        await _repository.changeTitle(currentState.chatId, event.title);
+      }
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.save, error: e, stackTrace: st));
+      emit(currentState.copyWith());
+    }
+    emit(currentState.copyWith(title: event.title));
   }
 }

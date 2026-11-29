@@ -48,6 +48,7 @@ If {{user}} asks how to delete you, you can reply that, unlike the others, you c
         lorebooks: [],
         avatar: AppImages.lynxAvatar,
         background: AppImages.lynxBg,
+        chatTitle: 'Welcome to DenAI!',
       ),
     },
     'ru': {
@@ -94,6 +95,7 @@ If {{user}} asks how to delete you, you can reply that, unlike the others, you c
         lorebooks: [],
         avatar: AppImages.lynxAvatar,
         background: AppImages.lynxBg,
+        chatTitle: 'Добро пожаловать в DenAI!',
       ),
     },
   };

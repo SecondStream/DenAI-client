@@ -85,6 +85,7 @@ class AppLocalization {
           'A condensed history of your messages.\nYou can correct facts, fix AI issues, or add new lore details.',
       'history_title': 'Results of history',
       'attach_image': 'Attach an image',
+      'chat_title_change': 'Chat Title',
       //  --- Экран списка чатов ---
       'chats_list_title': 'List of chats',
       'add_chat_button': '+',
@@ -363,6 +364,7 @@ class AppLocalization {
           'Сжатая история ваших сообщений.\nВы можете скорректировать факты, исправить косяки ИИ или вписать новые детали лора.',
       'history_title': 'Итоги истории',
       'attach_image': 'Добавить арт',
+      'chat_title_change': 'Название чата',
       //  --- Экран списка чатов ---
       'chats_list_title': 'Список чатов',
       'add_chat_button': '+',
@@ -761,6 +763,7 @@ class AppLocalization {
   String get historySubtitle => _localizedValues[locale.languageCode]?['history_subtitle'] ?? empty;
   String get historyTitle => _localizedValues[locale.languageCode]?['history_title'] ?? empty;
   String get attachImage => _localizedValues[locale.languageCode]?['attach_image'] ?? empty;
+  String get chatTitleChange => _localizedValues[locale.languageCode]?['chat_title_change'] ?? empty;
   String get globalSettingsTitle =>
       _localizedValues[locale.languageCode]?['global_settings_title'] ?? empty;
   String get sectionOllamaTokenizer =>

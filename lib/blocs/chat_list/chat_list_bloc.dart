@@ -20,8 +20,13 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
   final ChatsRepository _chatsRepository;
   final NotifyBloc _notification;
 
-  ChatsListBloc(this._repository, this._notification, this._statRepository, this._charsRepository, this._chatsRepository)
-    : super(ChatsListInitialState()) {
+  ChatsListBloc(
+    this._repository,
+    this._notification,
+    this._statRepository,
+    this._charsRepository,
+    this._chatsRepository,
+  ) : super(ChatsListInitialState()) {
     on<ChatListShownEvent>(_onShown);
     on<LoadAllChatsEvent>(_onLoadAllChats);
     on<DeleteChatEvent>(_onDeleteChat);
@@ -43,7 +48,10 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
                 final avatarPath = await FileTool.saveAvatarBytes(avatar.buffer.asUint8List(), ext);
                 final bg = await rootBundle.load(charData.background);
                 final extBg = charData.background.split('.').last;
-                final backgroundPath = await FileTool.saveBackgroundBytes(bg.buffer.asUint8List(), extBg);
+                final backgroundPath = await FileTool.saveBackgroundBytes(
+                  bg.buffer.asUint8List(),
+                  extBg,
+                );
                 final char = await _charsRepository.saveCharacter(
                   name: charData.name,
                   title: charData.title,
@@ -59,7 +67,12 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
                   backgroundPath: backgroundPath,
                 );
 
-                await _chatsRepository.createNewChat(char.id, null, null);
+                await _chatsRepository.createNewChat(
+                  char.id,
+                  null,
+                  title: charData.chatTitle,
+                  voice: null,
+                );
               }
             }
           }
