@@ -30,25 +30,34 @@ class DownloadProgress extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  SizedBox(
-                    width: 14,
-                    height: 14,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: accentColor),
-                  ),
-                  const SizedBox(width: 10),
-                  Text(
-                    isExtracting
-                        ? type == FileModelType.tts ? loc.extractingModelsTTS : loc.extractingModelsSTT
-                        : type == FileModelType.tts ? loc.loadingModelsTTS : loc.loadingModelsSTT,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w500,
-                      color: theme.hintColor,
+              Expanded(
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: accentColor),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        isExtracting
+                            ? type == FileModelType.tts
+                                  ? loc.extractingModelsTTS
+                                  : loc.extractingModelsSTT
+                            : type == FileModelType.tts
+                            ? loc.loadingModelsTTS
+                            : loc.loadingModelsSTT,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: theme.hintColor,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               if (!isExtracting)
                 Text(

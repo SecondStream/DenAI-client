@@ -113,7 +113,7 @@ class _ChatScreenState extends State<ChatScreen> {
         GetIt.instance.get(),
         GetIt.instance.get(),
         context.notifyBloc,
-        context.read<ModelDownloadCubit>()
+        context.read<ModelDownloadCubit>(),
       )..add(ShownChatEvent(chatId: widget.chatId, charId: widget.charId)),
       child: BlocConsumer<ChatBloc, ChatState>(
         listenWhen: (prev, current) {
@@ -302,7 +302,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   state.availableCards,
                   state.isAiTyping || (_audioRecordTool != null && _audioRecordTool!.isRecording),
                   isDesktop,
-                  state.soundFeatureAvailable
+                  state.soundFeatureAvailable,
                 ),
               ],
             ),
@@ -545,14 +545,12 @@ class _ChatScreenState extends State<ChatScreen> {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (isDesktop) ...[
-                Tooltip(
-                  message: isBlocked
+                IconButton(
+                  tooltip: isBlocked
                       ? loc.empty
                       : (imgAv ? loc.attachImage : loc.visionUnavailable),
-                  child: IconButton(
-                    icon: Icon(Icons.attach_file, color: theme.hintColor, size: 22),
-                    onPressed: isBlocked || !imgAv ? null : () => _pickImage(context),
-                  ),
+                  icon: Icon(Icons.attach_file, color: theme.hintColor, size: 22),
+                  onPressed: isBlocked || !imgAv ? null : () => _pickImage(context),
                 ),
                 const SizedBox(width: 4),
                 Tooltip(

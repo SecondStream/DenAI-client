@@ -44,7 +44,10 @@ void main() async {
 
     FlutterError.onError = (FlutterErrorDetails details) {
       FlutterError.presentError(details);
-      AppLogger.error('FlutterError', error: details.exception, stackTrace: details.stack);
+      final str = details.exception.toString();
+      if (!str.contains('RenderFlex')) {
+        AppLogger.error('FlutterError', error: details.exception, stackTrace: details.stack);
+      }
     };
 
     PlatformDispatcher.instance.onError = (Object error, StackTrace stack) {

@@ -463,17 +463,19 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ];
 
             return SingleChildScrollView(
-                    padding: const EdgeInsets.all(24.0),
-                    child: Form(
-                      key: _formKey,
-                      child: isMobile ? Column(
+              padding: const EdgeInsets.all(24.0),
+              child: Form(
+                key: _formKey,
+                child: isMobile
+                    ? Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
                           ...leftColumnWidgets,
                           const SizedBox(height: 32),
                           ...rightColumnWidgets,
                         ],
-                      ) : Row(
+                      )
+                    : Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Expanded(
@@ -491,8 +493,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           ),
                         ],
                       ),
-                    ),
-                  );
+              ),
+            );
           },
         ),
       ),
@@ -520,9 +522,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(loc.modelsConnected, style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-            ),),
+            Text(
+              loc.modelsConnected,
+              style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
+            ),
             IconButton(
               onPressed: () => _removeModels(context, loc),
               icon: Icon(Icons.delete_outline, color: theme.colorScheme.error),
@@ -560,10 +563,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       ),
                       if (!AppEnv.isDesktop) ...[
                         SizedBox(height: 8),
-                        Text(
-                          loc.modelsSysRequirements,
-                          style: TextStyle(color: theme.hintColor),
-                        ),
+                        Text(loc.modelsSysRequirements, style: TextStyle(color: theme.hintColor)),
                       ],
                     ],
                   ),
@@ -588,7 +588,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: DropdownButtonFormField<int>(
         initialValue: itemIds.contains(value) ? value : (itemIds.isNotEmpty ? itemIds.first : null),
         onChanged: onChanged,
-        style: const TextStyle(color: Colors.white, fontSize: 14),
+        style: const TextStyle(color: Colors.white, fontSize: 14, overflow: TextOverflow.ellipsis),
         decoration: InputDecoration(
           labelText: label,
           fillColor: theme.cardColor,
@@ -599,6 +599,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         dropdownColor: theme.cardColor,
+        isExpanded: true,
         items: items.map((m) => DropdownMenuItem<int>(value: m.id, child: Text(m.name))).toList(),
       ),
     );
@@ -617,7 +618,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       child: DropdownButtonFormField<String>(
         initialValue: itemIds.contains(value) ? value : (itemIds.isNotEmpty ? itemIds.first : null),
         onChanged: onChanged,
-        style: const TextStyle(color: Colors.white, fontSize: 14),
+        style: const TextStyle(color: Colors.white, fontSize: 14, overflow: TextOverflow.ellipsis),
         decoration: InputDecoration(
           labelText: label,
           fillColor: theme.cardColor,
@@ -628,6 +629,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         dropdownColor: theme.cardColor,
+        isExpanded: true,
         items: items
             .map((m) => DropdownMenuItem<String>(value: m.id, child: Text(m.displayName)))
             .toList(),
@@ -655,33 +657,42 @@ class _SettingsScreenState extends State<SettingsScreen> {
     required ValueChanged onChanged,
   }) {
     return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(label, style: TextStyle(color: theme.hintColor, fontSize: 13)),
-              Text(
-                displayValue,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Expanded(
+              child: Text(
+                label,
                 style: TextStyle(
-                  color: theme.colorScheme.primary,
-                  fontWeight: FontWeight.bold,
+                  color: theme.hintColor,
                   fontSize: 13,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ),
-            ],
-          ),
-          Padding(
-            padding: EdgeInsetsGeometry.symmetric(vertical: 12),
-            child: Slider(
-              value: value,
-              min: min,
-              max: max,
-              divisions: divisions,
-              onChanged: onChanged,
             ),
+            Text(
+              displayValue,
+              style: TextStyle(
+                color: theme.colorScheme.primary,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
+              ),
+            ),
+          ],
+        ),
+        Padding(
+          padding: EdgeInsetsGeometry.symmetric(vertical: 12),
+          child: Slider(
+            value: value,
+            min: min,
+            max: max,
+            divisions: divisions,
+            onChanged: onChanged,
           ),
-        ],
+        ),
+      ],
     );
   }
 

@@ -2,7 +2,11 @@
 
 ### Added
 
-- Loading TTS and STT models from repositories.
+- Loading TTS and STT models from repositories
+
+### Fixed
+
+- Overflow issues (in the UI) on the settings screen
 
 ## v1.0.5 (2026-11-20)
 
