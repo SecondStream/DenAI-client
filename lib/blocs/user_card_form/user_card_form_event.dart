@@ -10,6 +10,7 @@ class ShownUserCardEvent extends UserCardFormEvent {
 class SubmitUserCardFormEvent extends UserCardFormEvent {
   final int? id;
   final String name;
+  final String title;
   final String description;
   final bool isDefault;
   final File? avatarFile;
@@ -18,6 +19,7 @@ class SubmitUserCardFormEvent extends UserCardFormEvent {
   SubmitUserCardFormEvent({
     this.id,
     required this.name,
+    required this.title,
     required this.description,
     required this.isDefault,
     this.avatarFile,

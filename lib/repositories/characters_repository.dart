@@ -82,6 +82,7 @@ class CharactersRepository extends BaseRepository {
   Future<Char> saveCharacter({
     int? id,
     required String name,
+    required String title,
     required String appearance,
     required String personality,
     required String scenario,
@@ -102,6 +103,7 @@ class CharactersRepository extends BaseRepository {
         finalId = id;
         final companion = CharsCompanion(
           name: Value(name),
+          title: Value(title),
           appearance: Value(appearance),
           personality: Value(personality),
           scenario: Value(scenario),
@@ -120,6 +122,7 @@ class CharactersRepository extends BaseRepository {
         final finalAvatar = avatarPath ?? "assets/avatars/default.png";
         final companion = CharsCompanion.insert(
           name: name,
+          title: Value(title),
           appearance: Value(appearance),
           personality: Value(personality),
           scenario: Value(scenario),

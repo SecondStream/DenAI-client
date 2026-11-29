@@ -15,6 +15,7 @@ class ChatRecordSuccessState extends ChatState {
 class ChatLoadedState extends ChatState {
   final int chatId;
   final Char char;
+  final String title;
   final List<MessageView> messages;
   final String? background;
   final UserCard? userCard;
@@ -28,6 +29,7 @@ class ChatLoadedState extends ChatState {
 
   ChatLoadedState({
     required this.chatId,
+    required this.title,
     required this.char,
     required this.messages,
     required this.summary,
@@ -43,6 +45,7 @@ class ChatLoadedState extends ChatState {
 
   ChatLoadedState copyWith({
     int? chatId,
+    String? title,
     Char? char,
     List<MessageView>? messages,
     String? background,
@@ -58,6 +61,7 @@ class ChatLoadedState extends ChatState {
   }) {
     return ChatLoadedState(
       chatId: chatId ?? this.chatId,
+      title: title ?? this.title,
       char: char ?? this.char,
       messages: messages ?? this.messages.toList(),
       background: background ?? this.background,

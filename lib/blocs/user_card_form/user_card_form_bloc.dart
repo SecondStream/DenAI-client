@@ -45,6 +45,7 @@ class UserCardFormBloc extends Bloc<UserCardFormEvent, UserCardFormState> {
       await _repository.saveUserCard(
         id: event.id,
         name: event.name,
+        title: event.title,
         description: event.description,
         isDefault: event.isDefault,
         avatarPath: avatarPath,

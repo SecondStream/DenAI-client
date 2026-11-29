@@ -140,14 +140,12 @@ class _ChatScreenState extends State<ChatScreen> {
         builder: (context, state) {
           if (state is ChatLoadedState) _initPlayer(state);
           final isActionsBlocked = state is! ChatLoadedState || state.isAiTyping;
+          final title = state is! ChatLoadedState ? loc.chatTitle : state.title;
           return Scaffold(
             appBar: AppBar(
               titleSpacing: 0,
               title: isDesktop
-                  ? Text(
-                      state is! ChatLoadedState ? loc.chatTitle : state.char.name,
-                      style: TextStyle(overflow: TextOverflow.ellipsis),
-                    )
+                  ? Text(title, style: TextStyle(overflow: TextOverflow.ellipsis))
                   : Row(
                       children: [
                         state is ChatLoadedState
@@ -155,10 +153,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             : SizedBox.shrink(),
                         SizedBox(width: 8),
                         Expanded(
-                          child: Text(
-                            state is! ChatLoadedState ? loc.chatTitle : state.char.name,
-                            style: TextStyle(overflow: TextOverflow.ellipsis),
-                          ),
+                          child: Text(title, style: TextStyle(overflow: TextOverflow.ellipsis)),
                         ),
                       ],
                     ),

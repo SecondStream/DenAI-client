@@ -46,6 +46,7 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
                 final backgroundPath = await FileTool.saveBackgroundBytes(bg.buffer.asUint8List(), extBg);
                 final char = await _charsRepository.saveCharacter(
                   name: charData.name,
+                  title: charData.title,
                   appearance: charData.description,
                   personality: charData.personality,
                   scenario: charData.scenario,

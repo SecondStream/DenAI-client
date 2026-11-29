@@ -127,6 +127,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         emit(
           ChatLoadedState(
             chatId: chat.id,
+            title: chat.title.isNotEmpty ? chat.title : chat.char.titleName,
             char: chat.char,
             messages: _getChatActiveMV(chat.messages, chat.char, chat.userCard),
             background: chat.background ?? chat.char.background,
@@ -184,9 +185,13 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       final Chat? existingChat = await _repository.getActiveChatByCharId(charId);
 
       if (existingChat != null) {
+        final title = existingChat.title.isNotEmpty
+            ? existingChat.title
+            : existingChat.char.titleName;
         emit(
           ChatLoadedState(
             chatId: existingChat.id,
+            title: title,
             char: existingChat.char,
             background: existingChat.background ?? existingChat.char.background,
             voice: existingChat.voice,
@@ -229,6 +234,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       emit(
         ChatLoadedState(
           chatId: Consts.chatTmp,
+          title: char.titleName,
           char: char,
           background: char.background,
           userCard: defaultUserCard,
@@ -820,6 +826,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       ChatLoadedState(
         chatId: Consts.chatTmp,
         char: char,
+        title: char.titleName,
         background: char.background,
         userCard: currentState.userCard,
         voice: currentState.voice,
@@ -942,7 +949,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     );
   }
 
-  Future<void> _onModelsDownloadedEvent(ModelsDownloadedEvent event, Emitter<ChatState> emit) async {
+  Future<void> _onModelsDownloadedEvent(
+    ModelsDownloadedEvent event,
+    Emitter<ChatState> emit,
+  ) async {
     if (state is! ChatLoadedState) return;
     final currentState = state as ChatLoadedState;
     bool soundFeatureAvailable = false;

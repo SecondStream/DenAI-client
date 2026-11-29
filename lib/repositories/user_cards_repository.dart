@@ -73,6 +73,7 @@ class UserCardsRepository extends BaseRepository {
   Future<UserCard> saveUserCard({
     int? id,
     required String name,
+    required String title,
     required String description,
     bool isDefault = false,
     String? avatarPath,
@@ -105,6 +106,7 @@ class UserCardsRepository extends BaseRepository {
         finalId = id;
         final companion = UserCardsCompanion(
           name: Value(name),
+          title: Value(title),
           description: Value(description),
           isDefault: Value(finalIsDefault),
           crop: cropString != null ? Value(cropString) : const Value.absent(),
@@ -115,6 +117,7 @@ class UserCardsRepository extends BaseRepository {
         final finalAvatar = avatarPath ?? "assets/avatars/default_user.png";
         final companion = UserCardsCompanion.insert(
           name: name,
+          title: Value(title),
           description: Value(description),
           isDefault: Value(finalIsDefault),
           avatar: Value(finalAvatar),

@@ -28,7 +28,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration {
@@ -72,6 +72,10 @@ class AppDatabase extends _$AppDatabase {
                     },
                   ),
                 );
+              },
+              from6To7: (m, schema) async {
+                await m.addColumn(schema.chars, schema.chars.title);
+                await m.addColumn(schema.userCards, schema.userCards.title);
               },
             ),
           );

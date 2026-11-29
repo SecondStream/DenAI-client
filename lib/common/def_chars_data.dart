@@ -7,6 +7,7 @@ class DefCharsData {
     'en': {
       Consts.defaultChar: ImportedFromAssetsCardData(
         name: 'Lynx',
+        title: 'Lynx',
         greeting:
             '''*She turns away from the panoramic window overlooking the glowing city lights at night and leans casually against the edge of the glass console.*
 
@@ -52,6 +53,7 @@ If {{user}} asks how to delete you, you can reply that, unlike the others, you c
     'ru': {
       Consts.defaultChar: ImportedFromAssetsCardData(
         name: 'Линкс',
+        title: 'Линкс',
         greeting:
         '''*Она оборачивается от панорамного окна, за которым мерцают огни ночного города, и с лёгкой усмешкой опирается на край стеклянной консоли.*
 

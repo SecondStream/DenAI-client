@@ -106,7 +106,9 @@ class AppLocalization {
       'character_form_title_create': 'Create Character',
       'character_form_title_edit': 'Edit Character',
       'char_name_label': 'Character Name',
-      'char_name_hint': '',
+      'char_name_hint': 'The AI will not see this field',
+      'char_title_label': 'Character Title',
+      'char_title_hint': '',
       'greeting_label': 'Starting Greeting',
       'greeting_hint': 'A line the character will start the chat with',
       'appearance_label': 'Description',
@@ -141,6 +143,8 @@ class AppLocalization {
       'user_card_form_title_edit': 'Edit Profile',
       'card_name_label': 'Your Name/Nickname in this Role',
       'card_name_hint': '',
+      'card_title_label': 'Card Title',
+      'card_title_hint': 'The AI will not see this field',
       'description_label': 'Description of your character',
       'description_hint': 'Describe yourself (appearance, lore, race)',
       'default_switch_title': 'Use as Default',
@@ -381,6 +385,8 @@ class AppLocalization {
       'character_form_title_edit': 'Редактировать персонажа',
       'char_name_label': 'Имя персонажа',
       'char_name_hint': '',
+      'char_title_label': 'Название персонажа',
+      'char_title_hint': 'ИИ не видит это поле',
       'greeting_label': 'Стартовое приветствие (Greeting)',
       'greeting_hint': 'Реплика, с которой персонаж начнет чат',
       'appearance_label': 'Описание (Description)',
@@ -414,6 +420,8 @@ class AppLocalization {
       'user_card_form_title_edit': 'Редактировать Профиль',
       'card_name_label': 'Ваше Имя/Ник в этой роли',
       'card_name_hint': '',
+      'card_title_label': 'Название карточки',
+      'card_title_hint': 'ИИ не увидит это поле',
       'description_label': 'Описание вашего персонажа',
       'description_hint': 'Опишите себя (Внешность, лор, раса)',
       'default_switch_title': 'Использовать по умолчанию',
@@ -653,6 +661,8 @@ class AppLocalization {
 
   String get charNameLabel => _localizedValues[locale.languageCode]?['char_name_label'] ?? empty;
   String get charNameHint => _localizedValues[locale.languageCode]?['char_name_hint'] ?? empty;
+  String get charTitleLabel => _localizedValues[locale.languageCode]?['char_title_label'] ?? empty;
+  String get charTitleHint => _localizedValues[locale.languageCode]?['char_title_hint'] ?? empty;
   String get greetingLabel => _localizedValues[locale.languageCode]?['greeting_label'] ?? empty;
   String get greetingHint => _localizedValues[locale.languageCode]?['greeting_hint'] ?? empty;
   String get appearanceLabel => _localizedValues[locale.languageCode]?['appearance_label'] ?? empty;
@@ -684,6 +694,8 @@ class AppLocalization {
       _localizedValues[locale.languageCode]?['user_card_form_title_edit'] ?? empty;
   String get cardNameLabel => _localizedValues[locale.languageCode]?['card_name_label'] ?? empty;
   String get cardNameHint => _localizedValues[locale.languageCode]?['card_name_hint'] ?? empty;
+  String get cardTitleLabel => _localizedValues[locale.languageCode]?['card_title_label'] ?? empty;
+  String get cardTitleHint => _localizedValues[locale.languageCode]?['card_title_hint'] ?? empty;
   String get descriptionLabel =>
       _localizedValues[locale.languageCode]?['description_label'] ?? empty;
   String get descriptionHint => _localizedValues[locale.languageCode]?['description_hint'] ?? empty;

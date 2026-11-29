@@ -24,6 +24,7 @@ class _UserCardFormScreenState extends PersonaFormScreenState<UserCardFormScreen
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
+  late final TextEditingController _titleController;
   late final TextEditingController _descriptionController;
   bool _isDefault = false;
   bool _isFieldsInitialized = false;
@@ -32,6 +33,7 @@ class _UserCardFormScreenState extends PersonaFormScreenState<UserCardFormScreen
   void initState() {
     super.initState();
     _nameController = TextEditingController();
+    _titleController = TextEditingController();
     _descriptionController = TextEditingController();
     _isDefault = false;
   }
@@ -39,6 +41,7 @@ class _UserCardFormScreenState extends PersonaFormScreenState<UserCardFormScreen
   @override
   void dispose() {
     _nameController.dispose();
+    _titleController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -46,6 +49,7 @@ class _UserCardFormScreenState extends PersonaFormScreenState<UserCardFormScreen
   void _initializeControllersOnce(UserCard? card) {
     if (card != null) {
       _nameController.text = card.name;
+      _titleController.text = card.title;
       _descriptionController.text = card.description;
       _isDefault = card.isDefault;
     }
@@ -86,7 +90,12 @@ class _UserCardFormScreenState extends PersonaFormScreenState<UserCardFormScreen
                     children: [
                       Center(child: _buildAvatarPicker(context, theme, state.card)),
                       const SizedBox(height: 24),
-
+                      _buildTextField(
+                        controller: _titleController,
+                        label: loc.cardTitleLabel,
+                        hint: loc.cardTitleHint,
+                        validator: (v) => v!.trim().isEmpty ? loc.validationCharName : null,
+                      ),
                       _buildTextField(
                         controller: _nameController,
                         label: loc.cardNameLabel,
@@ -226,6 +235,7 @@ class _UserCardFormScreenState extends PersonaFormScreenState<UserCardFormScreen
       SubmitUserCardFormEvent(
         id: cardId,
         name: _nameController.text.trim(),
+        title: _titleController.text.trim(),
         description: _descriptionController.text.trim(),
         isDefault: _isDefault,
         cropData: currentCropData,

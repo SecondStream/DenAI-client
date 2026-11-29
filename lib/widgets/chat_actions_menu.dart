@@ -1,9 +1,10 @@
 import 'package:den_ai/application/l10n.dart';
+import 'package:den_ai/models/models.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
 import 'package:flutter/material.dart';
 
 class ChatActionsMenu extends StatelessWidget {
-  final dynamic userCard;
+  final UserCard? userCard;
   final bool isBlocked;
   final String roleButtonText;
   final String attachImageText;
@@ -55,7 +56,7 @@ class ChatActionsMenu extends StatelessWidget {
               const SizedBox(width: 10),
               Flexible(
                 child: Text(
-                  userCard?.name ?? loc.noRole,
+                  userCard?.titleName ?? loc.noRole,
                   style: theme.textTheme.titleSmall,
                   overflow: TextOverflow.ellipsis,
                 ),

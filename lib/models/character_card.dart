@@ -1,5 +1,6 @@
 class ImportedCardData {
   final String name;
+  final String title;
   final String description;
   final String personality;
   final String scenario;
@@ -11,6 +12,7 @@ class ImportedCardData {
 
   ImportedCardData({
     required this.name,
+    required this.title,
     required this.description,
     required this.personality,
     required this.scenario,
@@ -28,6 +30,7 @@ class ImportedFromAssetsCardData extends ImportedCardData {
 
   ImportedFromAssetsCardData({
     required super.name,
+    required super.title,
     required super.description,
     required super.personality,
     required super.scenario,

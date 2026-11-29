@@ -33,6 +33,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
+  late final TextEditingController _titleController;
   late final TextEditingController _appearanceController;
   late final TextEditingController _personalityController;
   late final TextEditingController _scenarioController;
@@ -48,6 +49,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
   void initState() {
     super.initState();
     _nameController = TextEditingController();
+    _titleController = TextEditingController();
     _appearanceController = TextEditingController();
     _personalityController = TextEditingController();
     _scenarioController = TextEditingController();
@@ -59,6 +61,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
   @override
   void dispose() {
     _nameController.dispose();
+    _titleController.dispose();
     _appearanceController.dispose();
     _personalityController.dispose();
     _scenarioController.dispose();
@@ -89,6 +92,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
   void _initializeControllersOnce(Char? char, List<int> initialBookIds, {File? avatarFile}) {
     if (char != null) {
       _nameController.text = char.name;
+      _titleController.text = char.title;
       _appearanceController.text = char.appearance;
       _personalityController.text = char.personality;
       _scenarioController.text = char.scenario;
@@ -244,11 +248,16 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
             ),
             const SizedBox(height: 24),
             _buildTextField(
+              controller: _titleController,
+              label: loc.charTitleLabel,
+              hint: loc.charTitleHint,
+              maxLines: 1,
+            ),
+            _buildTextField(
               controller: _nameController,
               label: loc.charNameLabel,
               hint: loc.charNameHint,
-              minLines: 1,
-              maxLines: 15,
+              maxLines: 1,
               validator: (v) => v!.trim().isEmpty ? loc.validationCharName : null,
             ),
             _buildTextField(
@@ -536,6 +545,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
         baseUrl: AppEnv.baseUrl,
         id: id,
         name: _nameController.text.trim(),
+        title: _titleController.text.trim(),
         appearance: _appearanceController.text.trim(),
         personality: _personalityController.text.trim(),
         scenario: _scenarioController.text.trim(),
@@ -554,6 +564,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
       SubmitCharacterFormEvent(
         id: charId,
         name: _nameController.text.trim(),
+        title: _titleController.text.trim(),
         appearance: _appearanceController.text.trim(),
         personality: _personalityController.text.trim(),
         scenario: _scenarioController.text.trim(),

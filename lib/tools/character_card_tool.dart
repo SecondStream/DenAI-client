@@ -162,6 +162,7 @@ abstract class CharacterCardTool {
 
         return (ImportedCardData(
           name: data['name'] ?? '',
+          title: data['title'] ?? '',
           description: data['description'] ?? '',
           personality: data['personality'] ?? '',
           scenario: data['scenario'] ?? '',

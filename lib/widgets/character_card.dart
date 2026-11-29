@@ -76,7 +76,7 @@ class CharacterCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        character.name,
+                        character.titleName,
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           fontSize: isDesktop ? 15 : 12,

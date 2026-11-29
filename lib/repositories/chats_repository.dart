@@ -389,7 +389,7 @@ class ChatsRepository extends BaseRepository {
       }
 
       final chatCompanion = ChatsCompanion.insert(
-        title: charData.name,
+        title: charData.title,
         charId: charId,
         userCardId: userCardData != null ? Value(userCardData.id) : const Value.absent(),
         voice: voice != null ? Value(voice): const Value.absent(),
@@ -423,7 +423,7 @@ class ChatsRepository extends BaseRepository {
 
       return Chat(
         id: newChatId,
-        title: charData.name,
+        title: charData.title,
         char: finalChar,
         messages: initialMessages,
         summaries: [],

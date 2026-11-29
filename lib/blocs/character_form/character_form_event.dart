@@ -13,6 +13,7 @@ class InitCharacterFormEvent extends CharacterFormEvent {
 class SubmitCharacterFormEvent extends CharacterFormEvent {
   final int? id;
   final String name;
+  final String title;
   final String appearance;
   final String personality;
   final String scenario;
@@ -27,6 +28,7 @@ class SubmitCharacterFormEvent extends CharacterFormEvent {
   const SubmitCharacterFormEvent({
     this.id,
     required this.name,
+    required this.title,
     required this.appearance,
     required this.personality,
     required this.scenario,
@@ -44,6 +46,7 @@ class ExportCardEvent extends CharacterFormEvent {
   final String baseUrl;
   final int? id;
   final String name;
+  final String title;
   final String appearance;
   final String personality;
   final String scenario;
@@ -57,6 +60,7 @@ class ExportCardEvent extends CharacterFormEvent {
     required this.baseUrl,
     this.id,
     required this.name,
+    required this.title,
     required this.appearance,
     required this.personality,
     required this.scenario,

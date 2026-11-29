@@ -4,6 +4,7 @@
 
 - Loading TTS and STT models from repositories
 - Character save button in the app bar
+- A title field for the character and the custom card
 
 ### Fixed
 

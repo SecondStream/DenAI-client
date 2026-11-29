@@ -34,6 +34,16 @@ class $CharsTable extends Chars with TableInfo<$CharsTable, CharData> {
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _avatarMeta = const VerificationMeta('avatar');
   @override
   late final GeneratedColumn<String> avatar = GeneratedColumn<String>(
@@ -144,6 +154,7 @@ class $CharsTable extends Chars with TableInfo<$CharsTable, CharData> {
   List<GeneratedColumn> get $columns => [
     id,
     name,
+    title,
     avatar,
     crop,
     background,
@@ -177,6 +188,12 @@ class $CharsTable extends Chars with TableInfo<$CharsTable, CharData> {
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
     }
     if (data.containsKey('avatar')) {
       context.handle(
@@ -252,6 +269,10 @@ class $CharsTable extends Chars with TableInfo<$CharsTable, CharData> {
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
       avatar: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}avatar'],
@@ -309,6 +330,7 @@ class $CharsTable extends Chars with TableInfo<$CharsTable, CharData> {
 class CharData extends DataClass implements Insertable<CharData> {
   final int id;
   final String name;
+  final String title;
   final String? avatar;
   final String? crop;
   final String? background;
@@ -322,6 +344,7 @@ class CharData extends DataClass implements Insertable<CharData> {
   const CharData({
     required this.id,
     required this.name,
+    required this.title,
     this.avatar,
     this.crop,
     this.background,
@@ -338,6 +361,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
+    map['title'] = Variable<String>(title);
     if (!nullToAbsent || avatar != null) {
       map['avatar'] = Variable<String>(avatar);
     }
@@ -363,6 +387,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     return CharsCompanion(
       id: Value(id),
       name: Value(name),
+      title: Value(title),
       avatar: avatar == null && nullToAbsent
           ? const Value.absent()
           : Value(avatar),
@@ -388,6 +413,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     return CharData(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      title: serializer.fromJson<String>(json['title']),
       avatar: serializer.fromJson<String?>(json['avatar']),
       crop: serializer.fromJson<String?>(json['crop']),
       background: serializer.fromJson<String?>(json['background']),
@@ -408,6 +434,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
+      'title': serializer.toJson<String>(title),
       'avatar': serializer.toJson<String?>(avatar),
       'crop': serializer.toJson<String?>(crop),
       'background': serializer.toJson<String?>(background),
@@ -426,6 +453,7 @@ class CharData extends DataClass implements Insertable<CharData> {
   CharData copyWith({
     int? id,
     String? name,
+    String? title,
     Value<String?> avatar = const Value.absent(),
     Value<String?> crop = const Value.absent(),
     Value<String?> background = const Value.absent(),
@@ -439,6 +467,7 @@ class CharData extends DataClass implements Insertable<CharData> {
   }) => CharData(
     id: id ?? this.id,
     name: name ?? this.name,
+    title: title ?? this.title,
     avatar: avatar.present ? avatar.value : this.avatar,
     crop: crop.present ? crop.value : this.crop,
     background: background.present ? background.value : this.background,
@@ -454,6 +483,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     return CharData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      title: data.title.present ? data.title.value : this.title,
       avatar: data.avatar.present ? data.avatar.value : this.avatar,
       crop: data.crop.present ? data.crop.value : this.crop,
       background: data.background.present
@@ -478,6 +508,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     return (StringBuffer('CharData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('title: $title, ')
           ..write('avatar: $avatar, ')
           ..write('crop: $crop, ')
           ..write('background: $background, ')
@@ -496,6 +527,7 @@ class CharData extends DataClass implements Insertable<CharData> {
   int get hashCode => Object.hash(
     id,
     name,
+    title,
     avatar,
     crop,
     background,
@@ -513,6 +545,7 @@ class CharData extends DataClass implements Insertable<CharData> {
       (other is CharData &&
           other.id == this.id &&
           other.name == this.name &&
+          other.title == this.title &&
           other.avatar == this.avatar &&
           other.crop == this.crop &&
           other.background == this.background &&
@@ -528,6 +561,7 @@ class CharData extends DataClass implements Insertable<CharData> {
 class CharsCompanion extends UpdateCompanion<CharData> {
   final Value<int> id;
   final Value<String> name;
+  final Value<String> title;
   final Value<String?> avatar;
   final Value<String?> crop;
   final Value<String?> background;
@@ -541,6 +575,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
   const CharsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.title = const Value.absent(),
     this.avatar = const Value.absent(),
     this.crop = const Value.absent(),
     this.background = const Value.absent(),
@@ -555,6 +590,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
   CharsCompanion.insert({
     this.id = const Value.absent(),
     required String name,
+    this.title = const Value.absent(),
     this.avatar = const Value.absent(),
     this.crop = const Value.absent(),
     this.background = const Value.absent(),
@@ -570,6 +606,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
   static Insertable<CharData> custom({
     Expression<int>? id,
     Expression<String>? name,
+    Expression<String>? title,
     Expression<String>? avatar,
     Expression<String>? crop,
     Expression<String>? background,
@@ -584,6 +621,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (title != null) 'title': title,
       if (avatar != null) 'avatar': avatar,
       if (crop != null) 'crop': crop,
       if (background != null) 'background': background,
@@ -600,6 +638,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
   CharsCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
+    Value<String>? title,
     Value<String?>? avatar,
     Value<String?>? crop,
     Value<String?>? background,
@@ -614,6 +653,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
     return CharsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      title: title ?? this.title,
       avatar: avatar ?? this.avatar,
       crop: crop ?? this.crop,
       background: background ?? this.background,
@@ -635,6 +675,9 @@ class CharsCompanion extends UpdateCompanion<CharData> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
     }
     if (avatar.present) {
       map['avatar'] = Variable<String>(avatar.value);
@@ -676,6 +719,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
     return (StringBuffer('CharsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('title: $title, ')
           ..write('avatar: $avatar, ')
           ..write('crop: $crop, ')
           ..write('background: $background, ')
@@ -1590,6 +1634,16 @@ class $UserCardsTable extends UserCards
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  @override
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _avatarMeta = const VerificationMeta('avatar');
   @override
   late final GeneratedColumn<String> avatar = GeneratedColumn<String>(
@@ -1654,6 +1708,7 @@ class $UserCardsTable extends UserCards
   List<GeneratedColumn> get $columns => [
     id,
     name,
+    title,
     avatar,
     crop,
     description,
@@ -1682,6 +1737,12 @@ class $UserCardsTable extends UserCards
       );
     } else if (isInserting) {
       context.missing(_nameMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
     }
     if (data.containsKey('avatar')) {
       context.handle(
@@ -1733,6 +1794,10 @@ class $UserCardsTable extends UserCards
         DriftSqlType.string,
         data['${effectivePrefix}name'],
       )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
       avatar: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}avatar'],
@@ -1765,6 +1830,7 @@ class $UserCardsTable extends UserCards
 class UserCardData extends DataClass implements Insertable<UserCardData> {
   final int id;
   final String name;
+  final String title;
   final String? avatar;
   final String? crop;
   final String description;
@@ -1773,6 +1839,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
   const UserCardData({
     required this.id,
     required this.name,
+    required this.title,
     this.avatar,
     this.crop,
     required this.description,
@@ -1784,6 +1851,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
     final map = <String, Expression>{};
     map['id'] = Variable<int>(id);
     map['name'] = Variable<String>(name);
+    map['title'] = Variable<String>(title);
     if (!nullToAbsent || avatar != null) {
       map['avatar'] = Variable<String>(avatar);
     }
@@ -1800,6 +1868,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
     return UserCardsCompanion(
       id: Value(id),
       name: Value(name),
+      title: Value(title),
       avatar: avatar == null && nullToAbsent
           ? const Value.absent()
           : Value(avatar),
@@ -1818,6 +1887,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
     return UserCardData(
       id: serializer.fromJson<int>(json['id']),
       name: serializer.fromJson<String>(json['name']),
+      title: serializer.fromJson<String>(json['title']),
       avatar: serializer.fromJson<String?>(json['avatar']),
       crop: serializer.fromJson<String?>(json['crop']),
       description: serializer.fromJson<String>(json['description']),
@@ -1831,6 +1901,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
     return <String, dynamic>{
       'id': serializer.toJson<int>(id),
       'name': serializer.toJson<String>(name),
+      'title': serializer.toJson<String>(title),
       'avatar': serializer.toJson<String?>(avatar),
       'crop': serializer.toJson<String?>(crop),
       'description': serializer.toJson<String>(description),
@@ -1842,6 +1913,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
   UserCardData copyWith({
     int? id,
     String? name,
+    String? title,
     Value<String?> avatar = const Value.absent(),
     Value<String?> crop = const Value.absent(),
     String? description,
@@ -1850,6 +1922,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
   }) => UserCardData(
     id: id ?? this.id,
     name: name ?? this.name,
+    title: title ?? this.title,
     avatar: avatar.present ? avatar.value : this.avatar,
     crop: crop.present ? crop.value : this.crop,
     description: description ?? this.description,
@@ -1860,6 +1933,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
     return UserCardData(
       id: data.id.present ? data.id.value : this.id,
       name: data.name.present ? data.name.value : this.name,
+      title: data.title.present ? data.title.value : this.title,
       avatar: data.avatar.present ? data.avatar.value : this.avatar,
       crop: data.crop.present ? data.crop.value : this.crop,
       description: data.description.present
@@ -1875,6 +1949,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
     return (StringBuffer('UserCardData(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('title: $title, ')
           ..write('avatar: $avatar, ')
           ..write('crop: $crop, ')
           ..write('description: $description, ')
@@ -1885,14 +1960,23 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, avatar, crop, description, isDefault, isRemoved);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    title,
+    avatar,
+    crop,
+    description,
+    isDefault,
+    isRemoved,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is UserCardData &&
           other.id == this.id &&
           other.name == this.name &&
+          other.title == this.title &&
           other.avatar == this.avatar &&
           other.crop == this.crop &&
           other.description == this.description &&
@@ -1903,6 +1987,7 @@ class UserCardData extends DataClass implements Insertable<UserCardData> {
 class UserCardsCompanion extends UpdateCompanion<UserCardData> {
   final Value<int> id;
   final Value<String> name;
+  final Value<String> title;
   final Value<String?> avatar;
   final Value<String?> crop;
   final Value<String> description;
@@ -1911,6 +1996,7 @@ class UserCardsCompanion extends UpdateCompanion<UserCardData> {
   const UserCardsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
+    this.title = const Value.absent(),
     this.avatar = const Value.absent(),
     this.crop = const Value.absent(),
     this.description = const Value.absent(),
@@ -1920,6 +2006,7 @@ class UserCardsCompanion extends UpdateCompanion<UserCardData> {
   UserCardsCompanion.insert({
     this.id = const Value.absent(),
     required String name,
+    this.title = const Value.absent(),
     this.avatar = const Value.absent(),
     this.crop = const Value.absent(),
     this.description = const Value.absent(),
@@ -1929,6 +2016,7 @@ class UserCardsCompanion extends UpdateCompanion<UserCardData> {
   static Insertable<UserCardData> custom({
     Expression<int>? id,
     Expression<String>? name,
+    Expression<String>? title,
     Expression<String>? avatar,
     Expression<String>? crop,
     Expression<String>? description,
@@ -1938,6 +2026,7 @@ class UserCardsCompanion extends UpdateCompanion<UserCardData> {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (name != null) 'name': name,
+      if (title != null) 'title': title,
       if (avatar != null) 'avatar': avatar,
       if (crop != null) 'crop': crop,
       if (description != null) 'description': description,
@@ -1949,6 +2038,7 @@ class UserCardsCompanion extends UpdateCompanion<UserCardData> {
   UserCardsCompanion copyWith({
     Value<int>? id,
     Value<String>? name,
+    Value<String>? title,
     Value<String?>? avatar,
     Value<String?>? crop,
     Value<String>? description,
@@ -1958,6 +2048,7 @@ class UserCardsCompanion extends UpdateCompanion<UserCardData> {
     return UserCardsCompanion(
       id: id ?? this.id,
       name: name ?? this.name,
+      title: title ?? this.title,
       avatar: avatar ?? this.avatar,
       crop: crop ?? this.crop,
       description: description ?? this.description,
@@ -1974,6 +2065,9 @@ class UserCardsCompanion extends UpdateCompanion<UserCardData> {
     }
     if (name.present) {
       map['name'] = Variable<String>(name.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
     }
     if (avatar.present) {
       map['avatar'] = Variable<String>(avatar.value);
@@ -1998,6 +2092,7 @@ class UserCardsCompanion extends UpdateCompanion<UserCardData> {
     return (StringBuffer('UserCardsCompanion(')
           ..write('id: $id, ')
           ..write('name: $name, ')
+          ..write('title: $title, ')
           ..write('avatar: $avatar, ')
           ..write('crop: $crop, ')
           ..write('description: $description, ')
@@ -5221,6 +5316,7 @@ typedef $$CharsTableCreateCompanionBuilder =
     CharsCompanion Function({
       Value<int> id,
       required String name,
+      Value<String> title,
       Value<String?> avatar,
       Value<String?> crop,
       Value<String?> background,
@@ -5236,6 +5332,7 @@ typedef $$CharsTableUpdateCompanionBuilder =
     CharsCompanion Function({
       Value<int> id,
       Value<String> name,
+      Value<String> title,
       Value<String?> avatar,
       Value<String?> crop,
       Value<String?> background,
@@ -5305,6 +5402,11 @@ class $$CharsTableFilterComposer extends Composer<_$AppDatabase, $CharsTable> {
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5429,6 +5531,11 @@ class $$CharsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get avatar => $composableBuilder(
     column: $table.avatar,
     builder: (column) => ColumnOrderings(column),
@@ -5494,6 +5601,9 @@ class $$CharsTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
 
   GeneratedColumn<String> get avatar =>
       $composableBuilder(column: $table.avatar, builder: (column) => column);
@@ -5612,6 +5722,7 @@ class $$CharsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String> title = const Value.absent(),
                 Value<String?> avatar = const Value.absent(),
                 Value<String?> crop = const Value.absent(),
                 Value<String?> background = const Value.absent(),
@@ -5625,6 +5736,7 @@ class $$CharsTableTableManager
               }) => CharsCompanion(
                 id: id,
                 name: name,
+                title: title,
                 avatar: avatar,
                 crop: crop,
                 background: background,
@@ -5640,6 +5752,7 @@ class $$CharsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
+                Value<String> title = const Value.absent(),
                 Value<String?> avatar = const Value.absent(),
                 Value<String?> crop = const Value.absent(),
                 Value<String?> background = const Value.absent(),
@@ -5653,6 +5766,7 @@ class $$CharsTableTableManager
               }) => CharsCompanion.insert(
                 id: id,
                 name: name,
+                title: title,
                 avatar: avatar,
                 crop: crop,
                 background: background,
@@ -6775,6 +6889,7 @@ typedef $$UserCardsTableCreateCompanionBuilder =
     UserCardsCompanion Function({
       Value<int> id,
       required String name,
+      Value<String> title,
       Value<String?> avatar,
       Value<String?> crop,
       Value<String> description,
@@ -6785,6 +6900,7 @@ typedef $$UserCardsTableUpdateCompanionBuilder =
     UserCardsCompanion Function({
       Value<int> id,
       Value<String> name,
+      Value<String> title,
       Value<String?> avatar,
       Value<String?> crop,
       Value<String> description,
@@ -6832,6 +6948,11 @@ class $$UserCardsTableFilterComposer
 
   ColumnFilters<String> get name => $composableBuilder(
     column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get title => $composableBuilder(
+    column: $table.title,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -6905,6 +7026,11 @@ class $$UserCardsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get title => $composableBuilder(
+    column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get avatar => $composableBuilder(
     column: $table.avatar,
     builder: (column) => ColumnOrderings(column),
@@ -6945,6 +7071,9 @@ class $$UserCardsTableAnnotationComposer
 
   GeneratedColumn<String> get name =>
       $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get title =>
+      $composableBuilder(column: $table.title, builder: (column) => column);
 
   GeneratedColumn<String> get avatar =>
       $composableBuilder(column: $table.avatar, builder: (column) => column);
@@ -7019,6 +7148,7 @@ class $$UserCardsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 Value<String> name = const Value.absent(),
+                Value<String> title = const Value.absent(),
                 Value<String?> avatar = const Value.absent(),
                 Value<String?> crop = const Value.absent(),
                 Value<String> description = const Value.absent(),
@@ -7027,6 +7157,7 @@ class $$UserCardsTableTableManager
               }) => UserCardsCompanion(
                 id: id,
                 name: name,
+                title: title,
                 avatar: avatar,
                 crop: crop,
                 description: description,
@@ -7037,6 +7168,7 @@ class $$UserCardsTableTableManager
               ({
                 Value<int> id = const Value.absent(),
                 required String name,
+                Value<String> title = const Value.absent(),
                 Value<String?> avatar = const Value.absent(),
                 Value<String?> crop = const Value.absent(),
                 Value<String> description = const Value.absent(),
@@ -7045,6 +7177,7 @@ class $$UserCardsTableTableManager
               }) => UserCardsCompanion.insert(
                 id: id,
                 name: name,
+                title: title,
                 avatar: avatar,
                 crop: crop,
                 description: description,

@@ -95,7 +95,7 @@ class ChangeCardDialog extends StatelessWidget {
                         child: ListTile(
                           leading: PersonaAvatar(card, size: 40),
                           title: Text(
-                            card.name,
+                            card.titleName,
                             style: const TextStyle(fontWeight: FontWeight.bold),
                           ),
                           trailing: isCurrent

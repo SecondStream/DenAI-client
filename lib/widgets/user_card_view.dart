@@ -65,7 +65,7 @@ class UserCardView extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        card.name,
+                        card.titleName,
                         style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,

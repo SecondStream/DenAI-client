@@ -144,6 +144,7 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
       final Char newChar = await _repository.saveCharacter(
         id: currentState.character?.id,
         name: importedData.name,
+        title: importedData.title,
         avatarPath: localAvatarPath,
         appearance: importedData.description,
         personality: importedData.personality,
@@ -179,6 +180,7 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
       final savedChar = await _repository.saveCharacter(
         id: event.id,
         name: event.name,
+        title: event.title,
         appearance: event.appearance,
         personality: event.personality,
         scenario: event.scenario,
@@ -248,7 +250,7 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
       var creatorName = AppEnv.appName;
       try {
         final userCard = await _userCardRepository.getDefaultUserCard();
-        if (userCard != null) creatorName = userCard.name;
+        if (userCard != null) creatorName = userCard.titleName;
       } catch (_) {}
 
       final res = await CharacterCardTool.exportCard(

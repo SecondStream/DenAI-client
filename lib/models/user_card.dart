@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 
 class UserCard extends Persona {
   final int id;
+  final String title;
   final String name;
   final String? avatar;
   final String? crop;
@@ -14,11 +15,14 @@ class UserCard extends Persona {
   final bool isDefault;
   final bool isRemoved;
 
+  String get titleName => title.isNotEmpty ? title : name;
+
   UserCard({
     required this.id,
     required this.name,
     required this.avatar,
     this.crop,
+    this.title = "",
     this.description = "",
     this.isDefault = false,
     this.isRemoved = false,
@@ -28,6 +32,7 @@ class UserCard extends Persona {
     return UserCard(
       id: data.id,
       name: data.name,
+      title: data.title,
       avatar: data.avatar,
       crop: data.crop,
       description: data.description,
@@ -54,6 +59,7 @@ class UserCard extends Persona {
 class UserCards extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 255)();
+  TextColumn get title => text().withDefault(const Constant(''))();
   TextColumn get avatar => text().nullable()();
   TextColumn get crop => text().nullable()();
 

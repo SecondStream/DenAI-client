@@ -10,6 +10,7 @@ enum CharType {user, system}
 class Char extends Persona {
   final int id;
   final String name;
+  final String title;
   final String? avatar;
   final String? crop;
   final String? background;
@@ -22,12 +23,15 @@ class Char extends Persona {
   final CharType type;
   final List<Lorebook> lorebooks;
 
+  String get titleName => title.isNotEmpty ? title : name;
+
   Char({
     required this.id,
     required this.name,
     this.avatar,
     this.crop,
     this.background,
+    this.title = "",
     this.appearance = "",
     this.personality = "",
     this.scenario = "",
@@ -42,6 +46,7 @@ class Char extends Persona {
     return Char(
       id: data.id,
       name: data.name,
+      title: data.title,
       avatar: data.avatar,
       crop: data.crop,
       background: data.background,
@@ -78,6 +83,7 @@ class Char extends Persona {
 class Chars extends Table {
   IntColumn get id => integer().autoIncrement()();
   TextColumn get name => text().withLength(min: 1, max: 255)();
+  TextColumn get title => text().withDefault(const Constant(''))();
   TextColumn get avatar => text().nullable()();
   TextColumn get crop => text().nullable()();
   TextColumn get background => text().nullable()();
