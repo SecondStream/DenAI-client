@@ -82,6 +82,7 @@ class PromptRenderer {
       sb.writeln('\n\n[SPECIAL INFO:');
       sb.writeln('DenAI version: ${AppEnv.version}');
       sb.writeln('$userName\'s OS: ${Platform.operatingSystem} ${Platform.operatingSystemVersion}');
+      sb.writeln('System language: $lang');
       sb.writeln('Current date: ${DateFormat('EEEE dd.MM.yyyy HH:mm').format(DateTime.now())}');
       sb.writeln('Last error: ${AppLogger.lastError ?? 'There were no errors in this session.'}');
       sb.write(']');
