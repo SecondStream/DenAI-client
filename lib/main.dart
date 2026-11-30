@@ -20,7 +20,7 @@ void main() async {
   final window = WindowManager.instance.getCurrent();
 
   final paths = await Future.wait([
-    getApplicationDocumentsDirectory(),
+    Platform.isLinux ? getApplicationSupportDirectory() : getApplicationDocumentsDirectory(),
     getApplicationSupportDirectory(),
     getTemporaryDirectory(),
   ]);

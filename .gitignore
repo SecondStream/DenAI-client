@@ -133,3 +133,4 @@ assets/tts/voice.bin
 assets/tts/unicode_indexer.bin
 assets/tts/tts.json
 assets/stt/tokens.txt
+build_linux.sh
