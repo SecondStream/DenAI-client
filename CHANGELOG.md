@@ -1,5 +1,7 @@
 ##Next release
 
+## v1.0.6 (2026-11-30)
+
 ### Added
 
 - Loading TTS and STT models from repositories
