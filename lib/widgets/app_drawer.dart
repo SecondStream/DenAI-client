@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class AppDrawer extends StatelessWidget {
   const AppDrawer({super.key});
@@ -98,20 +99,38 @@ class AppDrawer extends StatelessWidget {
               ),
               Spacer(),
               _buildLogo(context, theme),
-              GestureDetector(
-                onTap: () async {
-                  final file = await AppLogger.getLogFileForExport();
-                  if (file != null) {
-                    if (Platform.isAndroid) {
-                      await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
-                      return;
-                    }
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  GestureDetector(
+                    onTap: () async {
+                      final file = await AppLogger.getLogFileForExport();
+                      if (file != null) {
+                        if (Platform.isAndroid) {
+                          await SharePlus.instance.share(ShareParams(files: [XFile(file.path)]));
+                          return;
+                        }
 
-                    final path = await FileTool.getSaveLogPath(loc);
-                    if (path != null) file.copy(path);
-                  }
-                },
-                child: Text(AppEnv.version, style: TextStyle(color: theme.hintColor, fontSize: 11)),
+                        final path = await FileTool.getSaveLogPath(loc);
+                        if (path != null) file.copy(path);
+                      }
+                    },
+                    child: Text(
+                      AppEnv.version,
+                      style: TextStyle(color: theme.hintColor, fontSize: 11),
+                    ),
+                  ),
+                  if (!AppEnv.isDesktop) ...[
+                    Text(' • ', style: TextStyle(color: theme.hintColor, fontSize: 11)),
+                    GestureDetector(
+                      onTap: () => launchUrl(Uri.parse('${AppEnv.getSiteUrl(loc)}/denai/policy')),
+                      child: Text(
+                        loc.politicLabel,
+                        style: TextStyle(color: theme.hintColor, fontSize: 11),
+                      ),
+                    ),
+                  ],
+                ],
               ),
               SizedBox(height: 12),
             ],
