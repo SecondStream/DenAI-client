@@ -61,6 +61,7 @@ class AppLocalization {
       'characters': 'Characters',
       'my_cards': 'My profiles',
       'settings': 'Settings',
+      'politic_label': 'Privacy Policy',
       // --- Экран чата ---
       'chat_title': 'Chat with Character',
       'new_chat_tooltip': 'Start New Chat',
@@ -122,6 +123,12 @@ class AppLocalization {
       'prompt_hint': 'Rules for AI',
       'notes_label': 'Author\'s notes',
       'notes_hint': 'A field for notes; it has no effect on the character.',
+      'hidden_prompt_label': 'Hidden prompt',
+      'hidden_prompt_hint': 'A prompt that is hidden from the user to avoid spoilers.',
+      'hidden_switch_title': 'Hidden prompt',
+      'hidden_switch_subtitle': 'The prompt is hidden from you to avoid spoiling any secrets',
+      'confirm_open_prompt_title': 'Warning: spoilers!',
+      'confirm_open_prompt_label': 'Reading the secret prompt might make the character less interesting to you. Open it?',
       'delete_button': 'Delete',
       'save_button': 'Save Changes',
       'change': 'Change',
@@ -340,6 +347,7 @@ class AppLocalization {
       'characters': 'Персонажи',
       'my_cards': 'Мои профили',
       'settings': 'Настройки',
+      'politic_label': 'Политика конфиденциальности',
       // --- Экран чата ---
       'chat_title': 'Чат с персонажем',
       'new_chat_tooltip': 'Начать новый чат',
@@ -401,6 +409,13 @@ class AppLocalization {
       'prompt_hint': 'Правила для ИИ',
       'notes_label': 'Заметки автора',
       'notes_hint': 'Поле для заметок и никак не влияет на персонажа.',
+      'hidden_prompt_label': 'Скрытый промпт',
+      'hidden_prompt_hint': 'Промпт который закрывается для пользователя для защиты от спойлеров.',
+      'hidden_switch_title': 'Скрытый промпт',
+      'hidden_switch_subtitle': 'Промпт скрыт для вас, чтобы не спойлерить секреты',
+      'confirm_open_prompt_title': 'Внимание: спойлеры!',
+      'confirm_open_prompt_label': 'После прочтения секретного промпта персонаж может стать для вас неинтересен. Открыть?',
+
       'delete_button': 'Удалить',
       'save_button': 'Сохранить изменения',
       'char_create_button': 'Создать персонажа',
@@ -678,6 +693,17 @@ class AppLocalization {
   String get promptHint => _localizedValues[locale.languageCode]?['prompt_hint'] ?? empty;
   String get notesLabel => _localizedValues[locale.languageCode]?['notes_label'] ?? empty;
   String get notesHint => _localizedValues[locale.languageCode]?['notes_hint'] ?? empty;
+  String get hiddenPromptLabel => _localizedValues[locale.languageCode]?['hidden_prompt_label'] ?? empty;
+  String get hiddenPromptHint => _localizedValues[locale.languageCode]?['hidden_prompt_hint'] ?? empty;
+  String get hiddenSwitchTitle =>
+      _localizedValues[locale.languageCode]?['hidden_switch_title'] ?? empty;
+  String get hiddenSwitchSubtitle =>
+      _localizedValues[locale.languageCode]?['hidden_switch_subtitle'] ?? empty;
+  String get confirmOpenPromptTitle =>
+      _localizedValues[locale.languageCode]?['confirm_open_prompt_title'] ?? empty;
+  String get confirmOpenPromptLabel =>
+      _localizedValues[locale.languageCode]?['confirm_open_prompt_label'] ?? empty;
+
   String get deleteButton => _localizedValues[locale.languageCode]?['delete_button'] ?? empty;
   String get saveButton => _localizedValues[locale.languageCode]?['save_button'] ?? empty;
   String get charCreateButton =>
@@ -755,6 +781,7 @@ class AppLocalization {
   String get characters => _localizedValues[locale.languageCode]?['characters'] ?? empty;
   String get myCards => _localizedValues[locale.languageCode]?['my_cards'] ?? empty;
   String get settings => _localizedValues[locale.languageCode]?['settings'] ?? empty;
+  String get politicLabel => _localizedValues[locale.languageCode]?['politic_label'] ?? empty;
   String get removeMessageTitle =>
       _localizedValues[locale.languageCode]?['remove_message_title'] ?? empty;
   String get removeMessageAlert =>

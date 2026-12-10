@@ -20,6 +20,7 @@ class Char extends Persona {
   final String greeting;
   final String prompt;
   final String notes;
+  final String hiddenPrompt;
   final CharType type;
   final List<Lorebook> lorebooks;
 
@@ -38,6 +39,7 @@ class Char extends Persona {
     this.greeting = "",
     this.prompt = "",
     this.notes = "",
+    this.hiddenPrompt = "",
     required this.type,
     required this.lorebooks,
   });
@@ -56,6 +58,7 @@ class Char extends Persona {
       greeting: data.greeting,
       prompt: data.prompt,
       notes: data.notes,
+      hiddenPrompt: data.hiddenPrompt,
       type: data.type,
       lorebooks: lorebooks,
     );
@@ -94,4 +97,5 @@ class Chars extends Table {
   TextColumn get greeting => text().withDefault(const Constant(''))();
   TextColumn get prompt => text().withDefault(const Constant(''))();
   TextColumn get notes => text().withDefault(const Constant(''))();
+  TextColumn get hiddenPrompt => text().withDefault(const Constant(''))();
 }

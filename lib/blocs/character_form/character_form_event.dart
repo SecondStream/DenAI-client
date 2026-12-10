@@ -20,6 +20,7 @@ class SubmitCharacterFormEvent extends CharacterFormEvent {
   final String greeting;
   final String prompt;
   final String notes;
+  final String hiddenPrompt;
   final File? avatarFile;
   final CropData? cropData;
   final File? backgroundFile;
@@ -35,6 +36,7 @@ class SubmitCharacterFormEvent extends CharacterFormEvent {
     required this.greeting,
     required this.prompt,
     required this.notes,
+    required this.hiddenPrompt,
     required this.lorebookIds,
     this.avatarFile,
     this.cropData,
@@ -53,6 +55,7 @@ class ExportCardEvent extends CharacterFormEvent {
   final String greeting;
   final String prompt;
   final String notes;
+  final String hiddenPrompt;
   final File? avatarFile;
   final List<int> lorebookIds;
 
@@ -67,6 +70,7 @@ class ExportCardEvent extends CharacterFormEvent {
     required this.greeting,
     required this.prompt,
     required this.notes,
+    required this.hiddenPrompt,
     required this.lorebookIds,
     this.avatarFile,
   });

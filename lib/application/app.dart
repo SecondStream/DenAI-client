@@ -93,6 +93,11 @@ class ChatApp extends StatelessWidget {
             return Colors.indigo.shade400.withAlpha(150);
           }),
         ),
+        listTileTheme: ListTileThemeData(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
 
         segmentedButtonTheme: SegmentedButtonThemeData(
           selectedIcon: const Icon(Icons.check_circle, size: 18),

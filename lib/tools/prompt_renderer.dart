@@ -29,6 +29,7 @@ class PromptRenderer {
     final String trimmedAppearance = sysData?.description ?? char.appearance.trim();
     final String trimmedPersonality = sysData?.personality ?? char.personality.trim();
     final String trimmedScenario = sysData?.scenario ?? char.scenario.trim();
+    final String trimmedHiddenPrompt = char.hiddenPrompt.trim();
     final String trimmedSummary = summary?.trim() ?? "";
 
     String instructions =
@@ -63,6 +64,15 @@ class PromptRenderer {
     if (trimmedScenario.isNotEmpty) {
       sb.writeln('\n\n[Scenario/Context:');
       sb.writeln(renderPromptW(trimmedScenario));
+      sb.write(']');
+    }
+
+    if (trimmedHiddenPrompt.isNotEmpty) {
+      sb.writeln('\n\n[SECRET INFO:');
+      sb.writeln(
+        '$charName must under no circumstances tell $userName about this, except under the conditions described below or if it becomes undeniable.',
+      );
+      sb.writeln(renderPromptW(trimmedHiddenPrompt));
       sb.write(']');
     }
 

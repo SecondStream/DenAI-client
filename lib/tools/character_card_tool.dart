@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:den_ai/application/logger.dart';
+import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/models/character_card.dart';
 import 'package:png_chunks_extract/png_chunks_extract.dart' as extract;
 import 'package:png_chunks_encode/png_chunks_encode.dart' as encode;
@@ -73,7 +74,7 @@ abstract class CharacterCardTool {
         "tags": [],
         "creator": userNickname,
         "character_version": "1.0",
-        "extensions": {},
+        "extensions": getExtensions(character),
       },
     };
 
@@ -88,7 +89,7 @@ abstract class CharacterCardTool {
         final pngBytes = await _convertToPng(avatarBytes);
         final chunks = extract.extractChunks(pngBytes);
         final jsonString = jsonEncode(cardV2);
-        final base64Str = base64Encode(utf8.encode(jsonString));
+        final base64Str = toBase64(jsonString);
         final charaChunk = chunk_text.encode('chara', base64Str);
 
         chunks.insert(1, charaChunk);
@@ -101,6 +102,21 @@ abstract class CharacterCardTool {
     return (cardJson: cardV2, cardPng: finalPngBytes);
   }
 
+  static Map<String, dynamic> getExtensions(Char char) {
+    final extensions = <String, dynamic>{};
+    final extensionData = {};
+    if (char.hiddenPrompt.isNotEmpty) {
+      try {
+        extensionData[Consts.hiddenPromptName] = toBase64(char.hiddenPrompt);
+      } catch(_){}
+    }
+
+    if (extensionData.isNotEmpty) {
+      extensions[Consts.extensionName] = extensionData;
+    }
+    return extensions;
+  }
+
   static (ImportedCardData?, bool) importCard(Uint8List fileBytes) {
     try {
       Map<String, dynamic>? cardJson;
@@ -111,9 +127,7 @@ abstract class CharacterCardTool {
         if (maybeJsonString.startsWith('{') && maybeJsonString.endsWith('}')) {
           cardJson = jsonDecode(maybeJsonString) as Map<String, dynamic>?;
         }
-      } catch (e, st) {
-        AppLogger.error('importCard jsonDecode', error: e, stackTrace: st);
-      }
+      } catch (_) {}
       if (cardJson == null) {
         final chunks = extract.extractChunks(fileBytes);
         isPng = true;
@@ -123,7 +137,7 @@ abstract class CharacterCardTool {
           final decodedChunk = chunk_text.decode(chunk['data']);
           if (decodedChunk['keyword'] == 'chara') {
             final base64Data = decodedChunk['text']!;
-            final jsonString = utf8.decode(base64Decode(base64Data));
+            final jsonString = fromBase64(base64Data);
             cardJson = jsonDecode(jsonString) as Map<String, dynamic>?;
             break;
           }
@@ -160,6 +174,8 @@ abstract class CharacterCardTool {
           );
         }
 
+        final extensions = data['extensions']?[Consts.extensionName];
+
         return (ImportedCardData(
           name: data['name'] ?? '',
           title: data['title'] ?? '',
@@ -168,6 +184,7 @@ abstract class CharacterCardTool {
           scenario: data['scenario'] ?? '',
           greeting: data['first_mes'] ?? '',
           notes: data['creator_notes'] ?? '',
+          extensions: extensions ?? {},
           instructions: data['system_prompt'] ?? '',
           tags: List<String>.from(data['tags'] ?? []),
           lorebooks: importedLorebooks,
@@ -177,6 +194,14 @@ abstract class CharacterCardTool {
       AppLogger.error('importCard', error: e, stackTrace: st);
     }
     return (null, false);
+  }
+
+  static String toBase64(String text) {
+    return base64Encode(utf8.encode(text));
+  }
+
+  static String fromBase64(String base64Data) {
+    return utf8.decode(base64Decode(base64Data));
   }
 
   static Future<Uint8List> _convertToPng(Uint8List inputBytes) async {

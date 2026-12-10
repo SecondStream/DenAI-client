@@ -40,10 +40,12 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
   late final TextEditingController _greetingController;
   late final TextEditingController _promptController;
   late final TextEditingController _notesController;
+  late final TextEditingController _hiddenPromptController;
   late List<int> _selectedLorebookIds;
 
   File? _selectedBackgroundFile;
   bool _isFieldsInitialized = false;
+  bool _hiddenPromptOpened = false;
 
   @override
   void initState() {
@@ -56,6 +58,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
     _greetingController = TextEditingController();
     _promptController = TextEditingController();
     _notesController = TextEditingController();
+    _hiddenPromptController = TextEditingController();
   }
 
   @override
@@ -68,6 +71,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
     _greetingController.dispose();
     _promptController.dispose();
     _notesController.dispose();
+    _hiddenPromptController.dispose();
     super.dispose();
   }
 
@@ -99,7 +103,9 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
       _greetingController.text = char.greeting;
       _promptController.text = char.prompt;
       _notesController.text = char.notes;
+      _hiddenPromptController.text = char.hiddenPrompt.trim();
     }
+    _hiddenPromptOpened = char == null || _hiddenPromptController.text.isEmpty;
     _selectedLorebookIds = List<int>.from(initialBookIds);
     _isFieldsInitialized = true;
     if (avatarFile != null) {
@@ -249,7 +255,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
                 Expanded(child: _buildExportButton(context, loc, theme, state.character?.id)),
               ],
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 10),
             _buildTextField(
               controller: _titleController,
               label: loc.charTitleLabel,
@@ -291,6 +297,27 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
               minLines: 4,
               maxLines: 15,
             ),
+            if (_hiddenPromptOpened)
+              _buildTextField(
+                controller: _hiddenPromptController,
+                label: loc.hiddenPromptLabel,
+                hint: loc.hiddenPromptHint,
+                minLines: 3,
+                maxLines: 10,
+              )
+            else ...[
+              SwitchListTile(
+                title: Text(loc.hiddenSwitchTitle),
+                subtitle: Text(
+                  loc.hiddenSwitchSubtitle,
+                  style: TextStyle(color: theme.hintColor, fontSize: 12),
+                ),
+                value: !_hiddenPromptOpened,
+                activeThumbColor: theme.colorScheme.primary,
+                onChanged: (bool value) => _openHiddenPrompt(context, loc, value),
+              ),
+              //SizedBox(height: 14),
+            ],
             _buildTextField(
               controller: _promptController,
               label: loc.promptLabel,
@@ -305,7 +332,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
               minLines: 3,
               maxLines: 10,
             ),
-
+            SizedBox(height: 10),
             _buildLorebookButton(context, loc, theme, state.allLorebooks),
 
             const SizedBox(height: 30),
@@ -519,7 +546,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
   }) {
     final theme = Theme.of(context);
     return Padding(
-      padding: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.symmetric(vertical: 10),
       child: TextFormField(
         controller: controller,
         minLines: minLines,
@@ -555,6 +582,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
         greeting: _greetingController.text.trim(),
         prompt: _promptController.text.trim(),
         notes: _notesController.text.trim(),
+        hiddenPrompt: _hiddenPromptController.text.trim(),
         avatarFile: selectedAvatarFile,
         lorebookIds: _selectedLorebookIds,
       ),
@@ -574,6 +602,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
         greeting: _greetingController.text.trim(),
         prompt: _promptController.text.trim(),
         notes: _notesController.text.trim(),
+        hiddenPrompt: _hiddenPromptController.text.trim(),
         cropData: currentCropData,
         avatarFile: selectedAvatarFile,
         backgroundFile: _selectedBackgroundFile,
@@ -612,5 +641,16 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
         await file.writeAsString(json, flush: true);
       }
     }
+  }
+
+  Future<void> _openHiddenPrompt(BuildContext context, AppLocalization loc, bool value) async {
+    final res = await ConfirmationDialog.open(
+      context,
+      loc.confirmOpenPromptTitle,
+      loc.confirmOpenPromptLabel,
+    );
+    setState(() {
+      _hiddenPromptOpened = res == true;
+    });
   }
 }

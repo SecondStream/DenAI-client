@@ -5,6 +5,7 @@ import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/clients/openai_client.dart';
+import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/managers/lore_vector_storage.dart';
 import 'package:den_ai/repositories/lorebooks_repository.dart';
 import 'package:den_ai/repositories/settings_repository.dart';
@@ -141,6 +142,14 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
         }
       }
 
+      var hiddenPrompt = '';
+      try {
+        String hiddenData = importedData.extensions[Consts.hiddenPromptName] ?? '';
+        if (hiddenData.isNotEmpty) {
+          hiddenPrompt = CharacterCardTool.fromBase64(hiddenData);
+        }
+      } catch(_){}
+
       final Char newChar = await _repository.saveCharacter(
         id: currentState.character?.id,
         name: importedData.name,
@@ -152,6 +161,7 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
         greeting: importedData.greeting,
         prompt: importedData.instructions,
         notes: importedData.notes,
+        hiddenPrompt: hiddenPrompt,
         lorebookIds: bookIds,
         cropData: null,
       );
@@ -187,6 +197,7 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
         greeting: event.greeting,
         prompt: event.prompt,
         notes: event.notes,
+        hiddenPrompt: event.hiddenPrompt,
         avatarPath: avatarPath,
         cropData: event.cropData,
         backgroundPath: backgroundPath,
@@ -232,6 +243,7 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
         greeting: event.greeting,
         prompt: event.prompt,
         notes: event.notes,
+        hiddenPrompt: event.hiddenPrompt,
         type: CharType.user,
       );
 

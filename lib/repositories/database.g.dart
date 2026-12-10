@@ -150,6 +150,18 @@ class $CharsTable extends Chars with TableInfo<$CharsTable, CharData> {
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _hiddenPromptMeta = const VerificationMeta(
+    'hiddenPrompt',
+  );
+  @override
+  late final GeneratedColumn<String> hiddenPrompt = GeneratedColumn<String>(
+    'hidden_prompt',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -165,6 +177,7 @@ class $CharsTable extends Chars with TableInfo<$CharsTable, CharData> {
     greeting,
     prompt,
     notes,
+    hiddenPrompt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -252,6 +265,15 @@ class $CharsTable extends Chars with TableInfo<$CharsTable, CharData> {
         notes.isAcceptableOrUnknown(data['notes']!, _notesMeta),
       );
     }
+    if (data.containsKey('hidden_prompt')) {
+      context.handle(
+        _hiddenPromptMeta,
+        hiddenPrompt.isAcceptableOrUnknown(
+          data['hidden_prompt']!,
+          _hiddenPromptMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -315,6 +337,10 @@ class $CharsTable extends Chars with TableInfo<$CharsTable, CharData> {
         DriftSqlType.string,
         data['${effectivePrefix}notes'],
       )!,
+      hiddenPrompt: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}hidden_prompt'],
+      )!,
     );
   }
 
@@ -341,6 +367,7 @@ class CharData extends DataClass implements Insertable<CharData> {
   final String greeting;
   final String prompt;
   final String notes;
+  final String hiddenPrompt;
   const CharData({
     required this.id,
     required this.name,
@@ -355,6 +382,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     required this.greeting,
     required this.prompt,
     required this.notes,
+    required this.hiddenPrompt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -380,6 +408,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     map['greeting'] = Variable<String>(greeting);
     map['prompt'] = Variable<String>(prompt);
     map['notes'] = Variable<String>(notes);
+    map['hidden_prompt'] = Variable<String>(hiddenPrompt);
     return map;
   }
 
@@ -402,6 +431,7 @@ class CharData extends DataClass implements Insertable<CharData> {
       greeting: Value(greeting),
       prompt: Value(prompt),
       notes: Value(notes),
+      hiddenPrompt: Value(hiddenPrompt),
     );
   }
 
@@ -426,6 +456,7 @@ class CharData extends DataClass implements Insertable<CharData> {
       greeting: serializer.fromJson<String>(json['greeting']),
       prompt: serializer.fromJson<String>(json['prompt']),
       notes: serializer.fromJson<String>(json['notes']),
+      hiddenPrompt: serializer.fromJson<String>(json['hiddenPrompt']),
     );
   }
   @override
@@ -447,6 +478,7 @@ class CharData extends DataClass implements Insertable<CharData> {
       'greeting': serializer.toJson<String>(greeting),
       'prompt': serializer.toJson<String>(prompt),
       'notes': serializer.toJson<String>(notes),
+      'hiddenPrompt': serializer.toJson<String>(hiddenPrompt),
     };
   }
 
@@ -464,6 +496,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     String? greeting,
     String? prompt,
     String? notes,
+    String? hiddenPrompt,
   }) => CharData(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -478,6 +511,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     greeting: greeting ?? this.greeting,
     prompt: prompt ?? this.prompt,
     notes: notes ?? this.notes,
+    hiddenPrompt: hiddenPrompt ?? this.hiddenPrompt,
   );
   CharData copyWithCompanion(CharsCompanion data) {
     return CharData(
@@ -500,6 +534,9 @@ class CharData extends DataClass implements Insertable<CharData> {
       greeting: data.greeting.present ? data.greeting.value : this.greeting,
       prompt: data.prompt.present ? data.prompt.value : this.prompt,
       notes: data.notes.present ? data.notes.value : this.notes,
+      hiddenPrompt: data.hiddenPrompt.present
+          ? data.hiddenPrompt.value
+          : this.hiddenPrompt,
     );
   }
 
@@ -518,7 +555,8 @@ class CharData extends DataClass implements Insertable<CharData> {
           ..write('scenario: $scenario, ')
           ..write('greeting: $greeting, ')
           ..write('prompt: $prompt, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('hiddenPrompt: $hiddenPrompt')
           ..write(')'))
         .toString();
   }
@@ -538,6 +576,7 @@ class CharData extends DataClass implements Insertable<CharData> {
     greeting,
     prompt,
     notes,
+    hiddenPrompt,
   );
   @override
   bool operator ==(Object other) =>
@@ -555,7 +594,8 @@ class CharData extends DataClass implements Insertable<CharData> {
           other.scenario == this.scenario &&
           other.greeting == this.greeting &&
           other.prompt == this.prompt &&
-          other.notes == this.notes);
+          other.notes == this.notes &&
+          other.hiddenPrompt == this.hiddenPrompt);
 }
 
 class CharsCompanion extends UpdateCompanion<CharData> {
@@ -572,6 +612,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
   final Value<String> greeting;
   final Value<String> prompt;
   final Value<String> notes;
+  final Value<String> hiddenPrompt;
   const CharsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -586,6 +627,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
     this.greeting = const Value.absent(),
     this.prompt = const Value.absent(),
     this.notes = const Value.absent(),
+    this.hiddenPrompt = const Value.absent(),
   });
   CharsCompanion.insert({
     this.id = const Value.absent(),
@@ -601,6 +643,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
     this.greeting = const Value.absent(),
     this.prompt = const Value.absent(),
     this.notes = const Value.absent(),
+    this.hiddenPrompt = const Value.absent(),
   }) : name = Value(name),
        type = Value(type);
   static Insertable<CharData> custom({
@@ -617,6 +660,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
     Expression<String>? greeting,
     Expression<String>? prompt,
     Expression<String>? notes,
+    Expression<String>? hiddenPrompt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -632,6 +676,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
       if (greeting != null) 'greeting': greeting,
       if (prompt != null) 'prompt': prompt,
       if (notes != null) 'notes': notes,
+      if (hiddenPrompt != null) 'hidden_prompt': hiddenPrompt,
     });
   }
 
@@ -649,6 +694,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
     Value<String>? greeting,
     Value<String>? prompt,
     Value<String>? notes,
+    Value<String>? hiddenPrompt,
   }) {
     return CharsCompanion(
       id: id ?? this.id,
@@ -664,6 +710,7 @@ class CharsCompanion extends UpdateCompanion<CharData> {
       greeting: greeting ?? this.greeting,
       prompt: prompt ?? this.prompt,
       notes: notes ?? this.notes,
+      hiddenPrompt: hiddenPrompt ?? this.hiddenPrompt,
     );
   }
 
@@ -711,6 +758,9 @@ class CharsCompanion extends UpdateCompanion<CharData> {
     if (notes.present) {
       map['notes'] = Variable<String>(notes.value);
     }
+    if (hiddenPrompt.present) {
+      map['hidden_prompt'] = Variable<String>(hiddenPrompt.value);
+    }
     return map;
   }
 
@@ -729,7 +779,8 @@ class CharsCompanion extends UpdateCompanion<CharData> {
           ..write('scenario: $scenario, ')
           ..write('greeting: $greeting, ')
           ..write('prompt: $prompt, ')
-          ..write('notes: $notes')
+          ..write('notes: $notes, ')
+          ..write('hiddenPrompt: $hiddenPrompt')
           ..write(')'))
         .toString();
   }
@@ -5327,6 +5378,7 @@ typedef $$CharsTableCreateCompanionBuilder =
       Value<String> greeting,
       Value<String> prompt,
       Value<String> notes,
+      Value<String> hiddenPrompt,
     });
 typedef $$CharsTableUpdateCompanionBuilder =
     CharsCompanion Function({
@@ -5343,6 +5395,7 @@ typedef $$CharsTableUpdateCompanionBuilder =
       Value<String> greeting,
       Value<String> prompt,
       Value<String> notes,
+      Value<String> hiddenPrompt,
     });
 
 final class $$CharsTableReferences
@@ -5458,6 +5511,11 @@ class $$CharsTableFilterComposer extends Composer<_$AppDatabase, $CharsTable> {
 
   ColumnFilters<String> get notes => $composableBuilder(
     column: $table.notes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get hiddenPrompt => $composableBuilder(
+    column: $table.hiddenPrompt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -5585,6 +5643,11 @@ class $$CharsTableOrderingComposer
     column: $table.notes,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get hiddenPrompt => $composableBuilder(
+    column: $table.hiddenPrompt,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CharsTableAnnotationComposer
@@ -5640,6 +5703,11 @@ class $$CharsTableAnnotationComposer
 
   GeneratedColumn<String> get notes =>
       $composableBuilder(column: $table.notes, builder: (column) => column);
+
+  GeneratedColumn<String> get hiddenPrompt => $composableBuilder(
+    column: $table.hiddenPrompt,
+    builder: (column) => column,
+  );
 
   Expression<T> charLorebooksRefs<T extends Object>(
     Expression<T> Function($$CharLorebooksTableAnnotationComposer a) f,
@@ -5733,6 +5801,7 @@ class $$CharsTableTableManager
                 Value<String> greeting = const Value.absent(),
                 Value<String> prompt = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<String> hiddenPrompt = const Value.absent(),
               }) => CharsCompanion(
                 id: id,
                 name: name,
@@ -5747,6 +5816,7 @@ class $$CharsTableTableManager
                 greeting: greeting,
                 prompt: prompt,
                 notes: notes,
+                hiddenPrompt: hiddenPrompt,
               ),
           createCompanionCallback:
               ({
@@ -5763,6 +5833,7 @@ class $$CharsTableTableManager
                 Value<String> greeting = const Value.absent(),
                 Value<String> prompt = const Value.absent(),
                 Value<String> notes = const Value.absent(),
+                Value<String> hiddenPrompt = const Value.absent(),
               }) => CharsCompanion.insert(
                 id: id,
                 name: name,
@@ -5777,6 +5848,7 @@ class $$CharsTableTableManager
                 greeting: greeting,
                 prompt: prompt,
                 notes: notes,
+                hiddenPrompt: hiddenPrompt,
               ),
           withReferenceMapper: (p0) => p0
               .map(

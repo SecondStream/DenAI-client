@@ -7,6 +7,7 @@ class ImportedCardData {
   final String greeting;
   final String notes;
   final String instructions;
+  final Map<String, dynamic> extensions;
   final List<String> tags;
   final List<ImportedLorebookData> lorebooks;
 
@@ -17,6 +18,7 @@ class ImportedCardData {
     required this.personality,
     required this.scenario,
     required this.greeting,
+    required this.extensions,
     required this.notes,
     required this.instructions,
     required this.tags,
@@ -36,6 +38,7 @@ class ImportedFromAssetsCardData extends ImportedCardData {
     required super.personality,
     required super.scenario,
     required super.greeting,
+    required super.extensions,
     required super.notes,
     required super.instructions,
     required super.tags,

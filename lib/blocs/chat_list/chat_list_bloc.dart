@@ -6,6 +6,7 @@ import 'package:den_ai/models/character_card.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:den_ai/repositories/characters_repository.dart';
 import 'package:den_ai/repositories/chats_repository.dart';
+import 'package:den_ai/tools/character_card_tool.dart';
 import 'package:den_ai/tools/file_tool.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -78,6 +79,13 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
           final bg = await rootBundle.load(charData.background);
           final extBg = charData.background.split('.').last;
           final backgroundPath = await FileTool.saveBackgroundBytes(bg.buffer.asUint8List(), extBg);
+          var hiddenPrompt = '';
+          try {
+            String hiddenData = charData.extensions[Consts.hiddenPromptName] ?? '';
+            if (hiddenData.isNotEmpty) {
+              hiddenPrompt = CharacterCardTool.fromBase64(hiddenData);
+            }
+          } catch(_){}
           final char = await _charsRepository.saveCharacter(
             name: charData.name,
             title: charData.title,
@@ -87,6 +95,7 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
             greeting: charData.greeting,
             prompt: charData.instructions,
             notes: charData.notes,
+            hiddenPrompt: hiddenPrompt,
             lorebookIds: [],
             isDefault: true,
             avatarPath: avatarPath,
