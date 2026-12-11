@@ -1,9 +1,12 @@
 import 'dart:io';
+import 'dart:isolate';
+import 'dart:ui' as ui;
 
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/common/stt_assets.dart';
 import 'package:den_ai/common/tts_assets.dart';
 import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 
 import 'package:den_ai/application/l10n.dart';
@@ -138,10 +141,43 @@ abstract class FileTool {
   }) async {
     final Directory targetFolder = await _getDirectory(directoryName);
     final int timestamp = DateTime.now().millisecondsSinceEpoch;
-    final String fileName = '${prefix}_$timestamp$extension';
+
+    late Uint8List imageBytes;
+    late String ext;
+    try {
+      if (extension != '.webp') {
+        imageBytes = await _convertToWebP(bytes);
+        ext = '.webp';
+      } else {
+        imageBytes = bytes;
+        ext = extension;
+      }
+    } catch (_) {
+      imageBytes = bytes;
+      ext = extension;
+    }
+
+    final String fileName = '${prefix}_$timestamp$ext';
     final String finalPath = p.join(targetFolder.path, fileName);
-    await File(finalPath).writeAsBytes(bytes);
+    await File(finalPath).writeAsBytes(imageBytes);
     return p.join(directoryName, fileName);
+  }
+
+  static Future<Uint8List> _convertToWebP(Uint8List inputBytes, {int quality = 80}) async {
+    return await Isolate.run(() {
+      final decoded = img.decodeImage(inputBytes);
+      if (decoded == null) throw Exception();
+      return Uint8List.fromList(
+        img.encodeWebP(
+          decoded,
+          lossless: false,
+          quality: 80,
+          alphaQuality: 80,
+          exact: false,
+          method: 2,
+        ),
+      );
+    });
   }
 
   static Future<void> saveModels(Map<String, Uint8List> modelFiles, FileModelType type) async {
