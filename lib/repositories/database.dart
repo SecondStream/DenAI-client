@@ -1,8 +1,13 @@
 import 'dart:io';
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/models/models.dart';
+import 'package:den_ai/models/novel.dart';
+import 'package:den_ai/models/novel_location.dart';
+import 'package:den_ai/models/novel_session.dart';
+import 'package:den_ai/models/novel_session_node.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:den_ai/repositories/migrations/schema_versions.dart';
 
@@ -22,13 +27,18 @@ part 'database.g.dart';
     Providers,
     Models,
     Statistics,
+    Novels,
+    NovelLocations,
+    NovelSessions,
+    NovelSessionNodes,
+    NovelLorebooks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration {
@@ -67,9 +77,7 @@ class AppDatabase extends _$AppDatabase {
                   TableMigration(
                     schema.chars,
                     newColumns: [schema.chars.type],
-                    columnTransformer: {
-                      schema.chars.type: Constant(CharType.user.name),
-                    },
+                    columnTransformer: {schema.chars.type: Constant(CharType.user.name)},
                   ),
                 );
               },
@@ -79,6 +87,14 @@ class AppDatabase extends _$AppDatabase {
               },
               from7To8: (m, schema) async {
                 await m.addColumn(schema.chars, schema.chars.hiddenPrompt);
+              },
+              from8To9: (m, schema) async {
+                await m.createTable(schema.novels);
+                await m.createTable(schema.novelLocations);
+                await m.createTable(schema.novelSessions);
+                await m.createTable(schema.novelSessionNodes);
+                await m.createTable(schema.novelLorebooks);
+                await m.addColumn(schema.chats, schema.chats.novelSessionNodeId);
               },
             ),
           );
@@ -90,7 +106,8 @@ class AppDatabase extends _$AppDatabase {
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
-    final file = File(p.join(AppEnv.supportDir, 'app_v1.sqlite'));
+    final name = kDebugMode ? 'app_dev' : 'app_v1';
+    final file = File(p.join(AppEnv.supportDir, '$name.sqlite'));
 
     return NativeDatabase.createInBackground(file);
   });

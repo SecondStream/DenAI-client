@@ -7,6 +7,8 @@ import 'char.dart';
 import 'lore_entry.dart';
 import 'package:path/path.dart' as p;
 
+import 'novel.dart';
+
 class Lorebook extends Persona {
   final int id;
   final String name;
@@ -88,3 +90,14 @@ class CharLorebooks extends Table {
   @override
   Set<Column> get primaryKey => {charId, lorebookId};
 }
+
+class NovelLorebooks extends Table {
+  IntColumn get novelId =>
+      integer().references(Novels, #id, onDelete: KeyAction.cascade)();
+  IntColumn get lorebookId =>
+      integer().references(Lorebooks, #id, onDelete: KeyAction.cascade)();
+
+  @override
+  Set<Column> get primaryKey => {novelId, lorebookId};
+}
+

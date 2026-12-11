@@ -2,6 +2,7 @@ import 'package:den_ai/models/summary.dart';
 import 'package:den_ai/repositories/database.dart' show ChatData;
 import 'package:drift/drift.dart';
 import 'char.dart';
+import 'novel_session_node.dart';
 import 'user_card.dart';
 import 'message.dart';
 
@@ -15,6 +16,7 @@ class Chat {
   final UserCard? userCard;
   final List<Summary> summaries;
   final DateTime createdAt;
+  final int? novelSessionNodeId;
 
   Chat({
     required this.id,
@@ -23,6 +25,7 @@ class Chat {
     required this.messages,
     required this.summaries,
     required this.createdAt,
+    this.novelSessionNodeId,
     this.background,
     this.voice,
     this.userCard,
@@ -45,6 +48,7 @@ class Chat {
       background: data.background,
       voice: data.voice,
       createdAt: data.createdAt,
+      novelSessionNodeId: data.novelSessionNodeId,
     );
   }
 
@@ -63,4 +67,6 @@ class Chats extends Table {
 
   TextColumn get background => text().nullable()();
   TextColumn get voice => text().nullable()();
+  IntColumn get novelSessionNodeId =>
+      integer().nullable().references(NovelSessionNodes, #id, onDelete: KeyAction.setNull)();
 }
