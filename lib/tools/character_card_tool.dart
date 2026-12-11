@@ -4,9 +4,7 @@ import 'dart:ui' as ui;
 import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/models/character_card.dart';
-import 'package:png_chunks_extract/png_chunks_extract.dart' as extract;
-import 'package:png_chunks_encode/png_chunks_encode.dart' as encode;
-import 'package:png_chunk_text/png_chunk_text.dart' as chunk_text;
+import 'package:image/image.dart' as img;
 
 import '../models/char.dart';
 
@@ -87,13 +85,14 @@ abstract class CharacterCardTool {
     if (avatarBytes != null && avatarBytes.isNotEmpty) {
       try {
         final pngBytes = await _convertToPng(avatarBytes);
-        final chunks = extract.extractChunks(pngBytes);
         final jsonString = jsonEncode(cardV2);
         final base64Str = toBase64(jsonString);
-        final charaChunk = chunk_text.encode('chara', base64Str);
-
-        chunks.insert(1, charaChunk);
-        finalPngBytes = Uint8List.fromList(encode.encodeChunks(chunks));
+        final image = img.decodeImage(pngBytes);
+        if (image == null) {
+          return (cardJson: cardV2, cardPng: null);
+        }
+        image.textData = {...?image.textData, 'chara': base64Str};
+        finalPngBytes = img.encodePng(image);
       } catch (e, st) {
         AppLogger.error('exportCard', error: e, stackTrace: st);
       }
@@ -108,7 +107,7 @@ abstract class CharacterCardTool {
     if (char.hiddenPrompt.isNotEmpty) {
       try {
         extensionData[Consts.hiddenPromptName] = toBase64(char.hiddenPrompt);
-      } catch(_){}
+      } catch (_) {}
     }
 
     if (extensionData.isNotEmpty) {
@@ -129,17 +128,13 @@ abstract class CharacterCardTool {
         }
       } catch (_) {}
       if (cardJson == null) {
-        final chunks = extract.extractChunks(fileBytes);
-        isPng = true;
-        final textChunks = chunks.where((chunk) => chunk['name'] == 'tEXt');
-
-        for (final chunk in textChunks) {
-          final decodedChunk = chunk_text.decode(chunk['data']);
-          if (decodedChunk['keyword'] == 'chara') {
-            final base64Data = decodedChunk['text']!;
+        final image = img.decodePng(fileBytes);
+        if (image != null) {
+          isPng = true;
+          final base64Data = image.textData?['ccv3'] ?? image.textData?['chara'];
+          if (base64Data != null) {
             final jsonString = fromBase64(base64Data);
             cardJson = jsonDecode(jsonString) as Map<String, dynamic>?;
-            break;
           }
         }
       }
@@ -176,19 +171,22 @@ abstract class CharacterCardTool {
 
         final extensions = data['extensions']?[Consts.extensionName];
 
-        return (ImportedCardData(
-          name: data['name'] ?? '',
-          title: data['title'] ?? '',
-          description: data['description'] ?? '',
-          personality: data['personality'] ?? '',
-          scenario: data['scenario'] ?? '',
-          greeting: data['first_mes'] ?? '',
-          notes: data['creator_notes'] ?? '',
-          extensions: extensions ?? {},
-          instructions: data['system_prompt'] ?? '',
-          tags: List<String>.from(data['tags'] ?? []),
-          lorebooks: importedLorebooks,
-        ), isPng);
+        return (
+          ImportedCardData(
+            name: data['name'] ?? '',
+            title: data['title'] ?? '',
+            description: data['description'] ?? '',
+            personality: data['personality'] ?? '',
+            scenario: data['scenario'] ?? '',
+            greeting: data['first_mes'] ?? '',
+            notes: data['creator_notes'] ?? '',
+            extensions: extensions ?? {},
+            instructions: data['system_prompt'] ?? '',
+            tags: List<String>.from(data['tags'] ?? []),
+            lorebooks: importedLorebooks,
+          ),
+          isPng,
+        );
       }
     } catch (e, st) {
       AppLogger.error('importCard', error: e, stackTrace: st);
@@ -208,9 +206,7 @@ abstract class CharacterCardTool {
     final ui.Codec codec = await ui.instantiateImageCodec(inputBytes);
     final ui.FrameInfo frameInfo = await codec.getNextFrame();
 
-    final ByteData? byteData = await frameInfo.image.toByteData(
-      format: ui.ImageByteFormat.png,
-    );
+    final ByteData? byteData = await frameInfo.image.toByteData(format: ui.ImageByteFormat.png);
 
     frameInfo.image.dispose();
     codec.dispose();
@@ -221,5 +217,4 @@ abstract class CharacterCardTool {
 
     return byteData.buffer.asUint8List();
   }
-
 }
