@@ -1,5 +1,7 @@
 ## Next release
 
+## v1.0.7 (2026-12-07)
+
 ### Added
 
 - Hidden prompt
