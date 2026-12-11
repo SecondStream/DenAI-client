@@ -3,6 +3,7 @@
 ### Added
 
 - Image size optimization
+- Deleting old avatar images
 
 ## v1.0.7 (2026-12-07)
 

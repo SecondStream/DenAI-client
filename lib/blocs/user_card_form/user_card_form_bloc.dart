@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:den_ai/application/env.dart';
+import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/tools/file_tool.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -40,6 +42,16 @@ class UserCardFormBloc extends Bloc<UserCardFormEvent, UserCardFormState> {
       String? avatarPath;
       if (event.avatarFile != null) {
         avatarPath = await FileTool.saveAvatar(event.avatarFile!);
+      }
+
+      if (event.id != null && avatarPath != null) {
+        try {
+          final card = await _repository.getUserCard(event.id!);
+          final oldAvatar = card?.getAvatar(AppEnv.supportDir);
+          if (oldAvatar != null) await FileTool.remove(oldAvatar);
+        } catch (e, st) {
+          AppLogger.error('RemoveAvatar error', error: e, stackTrace: st);
+        }
       }
 
       await _repository.saveUserCard(

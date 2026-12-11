@@ -1,4 +1,6 @@
 import 'dart:io';
+import 'package:den_ai/application/env.dart';
+import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/repositories/lorebooks_repository.dart';
 import 'package:den_ai/tools/file_tool.dart';
@@ -16,7 +18,7 @@ class LorebookFormBloc extends Bloc<LorebookFormEvent, LorebookFormState> {
   LorebookFormBloc(this._repository, this._notification) : super(LorebookFormInitialState()) {
     on<LorebookFormShownEvent>(_onShown);
     on<SubmitLorebookFormEvent>(_onSubmitForm);
-    on<DeleteLorebookEvent>(_onDeleteUserCard);
+    on<DeleteLorebookEvent>(_onDeleteLorebook);
   }
 
   void _onShown(LorebookFormShownEvent event, Emitter<LorebookFormState> emit) async {
@@ -24,7 +26,7 @@ class LorebookFormBloc extends Bloc<LorebookFormEvent, LorebookFormState> {
     try {
       final book = event.id != null ? await _repository.getLorebook(event.id!) : null;
       emit(LorebookFormSuccessState(lorebook: book));
-    } catch(e, st) {
+    } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.load, error: e, stackTrace: st));
       emit(LorebookFormSuccessState());
     }
@@ -38,6 +40,16 @@ class LorebookFormBloc extends Bloc<LorebookFormEvent, LorebookFormState> {
     String? coverPath;
     if (event.coverFile != null) {
       coverPath = await FileTool.saveAvatar(event.coverFile!);
+    }
+
+    if (event.id != null && coverPath != null) {
+      try {
+        final book = await _repository.getLorebook(event.id!);
+        final oldAvatar = book.getAvatar(AppEnv.supportDir);
+        if (oldAvatar != null) await FileTool.remove(oldAvatar);
+      } catch (e, st) {
+        AppLogger.error('RemoveAvatar error', error: e, stackTrace: st);
+      }
     }
     try {
       await _repository.saveLorebook(
@@ -54,11 +66,19 @@ class LorebookFormBloc extends Bloc<LorebookFormEvent, LorebookFormState> {
     }
   }
 
-  void _onDeleteUserCard(DeleteLorebookEvent event, Emitter<LorebookFormState> emit) async {
+  void _onDeleteLorebook(DeleteLorebookEvent event, Emitter<LorebookFormState> emit) async {
     final currentState = state;
     if (currentState is! LorebookFormSuccessState) return;
     emit(LorebookFormLoadingState());
     try {
+      try {
+        final book = await _repository.getLorebook(event.id);
+        final oldAvatar = book.getAvatar(AppEnv.supportDir);
+        if (oldAvatar != null) await FileTool.remove(oldAvatar);
+      } catch (e, st) {
+        AppLogger.error('RemoveAvatar error', error: e, stackTrace: st);
+      }
+
       await _repository.deleteLorebook(event.id);
       emit(LorebookFormDeleteSuccessState());
     } catch (e, st) {

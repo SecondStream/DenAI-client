@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:isolate';
-import 'dart:ui' as ui;
 
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/common/stt_assets.dart';
@@ -163,6 +162,13 @@ abstract class FileTool {
     return p.join(directoryName, fileName);
   }
 
+  static Future<void> remove(String path) async {
+    final file = File(path);
+    if (await file.exists()) {
+      await file.delete();
+    }
+  }
+
   static Future<Uint8List> _convertToWebP(Uint8List inputBytes, {int quality = 80}) async {
     return await Isolate.run(() {
       final decoded = img.decodeImage(inputBytes);
@@ -171,8 +177,8 @@ abstract class FileTool {
         img.encodeWebP(
           decoded,
           lossless: false,
-          quality: 80,
-          alphaQuality: 80,
+          quality: quality,
+          alphaQuality: quality,
           exact: false,
           method: 2,
         ),

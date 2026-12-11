@@ -148,7 +148,7 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
         if (hiddenData.isNotEmpty) {
           hiddenPrompt = CharacterCardTool.fromBase64(hiddenData);
         }
-      } catch(_){}
+      } catch (_) {}
 
       final Char newChar = await _repository.saveCharacter(
         id: currentState.character?.id,
@@ -187,6 +187,18 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
         backgroundPath = await FileTool.saveBackground(event.backgroundFile!);
       }
 
+      if (event.id != null && (avatarPath != null || backgroundPath != null)) {
+        try {
+          final char = await _repository.getCharacterById(event.id!);
+          if (avatarPath != null) {
+            final oldAvatar = char?.getAvatar(AppEnv.supportDir);
+            if (oldAvatar != null) await FileTool.remove(oldAvatar);
+          }
+        } catch (e, st) {
+          AppLogger.error('RemoveAvatar error', error: e, stackTrace: st);
+        }
+      }
+
       final savedChar = await _repository.saveCharacter(
         id: event.id,
         name: event.name,
@@ -215,6 +227,14 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
     if (currentState is! CharacterFormLoadedState) return;
     emit(CharacterFormLoadingState());
     try {
+      try {
+        final char = await _repository.getCharacterById(event.id);
+        final oldAvatar = char?.getAvatar(AppEnv.supportDir);
+        if (oldAvatar != null) await FileTool.remove(oldAvatar);
+      } catch (e, st) {
+        AppLogger.error('RemoveAvatar error', error: e, stackTrace: st);
+      }
+
       await _repository.deleteCharacter(event.id);
       emit(CharacterDeleteSuccessState());
     } catch (e, st) {
