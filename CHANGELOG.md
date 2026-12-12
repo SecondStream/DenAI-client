@@ -5,6 +5,10 @@
 - Image size optimization
 - Deleting old avatar images
 
+### Fixed
+
+- Vectors were not being deleted when lorebooks were deleted.
+
 ## v1.0.7 (2026-12-07)
 
 ### Added
