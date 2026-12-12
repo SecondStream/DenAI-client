@@ -57,7 +57,7 @@ class _LorebookFormScreenState extends PersonaFormScreenState<LorebookFormScreen
 
     return BlocProvider<LorebookFormBloc>(
       create: (context) =>
-          LorebookFormBloc(GetIt.instance.get(), context.notifyBloc)
+          LorebookFormBloc(GetIt.instance.get(), GetIt.instance.get(), context.notifyBloc)
             ..add(LorebookFormShownEvent(widget.lorebookId)),
       child: Scaffold(
         appBar: AppBar(

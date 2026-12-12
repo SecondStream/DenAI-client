@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
+import 'package:den_ai/managers/lore_vector_storage.dart';
 import 'package:den_ai/repositories/lorebooks_repository.dart';
 import 'package:den_ai/tools/file_tool.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,8 +15,9 @@ part 'lorebook_form_state.dart';
 class LorebookFormBloc extends Bloc<LorebookFormEvent, LorebookFormState> {
   final LorebooksRepository _repository;
   final NotifyBloc _notification;
+  final LoreVectorStorage _vectorStorage;
 
-  LorebookFormBloc(this._repository, this._notification) : super(LorebookFormInitialState()) {
+  LorebookFormBloc(this._repository, this._vectorStorage, this._notification) : super(LorebookFormInitialState()) {
     on<LorebookFormShownEvent>(_onShown);
     on<SubmitLorebookFormEvent>(_onSubmitForm);
     on<DeleteLorebookEvent>(_onDeleteLorebook);
@@ -80,6 +82,11 @@ class LorebookFormBloc extends Bloc<LorebookFormEvent, LorebookFormState> {
       }
 
       await _repository.deleteLorebook(event.id);
+      try {
+        await _vectorStorage.deleteVectors(event.id);
+      } catch (e, st) {
+        AppLogger.error('Remove vectors', error: e, stackTrace: st);
+      }
       emit(LorebookFormDeleteSuccessState());
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.deleteLorebook, error: e, stackTrace: st));
