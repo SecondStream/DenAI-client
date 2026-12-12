@@ -7,7 +7,6 @@ import 'novel.dart';
 class NovelLocation {
   final int id;
   final int novelId;
-  final int? characterId;
   final String title;
   final String? avatar;
   final String? crop;
@@ -20,11 +19,11 @@ class NovelLocation {
   final bool isPublic;
   final String publicKnowledge;
   final bool isInitial;
+  final Char? character;
 
   NovelLocation._({
     required this.id,
     required this.novelId,
-    required this.characterId,
     required this.title,
     required this.avatar,
     required this.crop,
@@ -37,13 +36,13 @@ class NovelLocation {
     required this.isPublic,
     required this.publicKnowledge,
     required this.isInitial,
+    required this.character,
   });
 
-  factory NovelLocation.fromDb(NovelLocationData data) {
+  factory NovelLocation.fromDb(NovelLocationData data, {required Char? character}) {
     return NovelLocation._(
       id: data.id,
       novelId: data.novelId,
-      characterId: data.characterId,
       title: data.title,
       avatar: data.avatar,
       crop: data.crop,
@@ -56,6 +55,7 @@ class NovelLocation {
       isPublic: data.isPublic,
       publicKnowledge: data.publicKnowledge,
       isInitial: data.isInitial,
+      character: character,
     );
   }
 }

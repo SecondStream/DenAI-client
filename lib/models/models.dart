@@ -16,3 +16,7 @@ export 'summary.dart';
 export 'provider.dart';
 export 'tokenizer_info.dart';
 export 'statistic.dart';
+export 'novel.dart';
+export 'novel_location.dart';
+export 'novel_session.dart';
+export 'novel_session_node.dart';

@@ -187,6 +187,25 @@ class ChatsRepository extends BaseRepository {
     });
   }
 
+  Future<Chat?> findChatByNovelNodeAndChar({
+    required int charId,
+    required int novelSessionNodeId,
+  }) async {
+    final query = db.selectOnly(db.chats)
+      ..addColumns([db.chats.id])
+      ..where(
+        Expression.and([
+          db.chats.charId.equals(charId),
+          db.chats.novelSessionNodeId.equals(novelSessionNodeId),
+        ]),
+      )
+      ..limit(1);
+
+    final row = await query.getSingleOrNull();
+    final id = row?.read(db.chats.id);
+    return id != null ? getChatById(id) : null;
+  }
+
   Future<Chat?> getActiveChatByCharId(int charId) async {
     final latestMessageQuery =
         db.select(db.messages).join([
