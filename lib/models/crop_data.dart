@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:json_annotation/json_annotation.dart';
 
 part 'crop_data.g.dart';
@@ -13,4 +15,6 @@ class CropData {
 
   factory CropData.fromJson(Map<String, dynamic> json) => _$CropDataFromJson(json);
   Map<String, dynamic> toJson() => _$CropDataToJson(this);
+
+  String toJsonString() => jsonEncode(toJson());
 }

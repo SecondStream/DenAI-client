@@ -3,14 +3,12 @@ import 'package:drift/drift.dart';
 
 import 'char.dart';
 import 'novel.dart';
+import 'persona.dart';
 
-class NovelLocation {
+class NovelLocation extends PlacedPersona {
   final int id;
   final int novelId;
   final String title;
-  final String? avatar;
-  final String? crop;
-  final String? background;
   final String greeting;
   final String description;
   final String scenario;
@@ -25,9 +23,9 @@ class NovelLocation {
     required this.id,
     required this.novelId,
     required this.title,
-    required this.avatar,
-    required this.crop,
-    required this.background,
+    required super.avatar,
+    required super.crop,
+    required super.background,
     required this.greeting,
     required this.description,
     required this.scenario,

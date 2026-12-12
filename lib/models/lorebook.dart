@@ -63,14 +63,13 @@ class LorebookPreview extends Persona {
   final String name;
   final String about;
   final String cover;
-  final String? crop;
 
   LorebookPreview({
     required this.id,
     required this.name,
     this.about = '',
     required this.cover,
-    this.crop,
+    super.crop,
   });
 
   factory LorebookPreview.fromDb(LorebookData data) {
@@ -90,14 +89,6 @@ class LorebookPreview extends Persona {
   @override
   String? getAvatar(String baseUrl) =>
       cover.isNotEmpty && !cover.contains('default') ? p.join(baseUrl, cover) : null;
-
-  @override
-  CropData? getCropData() {
-    if (crop == null || crop!.isEmpty) return null;
-    final validJson = crop!.replaceAll("'", '"');
-    final Map<String, dynamic> map = jsonDecode(validJson);
-    return CropData.fromJson(map);
-  }
 }
 
 @DataClassName('LorebookData')

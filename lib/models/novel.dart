@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 
 import 'lorebook.dart';
 import 'novel_location.dart';
+import 'persona.dart';
 
 class Novel extends NovelPreview {
   final List<LorebookPreview> lorebooks;
@@ -43,12 +44,9 @@ class Novel extends NovelPreview {
   }
 }
 
-class NovelPreview {
+class NovelPreview extends PlacedPersona {
   final int id;
   final String title;
-  final String? avatar;
-  final String? crop;
-  final String? background;
   final String description;
   final String scenario;
   final String hiddenPrompt;
@@ -57,9 +55,9 @@ class NovelPreview {
   NovelPreview({
     required this.id,
     required this.title,
-    required this.avatar,
-    required this.crop,
-    required this.background,
+    required super.avatar,
+    required super.crop,
+    required super.background,
     required this.description,
     required this.scenario,
     required this.hiddenPrompt,

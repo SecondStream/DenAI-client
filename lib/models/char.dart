@@ -50,13 +50,10 @@ class Char extends CharPreview {
   }
 }
 
-class CharPreview extends Persona {
+class CharPreview extends PlacedPersona {
   final int id;
   final String name;
   final String title;
-  final String? avatar;
-  final String? crop;
-  final String? background;
   final String appearance;
   final String personality;
   final String scenario;
@@ -71,9 +68,9 @@ class CharPreview extends Persona {
   CharPreview({
     required this.id,
     required this.name,
-    this.avatar,
-    this.crop,
-    this.background,
+    super.avatar,
+    super.crop,
+    super.background,
     this.title = "",
     this.appearance = "",
     this.personality = "",
@@ -102,23 +99,6 @@ class CharPreview extends Persona {
       hiddenPrompt: data.hiddenPrompt,
       type: data.type,
     );
-  }
-
-  @override
-  String? getAvatar(String baseUrl) =>
-      avatar != null && avatar!.isNotEmpty && !avatar!.contains('default')
-      ? p.join(baseUrl, avatar)
-      : null;
-
-  String? getBackground(String baseUrl) =>
-      background != null && background!.isNotEmpty ? p.join(baseUrl, background) : null;
-
-  @override
-  CropData? getCropData() {
-    if (crop == null || crop!.isEmpty) return null;
-    final validJson = crop!.replaceAll("'", '"');
-    final Map<String, dynamic> map = jsonDecode(validJson);
-    return CropData.fromJson(map);
   }
 }
 

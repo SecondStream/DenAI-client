@@ -9,8 +9,6 @@ class UserCard extends Persona {
   final int id;
   final String title;
   final String name;
-  final String? avatar;
-  final String? crop;
   final String description;
   final bool isDefault;
   final bool isRemoved;
@@ -20,8 +18,8 @@ class UserCard extends Persona {
   UserCard({
     required this.id,
     required this.name,
-    required this.avatar,
-    this.crop,
+    required super.avatar,
+    super.crop,
     this.title = "",
     this.description = "",
     this.isDefault = false,
@@ -38,20 +36,6 @@ class UserCard extends Persona {
       description: data.description,
       isDefault: data.isDefault,
     );
-  }
-
-  @override
-  String? getAvatar(String baseUrl) =>
-      avatar != null && avatar!.isNotEmpty && !avatar!.contains('default')
-      ? p.join(baseUrl, avatar)
-      : null;
-
-  @override
-  CropData? getCropData() {
-    if (crop == null || crop!.isEmpty) return null;
-    final validJson = crop!.replaceAll("'", '"');
-    final Map<String, dynamic> map = jsonDecode(validJson);
-    return CropData.fromJson(map);
   }
 }
 
