@@ -42,12 +42,30 @@ class NovelRepository extends BaseRepository {
     return Novel.fromDb(novelRow, locations: locations, lorebooks: lorebooks);
   }
 
+  Future<NovelLocation?> getLocationById(int locationId) async {
+    final query = db.select(db.novelLocations).join([
+      leftOuterJoin(db.chars, db.chars.id.equalsExp(db.novelLocations.characterId)),
+    ])..where(db.novelLocations.id.equals(locationId));
+
+    final row = await query.getSingleOrNull();
+    if (row == null) return null;
+
+    final locData = row.readTable(db.novelLocations);
+    final charData = row.readTableOrNull(db.chars);
+
+    return NovelLocation.fromDb(
+      locData,
+      character: charData != null ? CharPreview.fromDb(charData) : null,
+    );
+  }
+
   Future<List<NovelPreview>> getAllNovels() async {
     final rows = await db.select(db.novels).get();
     return rows.map((row) => NovelPreview.fromDb(row)).toList();
   }
 
-  Future<int> createNovel({
+  Future<int> saveNovel({
+    int? id,
     required String title,
     String? avatar,
     String? crop,
@@ -59,20 +77,26 @@ class NovelRepository extends BaseRepository {
     List<int> lorebookIds = const [],
   }) async {
     return await db.transaction(() async {
-      final novelId = await db
-          .into(db.novels)
-          .insert(
-            NovelsCompanion.insert(
-              title: Value(title),
-              avatar: Value(avatar),
-              crop: Value(crop),
-              background: Value(background),
-              description: Value(description),
-              scenario: Value(scenario),
-              hiddenPrompt: Value(hiddenPrompt),
-              instructions: Value(instructions),
-            ),
-          );
+      final companion = NovelsCompanion(
+        title: Value(title),
+        avatar: Value(avatar),
+        crop: Value(crop),
+        background: Value(background),
+        description: Value(description),
+        scenario: Value(scenario),
+        hiddenPrompt: Value(hiddenPrompt),
+        instructions: Value(instructions),
+      );
+
+      final int novelId;
+      if (id == null) {
+        novelId = await db.into(db.novels).insert(companion);
+      } else {
+        novelId = id;
+        await (db.update(db.novels)..where((t) => t.id.equals(id))).write(companion);
+
+        await (db.delete(db.novelLorebooks)..where((t) => t.novelId.equals(id))).go();
+      }
 
       if (lorebookIds.isNotEmpty) {
         await db.batch((batch) {
@@ -89,43 +113,54 @@ class NovelRepository extends BaseRepository {
     });
   }
 
-  Future<void> updateNovel({
-    required int id,
+  Future<int> saveLocation({
+    int? id,
+    required int novelId,
+    int? characterId,
     required String title,
     String? avatar,
     String? crop,
     String? background,
-    required String description,
-    required String scenario,
-    required String hiddenPrompt,
-    required String instructions,
-    required List<int> lorebookIds,
+    String greeting = '',
+    String description = '',
+    String scenario = '',
+    String hiddenPrompt = '',
+    String instructions = '',
+    String publicKnowledge = '',
+    bool isPublic = false,
+    bool isInitial = false,
+    int? parentId,
   }) async {
-    await db.transaction(() async {
-      await (db.update(db.novels)..where((t) => t.id.equals(id))).write(
-        NovelsCompanion(
-          title: Value(title),
-          avatar: Value(avatar),
-          crop: Value(crop),
-          background: Value(background),
-          description: Value(description),
-          scenario: Value(scenario),
-          hiddenPrompt: Value(hiddenPrompt),
-          instructions: Value(instructions),
-        ),
+    return await db.transaction(() async {
+      if (isInitial) {
+        await (db.update(db.novelLocations)..where((t) => t.novelId.equals(novelId))).write(
+          const NovelLocationsCompanion(isInitial: Value(false)),
+        );
+      }
+
+      final companion = NovelLocationsCompanion(
+        novelId: Value(novelId),
+        characterId: Value(characterId),
+        title: Value(title),
+        avatar: Value(avatar),
+        crop: Value(crop),
+        background: Value(background),
+        greeting: Value(greeting),
+        description: Value(description),
+        scenario: Value(scenario),
+        hiddenPrompt: Value(hiddenPrompt),
+        instructions: Value(instructions),
+        publicKnowledge: Value(publicKnowledge),
+        isPublic: Value(isPublic),
+        isInitial: Value(isInitial),
+        parentId: Value(parentId),
       );
 
-      await (db.delete(db.novelLorebooks)..where((t) => t.novelId.equals(id))).go();
-
-      if (lorebookIds.isNotEmpty) {
-        await db.batch((batch) {
-          batch.insertAll(
-            db.novelLorebooks,
-            lorebookIds
-                .map((lbId) => NovelLorebooksCompanion.insert(novelId: id, lorebookId: lbId))
-                .toList(),
-          );
-        });
+      if (id == null) {
+        return await db.into(db.novelLocations).insert(companion);
+      } else {
+        await (db.update(db.novelLocations)..where((t) => t.id.equals(id))).write(companion);
+        return id;
       }
     });
   }
@@ -213,104 +248,6 @@ class NovelRepository extends BaseRepository {
     });
   }
 
-  Future<int> createLocation({
-    required int novelId,
-    int? characterId,
-    required String title,
-    String? avatar,
-    String? crop,
-    String? background,
-    String greeting = '',
-    String description = '',
-    String scenario = '',
-    String hiddenPrompt = '',
-    String instructions = '',
-    String publicKnowledge = '',
-    bool isPublic = false,
-    bool isInitial = false,
-    int? parentId,
-  }) async {
-    return await db.transaction(() async {
-      if (isInitial) {
-        await (db.update(db.novelLocations)..where((t) => t.novelId.equals(novelId))).write(
-          const NovelLocationsCompanion(isInitial: Value(false)),
-        );
-      }
-
-      return await db
-          .into(db.novelLocations)
-          .insert(
-            NovelLocationsCompanion.insert(
-              novelId: novelId,
-              characterId: Value(characterId),
-              title: Value(title),
-              avatar: Value(avatar),
-              crop: Value(crop),
-              background: Value(background),
-              greeting: Value(greeting),
-              description: Value(description),
-              scenario: Value(scenario),
-              hiddenPrompt: Value(hiddenPrompt),
-              instructions: Value(instructions),
-              publicKnowledge: Value(publicKnowledge),
-              isPublic: Value(isPublic),
-              isInitial: Value(isInitial),
-              parentId: Value(parentId),
-            ),
-          );
-    });
-  }
-
-  Future<void> updateLocation({
-    required int id,
-    required int novelId,
-    int? characterId,
-    required String title,
-    String? avatar,
-    String? crop,
-    String? background,
-    required String greeting,
-    required String description,
-    required String scenario,
-    required String hiddenPrompt,
-    required String instructions,
-    required String publicKnowledge,
-    required bool isPublic,
-    required bool isInitial,
-    int? parentId,
-  }) async {
-    await db.transaction(() async {
-      if (isInitial) {
-        await (db.update(db.novelLocations)..where((t) => t.novelId.equals(novelId))).write(
-          const NovelLocationsCompanion(isInitial: Value(false)),
-        );
-      }
-
-      await (db.update(db.novelLocations)..where((t) => t.id.equals(id))).write(
-        NovelLocationsCompanion(
-          characterId: Value(characterId),
-          title: Value(title),
-          avatar: Value(avatar),
-          crop: Value(crop),
-          background: Value(background),
-          greeting: Value(greeting),
-          description: Value(description),
-          scenario: Value(scenario),
-          hiddenPrompt: Value(hiddenPrompt),
-          instructions: Value(instructions),
-          publicKnowledge: Value(publicKnowledge),
-          isPublic: Value(isPublic),
-          isInitial: Value(isInitial),
-          parentId: Value(parentId),
-        ),
-      );
-    });
-  }
-
-  Future<void> deleteLocation(int id) async {
-    await (db.delete(db.novelLocations)..where((t) => t.id.equals(id))).go();
-  }
-
   Future<Set<int>> getVisitedLocationIds(int sessionId) async {
     final query = db.selectOnly(db.novelSessionNodes)
       ..addColumns([db.novelSessionNodes.locationId])
@@ -318,5 +255,63 @@ class NovelRepository extends BaseRepository {
 
     final rows = await query.get();
     return rows.map((row) => row.read(db.novelSessionNodes.locationId)!).toSet();
+  }
+
+  Future<({List<String> imagePaths, List<int> sessionIds})> deleteNovel(int novelId) async {
+    return await db.transaction(() async {
+      final imagePaths = <String>[];
+
+      final novelRow = await (db.select(
+        db.novels,
+      )..where((t) => t.id.equals(novelId))).getSingleOrNull();
+
+      if (novelRow != null) {
+        if (novelRow.avatar != null) imagePaths.add(novelRow.avatar!);
+        if (novelRow.background != null) imagePaths.add(novelRow.background!);
+      }
+
+      final locationRows = await (db.select(
+        db.novelLocations,
+      )..where((t) => t.novelId.equals(novelId))).get();
+
+      for (final loc in locationRows) {
+        if (loc.avatar != null) imagePaths.add(loc.avatar!);
+        if (loc.background != null) imagePaths.add(loc.background!);
+      }
+
+      final sessionQuery = db.selectOnly(db.novelSessions)
+        ..addColumns([db.novelSessions.id])
+        ..where(db.novelSessions.novelId.equals(novelId));
+
+      final sessionRows = await sessionQuery.get();
+      final sessionIds = sessionRows.map((r) => r.read(db.novelSessions.id)!).toList();
+
+      await (db.delete(db.novels)..where((t) => t.id.equals(novelId))).go();
+
+      return (imagePaths: imagePaths, sessionIds: sessionIds);
+    });
+  }
+
+  Future<List<String>> deleteLocation(int locationId) async {
+    return await db.transaction(() async {
+      final imagePaths = <String>[];
+
+      final locRow = await (db.select(
+        db.novelLocations,
+      )..where((t) => t.id.equals(locationId))).getSingleOrNull();
+
+      if (locRow != null) {
+        if (locRow.avatar != null) imagePaths.add(locRow.avatar!);
+        if (locRow.background != null) imagePaths.add(locRow.background!);
+      }
+
+      await (db.delete(db.novelLocations)..where((t) => t.id.equals(locationId))).go();
+
+      return imagePaths;
+    });
+  }
+
+  Future<void> deleteSession(int sessionId) async {
+    await (db.delete(db.novelSessions)..where((t) => t.id.equals(sessionId))).go();
   }
 }
