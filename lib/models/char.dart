@@ -6,41 +6,26 @@ import 'package:drift/drift.dart';
 import 'lorebook.dart';
 import 'package:path/path.dart' as p;
 
-enum CharType {user, system}
-class Char extends Persona {
-  final int id;
-  final String name;
-  final String title;
-  final String? avatar;
-  final String? crop;
-  final String? background;
-  final String appearance;
-  final String personality;
-  final String scenario;
-  final String greeting;
-  final String prompt;
-  final String notes;
-  final String hiddenPrompt;
-  final CharType type;
+enum CharType { user, system }
+
+class Char extends CharPreview {
   final List<Lorebook> lorebooks;
 
-  String get titleName => title.isNotEmpty ? title : name;
-
   Char({
-    required this.id,
-    required this.name,
-    this.avatar,
-    this.crop,
-    this.background,
-    this.title = "",
-    this.appearance = "",
-    this.personality = "",
-    this.scenario = "",
-    this.greeting = "",
-    this.prompt = "",
-    this.notes = "",
-    this.hiddenPrompt = "",
-    required this.type,
+    required super.id,
+    required super.name,
+    super.avatar,
+    super.crop,
+    super.background,
+    super.title = "",
+    super.appearance = "",
+    super.personality = "",
+    super.scenario = "",
+    super.greeting = "",
+    super.prompt = "",
+    super.notes = "",
+    super.hiddenPrompt = "",
+    required super.type,
     required this.lorebooks,
   });
 
@@ -61,6 +46,61 @@ class Char extends Persona {
       hiddenPrompt: data.hiddenPrompt,
       type: data.type,
       lorebooks: lorebooks,
+    );
+  }
+}
+
+class CharPreview extends Persona {
+  final int id;
+  final String name;
+  final String title;
+  final String? avatar;
+  final String? crop;
+  final String? background;
+  final String appearance;
+  final String personality;
+  final String scenario;
+  final String greeting;
+  final String prompt;
+  final String notes;
+  final String hiddenPrompt;
+  final CharType type;
+
+  String get titleName => title.isNotEmpty ? title : name;
+
+  CharPreview({
+    required this.id,
+    required this.name,
+    this.avatar,
+    this.crop,
+    this.background,
+    this.title = "",
+    this.appearance = "",
+    this.personality = "",
+    this.scenario = "",
+    this.greeting = "",
+    this.prompt = "",
+    this.notes = "",
+    this.hiddenPrompt = "",
+    required this.type,
+  });
+
+  factory CharPreview.fromDb(CharData data) {
+    return CharPreview(
+      id: data.id,
+      name: data.name,
+      title: data.title,
+      avatar: data.avatar,
+      crop: data.crop,
+      background: data.background,
+      appearance: data.appearance,
+      personality: data.personality,
+      scenario: data.scenario,
+      greeting: data.greeting,
+      prompt: data.prompt,
+      notes: data.notes,
+      hiddenPrompt: data.hiddenPrompt,
+      type: data.type,
     );
   }
 

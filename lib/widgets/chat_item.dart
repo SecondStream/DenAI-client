@@ -4,13 +4,13 @@ import 'package:den_ai/widgets/persona_avatar.dart';
 import 'package:flutter/material.dart';
 
 class ChatItem extends StatelessWidget {
-  final Chat chat;
+  final ChatCard chatCard;
   final Function(int id) onPressed;
   final Function(int id) onRemovePressed;
 
   const ChatItem({
     super.key,
-    required this.chat,
+    required this.chatCard,
     required this.onPressed,
     required this.onRemovePressed,
   });
@@ -18,6 +18,7 @@ class ChatItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final loc = AppLocalization.of(context);
+    final chat = chatCard.chat;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       color: theme.cardColor,
@@ -25,7 +26,7 @@ class ChatItem extends StatelessWidget {
         leading: PersonaAvatar(chat.char),
         title: Text(chat.title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(
-          chat.messages.isNotEmpty ? chat.messages.last.content : loc.noLastMessage,
+          chatCard.lastMessage != null ? chatCard.lastMessage!.content : loc.noLastMessage,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(color: theme.hintColor),

@@ -6,7 +6,7 @@ import 'package:den_ai/widgets/cropped_avatar.dart';
 import 'package:flutter/material.dart';
 
 class CharacterCard extends StatelessWidget {
-  final Char character;
+  final CharPreview character;
   final Function(int charId) onPressed;
   final Function(int charId) onEditPressed;
 

@@ -7,10 +7,10 @@ class ChatsListInitialState extends ChatsListState {}
 class ChatsListLoadingState extends ChatsListState {}
 
 class ChatsListLoadedState extends ChatsListState {
-  final List<Chat> chats;
+  final List<ChatCard> chats;
   ChatsListLoadedState(this.chats);
 
-  ChatsListLoadedState copyWith({List<Chat>? chats}) {
+  ChatsListLoadedState copyWith({List<ChatCard>? chats}) {
     return ChatsListLoadedState(chats ?? this.chats);
   }
 }

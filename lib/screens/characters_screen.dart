@@ -96,13 +96,13 @@ class CharactersScreen extends StatelessWidget {
     );
   }
 
-  void _onChat(BuildContext context, Char character) async {
+  void _onChat(BuildContext context, CharPreview character) async {
     final charactersBloc = context.read<CharactersBloc>();
     await context.push(AppRoutes.chat, arguments: ChatScreenArgs(charId: character.id));
     charactersBloc.add(LoadAllCharactersEvent());
   }
 
-  void _onEditCharacterPressed(BuildContext context, Char character) async {
+  void _onEditCharacterPressed(BuildContext context, CharPreview character) async {
     final charactersBloc = context.read<CharactersBloc>();
 
     await context.push(AppRoutes.characterEdit, arguments: character.id);

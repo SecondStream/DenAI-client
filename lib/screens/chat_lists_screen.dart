@@ -75,19 +75,22 @@ class ChatsListScreen extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         itemCount: state.chats.length,
                         itemBuilder: (context, index) {
-                          final chat = state.chats[index];
+                          final card = state.chats[index];
 
                           return ChatItem(
-                            chat: chat,
+                            chatCard: card,
                             onPressed: (_) async {
                               final bloc = context.read<ChatsListBloc>();
                               await context.push(
                                 AppRoutes.chat,
-                                arguments: ChatScreenArgs(chatId: chat.id, charId: chat.char.id),
+                                arguments: ChatScreenArgs(
+                                  chatId: card.chat.id,
+                                  charId: card.chat.char.id,
+                                ),
                               );
                               bloc.add(LoadAllChatsEvent());
                             },
-                            onRemovePressed: (_) => _onDeleteChat(context, loc, chat.id),
+                            onRemovePressed: (_) => _onDeleteChat(context, loc, card.chat.id),
                           );
                         },
                       );

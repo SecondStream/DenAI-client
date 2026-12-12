@@ -26,7 +26,7 @@ class NovelRepository extends BaseRepository {
 
       return NovelLocation.fromDb(
         locData,
-        character: charData != null ? Char.fromDb(charData, lorebooks: []) : null,
+        character: charData != null ? CharPreview.fromDb(charData) : null,
       );
     }).toList();
 
@@ -36,15 +36,15 @@ class NovelRepository extends BaseRepository {
 
     final lorebookRows = await lorebookQuery.get();
     final lorebooks = lorebookRows
-        .map((row) => Lorebook.fromDb(row.readTable(db.lorebooks), entries: []))
+        .map((row) => LorebookPreview.fromDb(row.readTable(db.lorebooks)))
         .toList();
 
     return Novel.fromDb(novelRow, locations: locations, lorebooks: lorebooks);
   }
 
-  Future<List<Novel>> getAllNovels() async {
+  Future<List<NovelPreview>> getAllNovels() async {
     final rows = await db.select(db.novels).get();
-    return rows.map((row) => Novel.fromDb(row)).toList();
+    return rows.map((row) => NovelPreview.fromDb(row)).toList();
   }
 
   Future<int> createNovel({
@@ -59,28 +59,27 @@ class NovelRepository extends BaseRepository {
     List<int> lorebookIds = const [],
   }) async {
     return await db.transaction(() async {
-      final novelId = await db.into(db.novels).insert(
-        NovelsCompanion.insert(
-          title: Value(title),
-          avatar: Value(avatar),
-          crop: Value(crop),
-          background: Value(background),
-          description: Value(description),
-          scenario: Value(scenario),
-          hiddenPrompt: Value(hiddenPrompt),
-          instructions: Value(instructions),
-        ),
-      );
+      final novelId = await db
+          .into(db.novels)
+          .insert(
+            NovelsCompanion.insert(
+              title: Value(title),
+              avatar: Value(avatar),
+              crop: Value(crop),
+              background: Value(background),
+              description: Value(description),
+              scenario: Value(scenario),
+              hiddenPrompt: Value(hiddenPrompt),
+              instructions: Value(instructions),
+            ),
+          );
 
       if (lorebookIds.isNotEmpty) {
         await db.batch((batch) {
           batch.insertAll(
             db.novelLorebooks,
             lorebookIds
-                .map((lbId) => NovelLorebooksCompanion.insert(
-              novelId: novelId,
-              lorebookId: lbId,
-            ))
+                .map((lbId) => NovelLorebooksCompanion.insert(novelId: novelId, lorebookId: lbId))
                 .toList(),
           );
         });
@@ -116,19 +115,14 @@ class NovelRepository extends BaseRepository {
         ),
       );
 
-      await (db.delete(db.novelLorebooks)
-        ..where((t) => t.novelId.equals(id)))
-          .go();
+      await (db.delete(db.novelLorebooks)..where((t) => t.novelId.equals(id))).go();
 
       if (lorebookIds.isNotEmpty) {
         await db.batch((batch) {
           batch.insertAll(
             db.novelLorebooks,
             lorebookIds
-                .map((lbId) => NovelLorebooksCompanion.insert(
-              novelId: id,
-              lorebookId: lbId,
-            ))
+                .map((lbId) => NovelLorebooksCompanion.insert(novelId: id, lorebookId: lbId))
                 .toList(),
           );
         });
@@ -238,30 +232,32 @@ class NovelRepository extends BaseRepository {
   }) async {
     return await db.transaction(() async {
       if (isInitial) {
-        await (db.update(db.novelLocations)
-          ..where((t) => t.novelId.equals(novelId)))
-            .write(const NovelLocationsCompanion(isInitial: Value(false)));
+        await (db.update(db.novelLocations)..where((t) => t.novelId.equals(novelId))).write(
+          const NovelLocationsCompanion(isInitial: Value(false)),
+        );
       }
 
-      return await db.into(db.novelLocations).insert(
-        NovelLocationsCompanion.insert(
-          novelId: novelId,
-          characterId: Value(characterId),
-          title: Value(title),
-          avatar: Value(avatar),
-          crop: Value(crop),
-          background: Value(background),
-          greeting: Value(greeting),
-          description: Value(description),
-          scenario: Value(scenario),
-          hiddenPrompt: Value(hiddenPrompt),
-          instructions: Value(instructions),
-          publicKnowledge: Value(publicKnowledge),
-          isPublic: Value(isPublic),
-          isInitial: Value(isInitial),
-          parentId: Value(parentId),
-        ),
-      );
+      return await db
+          .into(db.novelLocations)
+          .insert(
+            NovelLocationsCompanion.insert(
+              novelId: novelId,
+              characterId: Value(characterId),
+              title: Value(title),
+              avatar: Value(avatar),
+              crop: Value(crop),
+              background: Value(background),
+              greeting: Value(greeting),
+              description: Value(description),
+              scenario: Value(scenario),
+              hiddenPrompt: Value(hiddenPrompt),
+              instructions: Value(instructions),
+              publicKnowledge: Value(publicKnowledge),
+              isPublic: Value(isPublic),
+              isInitial: Value(isInitial),
+              parentId: Value(parentId),
+            ),
+          );
     });
   }
 
@@ -285,13 +281,12 @@ class NovelRepository extends BaseRepository {
   }) async {
     await db.transaction(() async {
       if (isInitial) {
-        await (db.update(db.novelLocations)
-          ..where((t) => t.novelId.equals(novelId)))
-            .write(const NovelLocationsCompanion(isInitial: Value(false)));
+        await (db.update(db.novelLocations)..where((t) => t.novelId.equals(novelId))).write(
+          const NovelLocationsCompanion(isInitial: Value(false)),
+        );
       }
 
-      await (db.update(db.novelLocations)..where((t) => t.id.equals(id)))
-          .write(
+      await (db.update(db.novelLocations)..where((t) => t.id.equals(id))).write(
         NovelLocationsCompanion(
           characterId: Value(characterId),
           title: Value(title),
@@ -315,7 +310,7 @@ class NovelRepository extends BaseRepository {
   Future<void> deleteLocation(int id) async {
     await (db.delete(db.novelLocations)..where((t) => t.id.equals(id))).go();
   }
-  
+
   Future<Set<int>> getVisitedLocationIds(int sessionId) async {
     final query = db.selectOnly(db.novelSessionNodes)
       ..addColumns([db.novelSessionNodes.locationId])

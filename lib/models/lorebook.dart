@@ -9,20 +9,15 @@ import 'package:path/path.dart' as p;
 
 import 'novel.dart';
 
-class Lorebook extends Persona {
-  final int id;
-  final String name;
-  final String about;
-  final String cover;
-  final String? crop;
+class Lorebook extends LorebookPreview {
   final List<LoreEntry> entries;
 
   Lorebook({
-    required this.id,
-    required this.name,
-    this.about = "",
-    required this.cover,
-    this.crop,
+    required super.id,
+    required super.name,
+    super.about = '',
+    required super.cover,
+    super.crop,
     required this.entries,
   });
 
@@ -37,6 +32,7 @@ class Lorebook extends Persona {
     );
   }
 
+  @override
   Lorebook copyWith({
     int? id,
     String? name,
@@ -53,6 +49,44 @@ class Lorebook extends Persona {
     );
   }
 
+  List<String> getEntriesTexts() {
+    final texts = <String>[];
+    for (final entry in entries) {
+      texts.add('${entry.title}\n${entry.content}');
+    }
+    return texts;
+  }
+}
+
+class LorebookPreview extends Persona {
+  final int id;
+  final String name;
+  final String about;
+  final String cover;
+  final String? crop;
+
+  LorebookPreview({
+    required this.id,
+    required this.name,
+    this.about = '',
+    required this.cover,
+    this.crop,
+  });
+
+  factory LorebookPreview.fromDb(LorebookData data) {
+    return LorebookPreview(
+      id: data.id,
+      name: data.name,
+      about: data.about,
+      cover: data.cover,
+      crop: data.crop,
+    );
+  }
+
+  LorebookPreview copyWith({int? id, String? name, String? about, String? cover, String? crop}) {
+    return LorebookPreview(id: id ?? this.id, name: name ?? this.name, cover: cover ?? this.cover);
+  }
+
   @override
   String? getAvatar(String baseUrl) =>
       cover.isNotEmpty && !cover.contains('default') ? p.join(baseUrl, cover) : null;
@@ -63,14 +97,6 @@ class Lorebook extends Persona {
     final validJson = crop!.replaceAll("'", '"');
     final Map<String, dynamic> map = jsonDecode(validJson);
     return CropData.fromJson(map);
-  }
-
-  List<String> getEntriesTexts() {
-    final texts = <String>[];
-    for (final entry in entries) {
-      texts.add('${entry.title}\n${entry.content}');
-    }
-    return texts;
   }
 }
 
@@ -92,12 +118,9 @@ class CharLorebooks extends Table {
 }
 
 class NovelLorebooks extends Table {
-  IntColumn get novelId =>
-      integer().references(Novels, #id, onDelete: KeyAction.cascade)();
-  IntColumn get lorebookId =>
-      integer().references(Lorebooks, #id, onDelete: KeyAction.cascade)();
+  IntColumn get novelId => integer().references(Novels, #id, onDelete: KeyAction.cascade)();
+  IntColumn get lorebookId => integer().references(Lorebooks, #id, onDelete: KeyAction.cascade)();
 
   @override
   Set<Column> get primaryKey => {novelId, lorebookId};
 }
-

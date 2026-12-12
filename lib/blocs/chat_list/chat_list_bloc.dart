@@ -55,8 +55,8 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
 
     try {
       await _repository.deleteChat(event.chatId);
-      final updatedChats = List<Chat>.from(currentState.chats)
-        ..removeWhere((c) => c.id == event.chatId);
+      final updatedChats = List<ChatCard>.from(currentState.chats)
+        ..removeWhere((c) => c.chat.id == event.chatId);
 
       emit(currentState.copyWith(chats: updatedChats));
     } catch (e, st) {

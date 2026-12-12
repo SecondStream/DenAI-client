@@ -4,37 +4,28 @@ import 'package:drift/drift.dart';
 import 'lorebook.dart';
 import 'novel_location.dart';
 
-class Novel {
-  final int id;
-  final String title;
-  final String? avatar;
-  final String? crop;
-  final String? background;
-  final String description;
-  final String scenario;
-  final String hiddenPrompt;
-  final String instructions;
-  final List<Lorebook> lorebooks;
+class Novel extends NovelPreview {
+  final List<LorebookPreview> lorebooks;
   final List<NovelLocation> locations;
 
   Novel._({
-    required this.id,
-    required this.title,
-    required this.avatar,
-    required this.crop,
-    required this.background,
-    required this.description,
-    required this.scenario,
-    required this.hiddenPrompt,
-    required this.instructions,
+    required super.id,
+    required super.title,
+    required super.avatar,
+    required super.crop,
+    required super.background,
+    required super.description,
+    required super.scenario,
+    required super.hiddenPrompt,
+    required super.instructions,
     required this.lorebooks,
     required this.locations,
   });
 
   factory Novel.fromDb(
     NovelData data, {
-    List<Lorebook> lorebooks = const [],
-    List<NovelLocation> locations = const [],
+    required List<LorebookPreview> lorebooks,
+    required List<NovelLocation> locations,
   }) {
     return Novel._(
       id: data.id,
@@ -48,6 +39,44 @@ class Novel {
       instructions: data.instructions,
       lorebooks: lorebooks,
       locations: locations,
+    );
+  }
+}
+
+class NovelPreview {
+  final int id;
+  final String title;
+  final String? avatar;
+  final String? crop;
+  final String? background;
+  final String description;
+  final String scenario;
+  final String hiddenPrompt;
+  final String instructions;
+
+  NovelPreview({
+    required this.id,
+    required this.title,
+    required this.avatar,
+    required this.crop,
+    required this.background,
+    required this.description,
+    required this.scenario,
+    required this.hiddenPrompt,
+    required this.instructions,
+  });
+
+  factory NovelPreview.fromDb(NovelData data) {
+    return NovelPreview(
+      id: data.id,
+      title: data.title,
+      avatar: data.avatar,
+      crop: data.crop,
+      background: data.background,
+      description: data.description,
+      scenario: data.scenario,
+      hiddenPrompt: data.hiddenPrompt,
+      instructions: data.instructions,
     );
   }
 }

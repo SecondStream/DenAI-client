@@ -7,7 +7,7 @@ class CharactersInitialState extends CharactersState {}
 class CharactersLoadingState extends CharactersState {}
 
 class CharactersLoadedState extends CharactersState {
-  final List<Char> characters;
+  final List<CharPreview> characters;
   CharactersLoadedState(this.characters);
 }
 

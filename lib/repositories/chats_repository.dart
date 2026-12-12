@@ -24,7 +24,7 @@ class ChatsRepository extends BaseRepository {
 
   ChatsRepository(super.db);
 
-  Future<List<Chat>> getChats() async {
+  Future<List<ChatCard>> getChats() async {
     final latestAmount = CustomExpression<int>('MAX(id)');
 
     final latestMessageIdQuery = db.selectOnly(db.messages)
@@ -49,7 +49,7 @@ class ChatsRepository extends BaseRepository {
     ]);
 
     final List<TypedResult> rows = await query.get();
-    final List<Chat> chatList = <Chat>[];
+    final List<ChatCard> chatList = [];
 
     for (final row in rows) {
       final chatData = row.readTable(db.chats);
@@ -57,22 +57,19 @@ class ChatsRepository extends BaseRepository {
       final messageData = row.readTableOrNull(db.messages);
 
       if (charData == null) continue;
-
-      final finalChar = Char.fromDb(charData, lorebooks: const <Lorebook>[]);
-
-      final List<Message> messagesResult = <Message>[];
-      if (messageData != null) {
-        messagesResult.add(Message.fromDb(messageData));
-      }
+      final char = Char.fromDb(charData, lorebooks: const <Lorebook>[]);
 
       chatList.add(
-        Chat.fromDb(chatData, char: finalChar, messages: messagesResult, userCard: null),
+        ChatCard(
+          chat: ChatPreview.fromDb(chatData, char: char),
+          lastMessage: messageData != null ? Message.fromDb(messageData) : null,
+        ),
       );
     }
 
     chatList.sort((a, b) {
-      final DateTime dateA = a.messages.isNotEmpty ? a.messages.first.createdAt : a.createdAt;
-      final DateTime dateB = b.messages.isNotEmpty ? b.messages.first.createdAt : b.createdAt;
+      final DateTime dateA = a.lastMessage != null ? a.lastMessage!.createdAt : a.chat.createdAt;
+      final DateTime dateB = b.lastMessage != null ? b.lastMessage!.createdAt : b.chat.createdAt;
       return dateB.compareTo(dateA);
     });
 
@@ -440,44 +437,6 @@ class ChatsRepository extends BaseRepository {
       return newChatId;
     });
   }
-
-  // Future<String?> uploadImage(File file) async {
-  //   final formData = FormData.fromMap({
-  //     'image_file': await MultipartFile.fromFile(
-  //       file.path,
-  //       filename: file.path.split(Platform.pathSeparator).last,
-  //     ),
-  //   });
-
-  //   final response = await remote.post("$endpoint/upload-image", data: formData);
-  //   return response['image_path'];
-  // }
-
-  // Future<void> sendMessage(int chatId, String text, String? imagePath, File? imageFile) async {
-  //   try {
-  //     final ResponseBody? r = await remote.post<ResponseBody, dynamic>(
-  //       '$endpoint/$chatId/send',
-  //       data: {"content": text, "image_path": imagePath},
-  //       options: Options(responseType: ResponseType.stream),
-  //     );
-
-  //     if (r != null) {
-  //       final stream = r.stream
-  //           .transform(unit8BufferToString)
-  //           .transform(const LineSplitter())
-  //           .where((line) => line.trim().isNotEmpty) // maybe ping
-  //           .map((jsonStr) => StreamMessage.fromJson(jsonDecode(jsonStr)));
-
-  //       await for (final message in stream) {
-  //         _messageController.add(message);
-  //       }
-  //     }
-  //   } catch (e) {
-  //     _messageController.addError(
-  //       StreamMessageError(chatId: chatId, lastUserMessage: text, imageFile: imageFile),
-  //     );
-  //   }
-  // }
 
   Future<void> deleteChat(int chatId) async {
     await (db.delete(db.chats)..where((tbl) => tbl.id.equals(chatId))).go();

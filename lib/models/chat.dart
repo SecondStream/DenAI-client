@@ -6,29 +6,21 @@ import 'novel_session_node.dart';
 import 'user_card.dart';
 import 'message.dart';
 
-class Chat {
-  final int id;
-  final String title;
-  final Char char;
+class Chat extends ChatPreview {
   final List<Message> messages;
-  final String? background;
-  final String? voice;
-  final UserCard? userCard;
   final List<Summary> summaries;
-  final DateTime createdAt;
-  final int? novelSessionNodeId;
 
   Chat({
-    required this.id,
-    required this.title,
-    required this.char,
+    required super.id,
+    required super.title,
+    required super.char,
     required this.messages,
     required this.summaries,
-    required this.createdAt,
-    this.novelSessionNodeId,
-    this.background,
-    this.voice,
-    this.userCard,
+    required super.createdAt,
+    super.novelSessionNodeId,
+    super.background,
+    super.voice,
+    super.userCard,
   });
 
   factory Chat.fromDb(
@@ -36,7 +28,7 @@ class Chat {
     required Char char,
     required List<Message> messages,
     UserCard? userCard,
-    List<Summary> summaries = const [],
+    required List<Summary> summaries,
   }) {
     return Chat(
       id: data.id,
@@ -51,9 +43,51 @@ class Chat {
       novelSessionNodeId: data.novelSessionNodeId,
     );
   }
+}
+
+class ChatPreview {
+  final int id;
+  final String title;
+  final Char char;
+  final String? background;
+  final String? voice;
+  final UserCard? userCard;
+  final DateTime createdAt;
+  final int? novelSessionNodeId;
+
+  ChatPreview({
+    required this.id,
+    required this.title,
+    required this.char,
+    required this.createdAt,
+    this.novelSessionNodeId,
+    this.background,
+    this.voice,
+    this.userCard,
+  });
+
+  factory ChatPreview.fromDb(ChatData data, {required Char char, UserCard? userCard}) {
+    return ChatPreview(
+      id: data.id,
+      title: data.title,
+      char: char,
+      userCard: userCard,
+      background: data.background,
+      voice: data.voice,
+      createdAt: data.createdAt,
+      novelSessionNodeId: data.novelSessionNodeId,
+    );
+  }
 
   String? getBackground(String baseUrl) =>
       background != null && background!.isNotEmpty ? '$baseUrl/$background' : null;
+}
+
+class ChatCard {
+  final ChatPreview chat;
+  final Message? lastMessage;
+
+  ChatCard({required this.chat, required this.lastMessage});
 }
 
 @DataClassName('ChatData')

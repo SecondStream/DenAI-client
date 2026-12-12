@@ -19,7 +19,7 @@ class NovelLocation {
   final bool isPublic;
   final String publicKnowledge;
   final bool isInitial;
-  final Char? character;
+  final CharPreview? character;
 
   NovelLocation._({
     required this.id,
@@ -39,7 +39,7 @@ class NovelLocation {
     required this.character,
   });
 
-  factory NovelLocation.fromDb(NovelLocationData data, {required Char? character}) {
+  factory NovelLocation.fromDb(NovelLocationData data, {required CharPreview? character}) {
     return NovelLocation._(
       id: data.id,
       novelId: data.novelId,

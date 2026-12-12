@@ -13,13 +13,15 @@ class CharactersRepository extends BaseRepository {
   bool _defaultCreated = false;
   bool get defaultCreated => _defaultCreated;
 
-  Future<List<Char>> getCharacters() async {
+  Future<List<CharPreview>> getCharacters() async {
     final rows = await db.select(db.chars).get();
-    return rows.map((row) => Char.fromDb(row, lorebooks: [])).toList();
+    return rows.map((row) => CharPreview.fromDb(row)).toList();
   }
 
   Future<Char?> getSystemCharacter() async {
-    final row = await (db.select(db.chars)..where((t) => t.type.equals(CharType.system.name))).getSingleOrNull();
+    final row = await (db.select(
+      db.chars,
+    )..where((t) => t.type.equals(CharType.system.name))).getSingleOrNull();
     return row != null ? Char.fromDb(row, lorebooks: []) : null;
   }
 
