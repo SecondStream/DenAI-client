@@ -77,6 +77,24 @@ class NovelRepository extends BaseRepository {
     };
   }
 
+  Future<List<NovelLocation>> getAllLocations(int novelId) async {
+    final query = db.select(db.novelLocations).join([
+      leftOuterJoin(db.chars, db.chars.id.equalsExp(db.novelLocations.characterId)),
+    ])
+      ..where(db.novelLocations.novelId.equals(novelId))
+      ..orderBy([OrderingTerm.asc(db.novelLocations.id)]);
+
+    final rows = await query.get();
+    return rows.map((row) {
+      final data = row.readTable(db.novelLocations);
+      final charData = row.readTableOrNull(db.chars);
+      return NovelLocation.fromDb(
+        data,
+        character: charData != null ? CharPreview.fromDb(charData) : null,
+      );
+    }).toList();
+  }
+
   Future<List<NovelPreview>> getAllNovels() async {
     final rows = await db.select(db.novels).get();
     return rows.map((row) => NovelPreview.fromDb(row)).toList();

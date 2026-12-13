@@ -133,6 +133,12 @@ class AppLocalization {
       'location_scenario_hint': 'Scenario for this location and the character within it',
       'location_instructions_label': 'Instructions',
       'location_instructions_hint': 'Rules for the AI',
+      'location_public_label': 'Public location',
+      'location_public_hint': 'Conversations with a character in this location will be publicly visible.',
+      'location_social_label': 'Shared location',
+      'location_social_hint': 'Other characters can be invited to this location.',
+      'location_initial_label': 'Starting location',
+      'location_initial_hint': 'The visual novel will begin in this location.',
       'remove_location_confirm_title': 'Delete location',
       'remove_location_confirm_message': 'Are you sure you want to delete this location?',
       'without_character': 'Without a character',
@@ -142,6 +148,8 @@ class AppLocalization {
       'no_novels_message': 'You don’t have any novels yet.\nTap the \'+\' in the top-right corner to create a new one.',
       'locations': 'Locations',
       'novels': 'Novels',
+      'no_locations_message': 'There are no locations in this novel yet.\nTap the \'+\' in the top-right corner to create a new one.',
+      'locations_title': 'Locations in the novel "{novel}"',
 
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Create Character',
@@ -252,7 +260,7 @@ class AppLocalization {
       'select_model': 'Select a model',
       'not_models': 'No models found',
       'nothing_found': 'Nothing found',
-      'search': 'Searc...',
+      'search': 'Search...',
 
       // --- Экраны книг ---
       'lorebooks': 'Lorebooks',
@@ -462,6 +470,12 @@ class AppLocalization {
       'location_scenario_hint': 'Сценарий для этой локации и персонажа на ней',
       'location_instructions_label': 'Инструкции',
       'location_instructions_hint': 'Правила для ИИ',
+      'location_public_label': 'Публичная локация',
+      'location_public_hint': 'Разговоры с персонажем в этой локации будут общедоступными.',
+      'location_social_label': 'Общая локация',
+      'location_social_hint': 'В эту локацию можно приглашать других персонажей.',
+      'location_initial_label': 'Стартовая локация',
+      'location_initial_hint': 'С этой локации начнется новелла.',
       'remove_location_confirm_title': 'Удаление локации',
       'remove_location_confirm_message': 'Вы действительно хотите удалить эту локацию?',
       'without_character': 'Без персонажа',
@@ -471,6 +485,8 @@ class AppLocalization {
       'no_novels_message': 'У вас пока нет новелл.\nНажмите \'+\' в верхнем правом углу, чтобы создать новую.',
       'locations': 'Локации',
       'novels': 'Новеллы',
+      'no_locations_message': 'В этой новелле пока нет локаций.\nНажмите \'+\' в верхнем правом углу, чтобы создать новую.',
+      'locations_title': 'Локации в новелле «{novel}»',
 
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Создать Персонажа',
@@ -717,6 +733,11 @@ class AppLocalization {
     return template.replaceAll('{num}', count.toString());
   }
 
+  String locationsTitle(String novelName) {
+    final template = _get('locations_title');
+    return template.replaceFirst('{novel}', novelName);
+  }
+
   ImportedFromAssetsCardData? getCharacter(String name) {
     return DefCharsData().data[locale.languageCode]?[name];
   }
@@ -780,6 +801,12 @@ class AppLocalization {
   String get locationScenarioHint => _get('location_scenario_hint');
   String get locationInstructionsLabel => _get('location_instructions_label');
   String get locationInstructionsHint => _get('location_instructions_hint');
+  String get locationPublicLabel => _get('location_public_label');
+  String get locationPublicHint => _get('location_public_hint');
+  String get locationSocialLabel => _get('location_social_label');
+  String get locationSocialHint => _get('location_social_hint');
+  String get locationInitialLabel => _get('location_initial_label');
+  String get locationInitialHint => _get('location_initial_hint');
   String get removeLocationConfirmTitle => _get('remove_location_confirm_title');
   String get removeLocationConfirmMessage => _get('remove_location_confirm_message');
   String get withoutCharacter => _get('without_character');
@@ -788,6 +815,7 @@ class AppLocalization {
   String get noNovelsMessage => _get('no_novels_message');
   String get locations => _get('locations');
   String get novels => _get('novels');
+  String get noLocationsMessage => _get('no_locations_message');
 
   String get charNameLabel => _get('char_name_label');
   String get charNameHint => _get('char_name_hint');

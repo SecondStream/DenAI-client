@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import '../widgets/app_drawer.dart';
+import 'novel_locations_screen.dart';
 
 class NovelsScreen extends StatelessWidget {
   const NovelsScreen({super.key});
@@ -71,7 +72,13 @@ class NovelsScreen extends StatelessWidget {
                       novels: state.novels,
                       onNovelTap: (novel) {},
                       onEditTap: (novel) => _onEditPressed(context, novel),
-                      onLocationsTap: (novel) {},
+                      onLocationsTap: (novel) => context.push(
+                        AppRoutes.locations,
+                        arguments: NovelLocationsScreenArgs(
+                          novelId: novel.id,
+                          novelTitle: novel.title,
+                        ),
+                      ),
                     );
                   }
 
