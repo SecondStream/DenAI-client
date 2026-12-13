@@ -59,6 +59,24 @@ class NovelRepository extends BaseRepository {
     );
   }
 
+  Future<Map<int, String>> getUsedCharactersMap(int novelId, {int? excludeLocationId}) async {
+    final query = db.selectOnly(db.novelLocations)
+      ..addColumns([db.novelLocations.characterId, db.novelLocations.title])
+      ..where(
+        Expression.and([
+          db.novelLocations.novelId.equals(novelId),
+          db.novelLocations.characterId.isNotNull(),
+          if (excludeLocationId != null) db.novelLocations.id.isNotValue(excludeLocationId),
+        ]),
+      );
+
+    final rows = await query.get();
+    return {
+      for (final row in rows)
+        row.read(db.novelLocations.characterId)!: row.read(db.novelLocations.title)!,
+    };
+  }
+
   Future<List<NovelPreview>> getAllNovels() async {
     final rows = await db.select(db.novels).get();
     return rows.map((row) => NovelPreview.fromDb(row)).toList();
@@ -129,13 +147,31 @@ class NovelRepository extends BaseRepository {
     String publicKnowledge = '',
     bool isPublic = false,
     bool isInitial = false,
+    bool isSocial = false,
     int? parentId,
   }) async {
     return await db.transaction(() async {
-      if (isInitial) {
+      final otherLocationsQuery = db.select(db.novelLocations)
+        ..where((t) {
+          final byNovel = t.novelId.equals(novelId);
+          return id == null ? byNovel : Expression.and([byNovel, t.id.isNotValue(id)]);
+        });
+      final otherLocations = await otherLocationsQuery.get();
+
+      bool effectiveIsInitial = isInitial;
+
+      if (otherLocations.isEmpty) {
+        effectiveIsInitial = true;
+      } else if (effectiveIsInitial) {
         await (db.update(db.novelLocations)..where((t) => t.novelId.equals(novelId))).write(
           const NovelLocationsCompanion(isInitial: Value(false)),
         );
+      } else {
+        final hasAnotherInitial = otherLocations.any((l) => l.isInitial);
+        if (!hasAnotherInitial) {
+          await (db.update(db.novelLocations)..where((t) => t.id.equals(otherLocations.first.id)))
+              .write(const NovelLocationsCompanion(isInitial: Value(true)));
+        }
       }
 
       final companion = NovelLocationsCompanion(
@@ -152,7 +188,8 @@ class NovelRepository extends BaseRepository {
         instructions: Value(instructions),
         publicKnowledge: Value(publicKnowledge),
         isPublic: Value(isPublic),
-        isInitial: Value(isInitial),
+        isInitial: Value(effectiveIsInitial),
+        isSocial: Value(isSocial),
         parentId: Value(parentId),
       );
 
@@ -286,6 +323,20 @@ class NovelRepository extends BaseRepository {
       final sessionRows = await sessionQuery.get();
       final sessionIds = sessionRows.map((r) => r.read(db.novelSessions.id)!).toList();
 
+      if (sessionIds.isNotEmpty) {
+        final nodeIdsQuery = db.selectOnly(db.novelSessionNodes)
+          ..addColumns([db.novelSessionNodes.id])
+          ..where(db.novelSessionNodes.novelSessionId.isIn(sessionIds));
+
+        final nodeIds = (await nodeIdsQuery.get())
+            .map((r) => r.read(db.novelSessionNodes.id)!)
+            .toList();
+
+        if (nodeIds.isNotEmpty) {
+          await (db.delete(db.chats)..where((t) => t.novelSessionNodeId.isIn(nodeIds))).go();
+        }
+      }
+
       await (db.delete(db.novels)..where((t) => t.id.equals(novelId))).go();
 
       return (imagePaths: imagePaths, sessionIds: sessionIds);
@@ -296,22 +347,64 @@ class NovelRepository extends BaseRepository {
     return await db.transaction(() async {
       final imagePaths = <String>[];
 
+      final nodeIdsQuery = db.selectOnly(db.novelSessionNodes)
+        ..addColumns([db.novelSessionNodes.id])
+        ..where(db.novelSessionNodes.locationId.equals(locationId));
+      final nodeIds = (await nodeIdsQuery.get())
+          .map((r) => r.read(db.novelSessionNodes.id)!)
+          .toList();
+
+      if (nodeIds.isNotEmpty) {
+        await (db.delete(db.chats)..where((t) => t.novelSessionNodeId.isIn(nodeIds))).go();
+      }
+
       final locRow = await (db.select(
         db.novelLocations,
       )..where((t) => t.id.equals(locationId))).getSingleOrNull();
 
-      if (locRow != null) {
-        if (locRow.avatar != null) imagePaths.add(locRow.avatar!);
-        if (locRow.background != null) imagePaths.add(locRow.background!);
-      }
+      if (locRow == null) return imagePaths;
+
+      if (locRow.avatar != null) imagePaths.add(locRow.avatar!);
+      if (locRow.background != null) imagePaths.add(locRow.background!);
+
+      final wasInitial = locRow.isInitial;
+      final novelId = locRow.novelId;
 
       await (db.delete(db.novelLocations)..where((t) => t.id.equals(locationId))).go();
+
+      if (wasInitial) {
+        final nextLocation =
+            await (db.select(db.novelLocations)
+                  ..where((t) => t.novelId.equals(novelId))
+                  ..limit(1))
+                .getSingleOrNull();
+
+        if (nextLocation != null) {
+          await (db.update(db.novelLocations)..where((t) => t.id.equals(nextLocation.id))).write(
+            const NovelLocationsCompanion(isInitial: Value(true)),
+          );
+        }
+      }
 
       return imagePaths;
     });
   }
 
   Future<void> deleteSession(int sessionId) async {
-    await (db.delete(db.novelSessions)..where((t) => t.id.equals(sessionId))).go();
+    await db.transaction(() async {
+      final nodeIdsQuery = db.selectOnly(db.novelSessionNodes)
+        ..addColumns([db.novelSessionNodes.id])
+        ..where(db.novelSessionNodes.novelSessionId.equals(sessionId));
+
+      final nodeIds = (await nodeIdsQuery.get())
+          .map((r) => r.read(db.novelSessionNodes.id)!)
+          .toList();
+
+      if (nodeIds.isNotEmpty) {
+        await (db.delete(db.chats)..where((t) => t.novelSessionNodeId.isIn(nodeIds))).go();
+      }
+
+      await (db.delete(db.novelSessions)..where((t) => t.id.equals(sessionId))).go();
+    });
   }
 }

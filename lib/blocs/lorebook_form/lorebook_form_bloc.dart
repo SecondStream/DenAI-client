@@ -83,7 +83,7 @@ class LorebookFormBloc extends Bloc<LorebookFormEvent, LorebookFormState> {
 
       await _repository.deleteLorebook(event.id);
       try {
-        await _vectorStorage.deleteVectors(event.id);
+        await _vectorStorage.deleteLoreVectors(event.id);
       } catch (e, st) {
         AppLogger.error('Remove vectors', error: e, stackTrace: st);
       }

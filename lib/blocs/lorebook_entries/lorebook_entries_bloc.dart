@@ -64,7 +64,7 @@ class LorebookEntriesBloc extends Bloc<LorebookEntriesEvent, LorebookEntriesStat
         );
         vectorStorage.saveVectors(updatedBook.id, embeddings);
       } else {
-        vectorStorage.deleteVectors(updatedBook.id);
+        vectorStorage.deleteLoreVectors(updatedBook.id);
       }
       await _repository.deleteLoreEntry(event.entryId);
 
@@ -98,7 +98,7 @@ class LorebookEntriesBloc extends Bloc<LorebookEntriesEvent, LorebookEntriesStat
           );
           vectorStorage.saveVectors(updatedBook.id, embeddings);
         } else {
-          vectorStorage.deleteVectors(updatedBook.id);
+          vectorStorage.deleteLoreVectors(updatedBook.id);
         }
       } catch (e, st) {
         AppLogger.error('Error while saving a lorebook entry', error: e, stackTrace: st);

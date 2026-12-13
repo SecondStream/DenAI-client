@@ -244,7 +244,7 @@ class _ModelSearchBodyState extends State<_ModelSearchBody> {
               controller: _searchController,
               style: const TextStyle(color: Colors.white, fontSize: 14),
               decoration: InputDecoration(
-                hintText: loc.searchingModel,
+                hintText: loc.search,
                 prefixIcon: const Icon(Icons.search, size: 20),
                 suffixIcon: _query.isNotEmpty
                     ? IconButton(

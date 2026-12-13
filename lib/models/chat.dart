@@ -102,5 +102,5 @@ class Chats extends Table {
   TextColumn get background => text().nullable()();
   TextColumn get voice => text().nullable()();
   IntColumn get novelSessionNodeId =>
-      integer().nullable().references(NovelSessionNodes, #id, onDelete: KeyAction.setNull)();
+      integer().nullable().references(NovelSessionNodes, #id, onDelete: KeyAction.cascade)();
 }

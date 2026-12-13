@@ -791,7 +791,7 @@
             "dialectAwareDefaultConstraints": {
               "sqlite": "CHECK (\"is_public\" IN (0, 1))"
             },
-            "default_dart": "const CustomExpression('0')",
+            "default_dart": "const CustomExpression('1')",
             "default_client_dart": null,
             "dsl_features": []
           },
@@ -814,6 +814,20 @@
             "defaultConstraints": "CHECK (\"is_initial\" IN (0, 1))",
             "dialectAwareDefaultConstraints": {
               "sqlite": "CHECK (\"is_initial\" IN (0, 1))"
+            },
+            "default_dart": "const CustomExpression('0')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "is_social",
+            "getter_name": "isSocial",
+            "moor_type": "bool",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "CHECK (\"is_social\" IN (0, 1))",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "CHECK (\"is_social\" IN (0, 1))"
             },
             "default_dart": "const CustomExpression('0')",
             "default_client_dart": null,
@@ -1227,9 +1241,9 @@
             "moor_type": "int",
             "nullable": true,
             "customConstraints": null,
-            "defaultConstraints": "REFERENCES novel_session_nodes (id) ON DELETE SET NULL",
+            "defaultConstraints": "REFERENCES novel_session_nodes (id) ON DELETE CASCADE",
             "dialectAwareDefaultConstraints": {
-              "sqlite": "REFERENCES novel_session_nodes (id) ON DELETE SET NULL"
+              "sqlite": "REFERENCES novel_session_nodes (id) ON DELETE CASCADE"
             },
             "default_dart": null,
             "default_client_dart": null,
@@ -1242,7 +1256,7 @@
                   },
                   "initially_deferred": false,
                   "on_update": null,
-                  "on_delete": "setNull"
+                  "on_delete": "cascade"
                 }
               }
             ]
@@ -1987,7 +2001,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"novel_locations\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"novel_id\" INTEGER NOT NULL REFERENCES novels (id) ON DELETE CASCADE, \"title\" TEXT NOT NULL DEFAULT '', \"avatar\" TEXT NULL, \"crop\" TEXT NULL, \"background\" TEXT NULL, \"greeting\" TEXT NOT NULL DEFAULT '', \"description\" TEXT NOT NULL DEFAULT '', \"scenario\" TEXT NOT NULL DEFAULT '', \"hidden_prompt\" TEXT NOT NULL DEFAULT '', \"instructions\" TEXT NOT NULL DEFAULT '', \"is_public\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_public\" IN (0, 1)), \"public_knowledge\" TEXT NOT NULL DEFAULT '', \"is_initial\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_initial\" IN (0, 1)), \"parent_id\" INTEGER NULL REFERENCES novel_locations (id) ON DELETE SET NULL, \"character_id\" INTEGER NULL REFERENCES chars (id) ON DELETE SET NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"novel_locations\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"novel_id\" INTEGER NOT NULL REFERENCES novels (id) ON DELETE CASCADE, \"title\" TEXT NOT NULL DEFAULT '', \"avatar\" TEXT NULL, \"crop\" TEXT NULL, \"background\" TEXT NULL, \"greeting\" TEXT NOT NULL DEFAULT '', \"description\" TEXT NOT NULL DEFAULT '', \"scenario\" TEXT NOT NULL DEFAULT '', \"hidden_prompt\" TEXT NOT NULL DEFAULT '', \"instructions\" TEXT NOT NULL DEFAULT '', \"is_public\" INTEGER NOT NULL DEFAULT 1 CHECK (\"is_public\" IN (0, 1)), \"public_knowledge\" TEXT NOT NULL DEFAULT '', \"is_initial\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_initial\" IN (0, 1)), \"is_social\" INTEGER NOT NULL DEFAULT 0 CHECK (\"is_social\" IN (0, 1)), \"parent_id\" INTEGER NULL REFERENCES novel_locations (id) ON DELETE SET NULL, \"character_id\" INTEGER NULL REFERENCES chars (id) ON DELETE SET NULL);"
         }
       ]
     },
@@ -2014,7 +2028,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"chats\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"title\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, \"char_id\" INTEGER NOT NULL REFERENCES chars (id) ON DELETE CASCADE, \"user_card_id\" INTEGER NULL REFERENCES user_cards (id) ON DELETE SET NULL, \"background\" TEXT NULL, \"voice\" TEXT NULL, \"novel_session_node_id\" INTEGER NULL REFERENCES novel_session_nodes (id) ON DELETE SET NULL);"
+          "sql": "CREATE TABLE IF NOT EXISTS \"chats\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"title\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, \"char_id\" INTEGER NOT NULL REFERENCES chars (id) ON DELETE CASCADE, \"user_card_id\" INTEGER NULL REFERENCES user_cards (id) ON DELETE SET NULL, \"background\" TEXT NULL, \"voice\" TEXT NULL, \"novel_session_node_id\" INTEGER NULL REFERENCES novel_session_nodes (id) ON DELETE CASCADE);"
         }
       ]
     },

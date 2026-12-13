@@ -104,6 +104,40 @@ class AppLocalization {
           'You don’t have any characters yet.\nTap the ‘+’ in the top-right corner to create a new one.',
       'edit_prompts': 'Edit character prompts',
       'chat': 'Chat',
+      // --- Novel screen ---
+      'novel_form_title_create': 'Create Novel',
+      'novel_form_title_edit': 'Edit Novel',
+      'novel_title_label': 'Novel title',
+      'novel_title_hint': '',
+      'image_label': 'Image',
+      'novel_description_label': 'Description',
+      'novel_description_hint': 'Description of the novel',
+      'novel_scenario_label': 'Scenario',
+      'novel_scenario_hint':
+          'Overall plot: what is happening in the world and what the characters are striving for',
+      'novel_instructions_label': 'Instructions',
+      'novel_instructions_hint': 'Rules for the AI',
+
+      // Location creation screen
+      'location_form_title_create': 'Create location',
+      'location_form_title_edit': 'Edit location',
+      'location_title_label': 'Location name',
+      'location_title_hint': '',
+      'location_description_label': 'Description',
+      'location_description_hint': 'Description of the location',
+      'location_greeting_label': 'Starting Greeting',
+      'location_greeting_hint': 'The character’s first message in this location',
+      'location_pub_knowledge_label': 'Public knowledge',
+      'location_pub_knowledge_hint': 'What other participants in the story know about this location and the character(s) present there',
+      'location_scenario_label': 'Scenario',
+      'location_scenario_hint': 'Scenario for this location and the character within it',
+      'location_instructions_label': 'Instructions',
+      'location_instructions_hint': 'Rules for the AI',
+      'remove_location_confirm_title': 'Delete location',
+      'remove_location_confirm_message': 'Are you sure you want to delete this location?',
+      'without_character': 'Without a character',
+      'char_select_title': 'Character Selection',
+
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Create Character',
       'character_form_title_edit': 'Edit Character',
@@ -128,7 +162,8 @@ class AppLocalization {
       'hidden_switch_title': 'Hidden prompt',
       'hidden_switch_subtitle': 'The prompt is hidden from you to avoid spoiling any secrets',
       'confirm_open_prompt_title': 'Warning: spoilers!',
-      'confirm_open_prompt_label': 'Reading the secret prompt might make the character less interesting to you. Open it?',
+      'confirm_open_prompt_label':
+          'Reading the secret prompt might make the character less interesting to you. Open it?',
       'delete_button': 'Delete',
       'save_button': 'Save Changes',
       'change': 'Change',
@@ -197,12 +232,14 @@ class AppLocalization {
       'to_models_list': 'Back to list',
       'to_model_manual': 'Enter manually',
       'models_loaded': 'I have loaded and connected the models. Now we can talk and listen!',
-      'models_sys_requirements': 'For voice input and text-to-speech message playback, your device must have at least 4 GB of RAM.',
+      'models_sys_requirements':
+          'For voice input and text-to-speech message playback, your device must have at least 4 GB of RAM.',
       'models_download_btn_label': 'Download models (225 MB)',
       'models_connected': 'Connected',
       'tts_and_stt': 'Text-to-speech and voice input',
       'remove_models_title': 'Removing models',
-      'remove_models_msg': 'Are you sure you want to remove the voice synthesis and speech recognition models?',
+      'remove_models_msg':
+          'Are you sure you want to remove the voice synthesis and speech recognition models?',
       'loading_models_tts': 'Loading voice models',
       'extracting_models_tts': 'Extracting voice models',
       'loading_models_stt': 'Loading voice input',
@@ -210,7 +247,7 @@ class AppLocalization {
       'select_model': 'Select a model',
       'not_models': 'No models found',
       'nothing_found': 'Nothing found',
-      'searching_model': 'Searching for model...',
+      'search': 'Searc...',
 
       // --- Экраны книг ---
       'lorebooks': 'Lorebooks',
@@ -237,9 +274,9 @@ class AppLocalization {
       'lorebook_selection_title': 'Connecting Lorebooks',
       'no_lorebooks_warning':
           'No knowledge books have been created in the system yet.\nFirst, create a book in the Knowledge Book Manager.',
-      'char_lorebooks': 'Knowledge Bases',
-      'char_lorebooks_count': 'Connected: {num} pcs.',
-      'char_no_lorebooks_count': 'No connected books',
+      'connected_lorebooks': 'Knowledge Bases',
+      'lorebooks_count': 'Connected: {num} pcs.',
+      'no_lorebooks_count': 'No connected books',
 
       // --- Окна ---
       'crop_avatar_title': 'Setting up an avatar',
@@ -296,6 +333,8 @@ class AppLocalization {
       'remove_lore_entry_confirm_message': 'Are you sure you want to delete the entry?',
       'remove_provider_confirm_title': 'Removing provider',
       'remove_provider_confirm_message': 'Are you sure you want to remove the provider?',
+      'remove_novel_confirm_title': 'Remove novel',
+      'remove_novel_confirm_message': 'Are you sure you want to remove the novel?',
     },
     'ru': {
       // --- Базовые сообщения ---
@@ -390,11 +429,45 @@ class AppLocalization {
           'У вас пока нет персонажей.\nНажмите на \'+\'  в верхнем правом углу, чтобы создать нового.',
       'edit_prompts': 'Редактировать промпты персонажа',
       'chat': 'Общаться',
+
+      // Экран создания новеллы
+      'novel_form_title_create': 'Создать новеллу',
+      'novel_form_title_edit': 'Редактировать новеллу',
+      'novel_title_label': 'Название новеллы',
+      'novel_title_hint': '',
+      'novel_description_label': 'Описание',
+      'novel_description_hint': 'Описание новеллы',
+      'novel_scenario_label': 'Сценарий',
+      'novel_scenario_hint': 'Глобальный сюжет: что происходит в мире и к чему стремятся персонажи',
+      'novel_instructions_label': 'Инструкции',
+      'novel_instructions_hint': 'Правила для ИИ',
+
+      // Экран создания локации
+      'location_form_title_create': 'Создать локацию',
+      'location_form_title_edit': 'Редактировать локацию',
+      'location_title_label': 'Название локации',
+      'location_title_hint': '',
+      'location_description_label': 'Описание',
+      'location_description_hint': 'Описание локации',
+      'location_greeting_label': 'Первое сообщение',
+      'location_greeting_hint': 'Первое сообщение персонажа в этой локации',
+      'location_pub_knowledge_label': 'Публичные знания',
+      'location_pub_knowledge_hint': 'Что другие участники новеллы знают об этой локации и персонаже на ней',
+      'location_scenario_label': 'Сценарий',
+      'location_scenario_hint': 'Сценарий для этой локации и персонажа на ней',
+      'location_instructions_label': 'Инструкции',
+      'location_instructions_hint': 'Правила для ИИ',
+      'remove_location_confirm_title': 'Удаление локации',
+      'remove_location_confirm_message': 'Вы действительно хотите удалить эту локацию?',
+      'without_character': 'Без персонажа',
+      'char_select_title': 'Выбор персонажа',
+
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Создать Персонажа',
       'character_form_title_edit': 'Редактировать персонажа',
       'char_name_label': 'Имя персонажа',
       'char_name_hint': '',
+      'image_label': 'Изображение',
       'char_title_label': 'Название персонажа',
       'char_title_hint': 'ИИ не видит это поле',
       'greeting_label': 'Стартовое приветствие (Greeting)',
@@ -414,7 +487,8 @@ class AppLocalization {
       'hidden_switch_title': 'Скрытый промпт',
       'hidden_switch_subtitle': 'Промпт скрыт для вас, чтобы не спойлерить секреты',
       'confirm_open_prompt_title': 'Внимание: спойлеры!',
-      'confirm_open_prompt_label': 'После прочтения секретного промпта персонаж может стать для вас неинтересен. Открыть?',
+      'confirm_open_prompt_label':
+          'После прочтения секретного промпта сюжет может стать для вас неинтересным. Открыть?',
 
       'delete_button': 'Удалить',
       'save_button': 'Сохранить изменения',
@@ -483,7 +557,8 @@ class AppLocalization {
       'to_models_list': 'Вернуться к списку',
       'to_model_manual': 'Ввести вручную',
       'models_loaded': 'Я загрузила и подключила модели. Теперь мы можем говорить и слушать!',
-      'models_sys_requirements': 'Для голосового ввода и озвучки сообщений у вашего устройства должно быть не менее 4ГБ оперативной памяти.',
+      'models_sys_requirements':
+          'Для голосового ввода и озвучки сообщений у вашего устройства должно быть не менее 4ГБ оперативной памяти.',
       'models_download_btn_label': 'Скачать модели (225 MB)',
       'models_connected': 'Подключено',
       'tts_and_stt': 'Озвучка и головой ввод',
@@ -496,7 +571,7 @@ class AppLocalization {
       'select_model': 'Выберите модель',
       'not_models': 'Не найдено моделей',
       'nothing_found': 'Ничего не найдено',
-      'searching_model': 'Поиск модели...',
+      'search': 'Поиск...',
 
       // --- Экраны книг ---
       'lorebooks': 'Книги знаний',
@@ -523,9 +598,9 @@ class AppLocalization {
       'lorebook_selection_title': 'Подключение лорбуков',
       'no_lorebooks_warning':
           'В системе еще не создано ни одной книги знаний.\nСначала создайте книгу в разделе книг знаний.',
-      'char_lorebooks': 'Книги знаний',
-      'char_lorebooks_count': 'Подключено: {num} шт.',
-      'char_no_lorebooks_count': 'Нет подключенных книг',
+      'connected_lorebooks': 'Книги знаний',
+      'lorebooks_count': 'Подключено: {num} шт.',
+      'no_lorebooks_count': 'Нет подключенных книг',
 
       // --- Окна ---
       'crop_avatar_title': 'Настройка аватара',
@@ -560,7 +635,7 @@ class AppLocalization {
       'chat_unavailable': 'Модель для чата недоступна. Проверьте настройки',
       'recording_process': 'Идет запись голоса',
       'recording_start': 'Записать сообщение',
-      'recording_stop': 'Закончить запить',
+      'recording_stop': 'Закончить запись',
 
       'voice_settings': 'Настройки голоса',
       'voice_lang': 'Язык озвучки',
@@ -583,6 +658,8 @@ class AppLocalization {
       'remove_lore_entry_confirm_message': 'Вы действительно хотите удалить запись?',
       'remove_provider_confirm_title': 'Удаление провайдера',
       'remove_provider_confirm_message': 'Вы действительно хотите удалить провайдер?',
+      'remove_novel_confirm_title': 'Удалить новеллу',
+      'remove_novel_confirm_message': 'Вы действительно хотите удалить новеллу?',
     },
   };
 
@@ -616,17 +693,17 @@ class AppLocalization {
   List<String> get voices => _localizedVoices[locale.languageCode] ?? List.filled(10, empty);
 
   String contextSize(int tokens) {
-    final template = _localizedValues[locale.languageCode]?['label_context_size'] ?? empty;
+    final template = _get('label_context_size');
     return template.replaceAll('{num}', tokens.toString());
   }
 
   String charThinking(String name) {
-    final template = _localizedValues[locale.languageCode]?['character_named_thinking'] ?? empty;
+    final template = _get('character_named_thinking');
     return template.replaceAll('{name}', name);
   }
 
-  String charLorebookCount(int count) {
-    final template = _localizedValues[locale.languageCode]?['char_lorebooks_count'] ?? empty;
+  String lorebookCount(int count) {
+    final template = _get('lorebooks_count');
     return template.replaceAll('{num}', count.toString());
   }
 
@@ -634,397 +711,334 @@ class AppLocalization {
     return DefCharsData().data[locale.languageCode]?[name];
   }
 
+  String _get(String key) =>
+      _localizedValues[locale.languageCode]?[key] ?? _localizedValues['en']?[key] ?? key;
+
   String get empty => '';
-  String get chatPlaceholder => _localizedValues[locale.languageCode]?['chat_placeholder'] ?? empty;
-  String get sendButton => _localizedValues[locale.languageCode]?['send_button'] ?? empty;
-  String get noMessages => _localizedValues[locale.languageCode]?['no_messages'] ?? empty;
-  String get errorNetwork => _localizedValues[locale.languageCode]?['error_network'] ?? empty;
-  String get errorEmptyMessage =>
-      _localizedValues[locale.languageCode]?['error_empty_message'] ?? empty;
-  String get errorTooLong => _localizedValues[locale.languageCode]?['error_too_long'] ?? empty;
-  String get typingIndicator => _localizedValues[locale.languageCode]?['typing_indicator'] ?? empty;
-  String get errorUnknown => _localizedValues[locale.languageCode]?['error_unknown'] ?? empty;
-  String get characterFormTitleCreate =>
-      _localizedValues[locale.languageCode]?['character_form_title_create'] ?? empty;
-  String get characterFormTitleEdit =>
-      _localizedValues[locale.languageCode]?['character_form_title_edit'] ?? empty;
-  String get avatarLabel => _localizedValues[locale.languageCode]?['avatar_label'] ?? empty;
-  String get backgroundLabel => _localizedValues[locale.languageCode]?['background_label'] ?? empty;
-  String get selectBackground =>
-      _localizedValues[locale.languageCode]?['select_background'] ?? empty;
+  String get chatPlaceholder => _get('chat_placeholder');
+  String get sendButton => _get('send_button');
+  String get noMessages => _get('no_messages');
+  String get errorNetwork => _get('error_network');
+  String get errorEmptyMessage => _get('error_empty_message');
+  String get errorTooLong => _get('error_too_long');
+  String get typingIndicator => _get('typing_indicator');
+  String get errorUnknown => _get('error_unknown');
+  String get characterFormTitleCreate => _get('character_form_title_create');
+  String get characterFormTitleEdit => _get('character_form_title_edit');
+  String get avatarLabel => _get('avatar_label');
+  String get imageLabel => _get('image_label');
+  String get backgroundLabel => _get('background_label');
+  String get selectBackground => _get('select_background');
 
-  String get removeCharConfirmTitle =>
-      _localizedValues[locale.languageCode]?['remove_char_confirm_title'] ?? empty;
-  String get removeCharConfirmMessage =>
-      _localizedValues[locale.languageCode]?['remove_char_confirm_message'] ?? empty;
+  String get removeCharConfirmTitle => _get('remove_char_confirm_title');
+  String get removeCharConfirmMessage => _get('remove_char_confirm_message');
 
-  String get removeLoreConfirmTitle =>
-      _localizedValues[locale.languageCode]?['remove_lore_confirm_title'] ?? empty;
-  String get removeLoreConfirmMessage =>
-      _localizedValues[locale.languageCode]?['remove_lore_confirm_message'] ?? empty;
+  String get removeLoreConfirmTitle => _get('remove_lore_confirm_title');
+  String get removeLoreConfirmMessage => _get('remove_lore_confirm_message');
 
-  String get removeUserConfirmTitle =>
-      _localizedValues[locale.languageCode]?['remove_user_confirm_title'] ?? empty;
-  String get removeUserConfirmMessage =>
-      _localizedValues[locale.languageCode]?['remove_user_confirm_message'] ?? empty;
-  String get removeLoreEntryConfirmTitle =>
-      _localizedValues[locale.languageCode]?['remove_lore_entry_confirm_title'] ?? empty;
-  String get removeLoreEntryConfirmMessage =>
-      _localizedValues[locale.languageCode]?['remove_lore_entry_confirm_message'] ?? empty;
-  String get removeProviderConfirmTitle =>
-      _localizedValues[locale.languageCode]?['remove_provider_confirm_title'] ?? empty;
-  String get removeProviderConfirmMessage =>
-      _localizedValues[locale.languageCode]?['remove_provider_confirm_message'] ?? empty;
+  String get removeUserConfirmTitle => _get('remove_user_confirm_title');
+  String get removeUserConfirmMessage => _get('remove_user_confirm_message');
+  String get removeLoreEntryConfirmTitle => _get('remove_lore_entry_confirm_title');
+  String get removeLoreEntryConfirmMessage => _get('remove_lore_entry_confirm_message');
+  String get removeProviderConfirmTitle => _get('remove_provider_confirm_title');
+  String get removeProviderConfirmMessage => _get('remove_provider_confirm_message');
 
-  String get charNameLabel => _localizedValues[locale.languageCode]?['char_name_label'] ?? empty;
-  String get charNameHint => _localizedValues[locale.languageCode]?['char_name_hint'] ?? empty;
-  String get charTitleLabel => _localizedValues[locale.languageCode]?['char_title_label'] ?? empty;
-  String get charTitleHint => _localizedValues[locale.languageCode]?['char_title_hint'] ?? empty;
-  String get greetingLabel => _localizedValues[locale.languageCode]?['greeting_label'] ?? empty;
-  String get greetingHint => _localizedValues[locale.languageCode]?['greeting_hint'] ?? empty;
-  String get appearanceLabel => _localizedValues[locale.languageCode]?['appearance_label'] ?? empty;
-  String get appearanceHint => _localizedValues[locale.languageCode]?['appearance_hint'] ?? empty;
-  String get personalityLabel =>
-      _localizedValues[locale.languageCode]?['personality_label'] ?? empty;
-  String get personalityHint => _localizedValues[locale.languageCode]?['personality_hint'] ?? empty;
-  String get scenarioLabel => _localizedValues[locale.languageCode]?['scenario_label'] ?? empty;
-  String get scenarioHint => _localizedValues[locale.languageCode]?['scenario_hint'] ?? empty;
-  String get promptLabel => _localizedValues[locale.languageCode]?['prompt_label'] ?? empty;
-  String get promptHint => _localizedValues[locale.languageCode]?['prompt_hint'] ?? empty;
-  String get notesLabel => _localizedValues[locale.languageCode]?['notes_label'] ?? empty;
-  String get notesHint => _localizedValues[locale.languageCode]?['notes_hint'] ?? empty;
-  String get hiddenPromptLabel => _localizedValues[locale.languageCode]?['hidden_prompt_label'] ?? empty;
-  String get hiddenPromptHint => _localizedValues[locale.languageCode]?['hidden_prompt_hint'] ?? empty;
-  String get hiddenSwitchTitle =>
-      _localizedValues[locale.languageCode]?['hidden_switch_title'] ?? empty;
-  String get hiddenSwitchSubtitle =>
-      _localizedValues[locale.languageCode]?['hidden_switch_subtitle'] ?? empty;
-  String get confirmOpenPromptTitle =>
-      _localizedValues[locale.languageCode]?['confirm_open_prompt_title'] ?? empty;
-  String get confirmOpenPromptLabel =>
-      _localizedValues[locale.languageCode]?['confirm_open_prompt_label'] ?? empty;
+  String get novelFormTitleCreate => _get('novel_form_title_create');
+  String get novelFormTitleEdit => _get('novel_form_title_edit');
+  String get novelTitleLabel => _get('novel_title_label');
+  String get novelTitleHint => _get('novel_title_hint');
+  String get novelDescriptionLabel => _get('novel_description_label');
+  String get novelDescriptionHint => _get('novel_description_hint');
+  String get novelScenarioLabel => _get('novel_scenario_label');
+  String get novelScenarioHint => _get('novel_scenario_hint');
+  String get novelInstructionsLabel => _get('novel_instructions_label');
+  String get novelInstructionsHint => _get('novel_instructions_hint');
+  String get removeNovelConfirmTitle => _get('remove_novel_confirm_title');
+  String get removeNovelConfirmMessage => _get('remove_novel_confirm_message');
 
-  String get deleteButton => _localizedValues[locale.languageCode]?['delete_button'] ?? empty;
-  String get saveButton => _localizedValues[locale.languageCode]?['save_button'] ?? empty;
-  String get charCreateButton =>
-      _localizedValues[locale.languageCode]?['char_create_button'] ?? empty;
-  String get userCardsTitle => _localizedValues[locale.languageCode]?['user_cards_title'] ?? empty;
-  String get addUserCardButton =>
-      _localizedValues[locale.languageCode]?['add_user_card_button'] ?? empty;
-  String get noUserCardsMessage =>
-      _localizedValues[locale.languageCode]?['no_user_cards_message'] ?? empty;
-  String get defaultStatus => _localizedValues[locale.languageCode]?['default_status'] ?? empty;
-  String get additionalStatus =>
-      _localizedValues[locale.languageCode]?['additional_status'] ?? empty;
-  String get userCardFormTitleCreate =>
-      _localizedValues[locale.languageCode]?['user_card_form_title_create'] ?? empty;
-  String get userCardFormTitleEdit =>
-      _localizedValues[locale.languageCode]?['user_card_form_title_edit'] ?? empty;
-  String get cardNameLabel => _localizedValues[locale.languageCode]?['card_name_label'] ?? empty;
-  String get cardNameHint => _localizedValues[locale.languageCode]?['card_name_hint'] ?? empty;
-  String get cardTitleLabel => _localizedValues[locale.languageCode]?['card_title_label'] ?? empty;
-  String get cardTitleHint => _localizedValues[locale.languageCode]?['card_title_hint'] ?? empty;
-  String get descriptionLabel =>
-      _localizedValues[locale.languageCode]?['description_label'] ?? empty;
-  String get descriptionHint => _localizedValues[locale.languageCode]?['description_hint'] ?? empty;
-  String get defaultSwitchTitle =>
-      _localizedValues[locale.languageCode]?['default_switch_title'] ?? empty;
-  String get defaultSwitchSubtitle =>
-      _localizedValues[locale.languageCode]?['default_switch_subtitle'] ?? empty;
-  String get cardCreateButton =>
-      _localizedValues[locale.languageCode]?['card_create_button'] ?? empty;
-  String get validationCharName =>
-      _localizedValues[locale.languageCode]?['validation_сhar_name'] ?? empty;
-  String get charactersTitle => _localizedValues[locale.languageCode]?['characters_title'] ?? empty;
-  String get addCharacterButton =>
-      _localizedValues[locale.languageCode]?['add_character_button'] ?? empty;
-  String get noCharactersMessage =>
-      _localizedValues[locale.languageCode]?['no_characters_message'] ?? empty;
-  String get editPrompts => _localizedValues[locale.languageCode]?['edit_prompts'] ?? empty;
-  String get chat => _localizedValues[locale.languageCode]?['chat'] ?? empty;
-  String get chatsListTitle => _localizedValues[locale.languageCode]?['chats_list_title'] ?? empty;
-  String get addChatButton => _localizedValues[locale.languageCode]?['add_chat_button'] ?? empty;
-  String get noChats => _localizedValues[locale.languageCode]?['no_chats'] ?? empty;
-  String get noLastMessage => _localizedValues[locale.languageCode]?['no_last_message'] ?? empty;
-  String get chatTitle => _localizedValues[locale.languageCode]?['chat_title'] ?? empty;
-  String get deleteChatTooltip =>
-      _localizedValues[locale.languageCode]?['delete_chat_tooltip'] ?? empty;
-  String get deleteChatDialogTitle =>
-      _localizedValues[locale.languageCode]?['delete_chat_dialog_title'] ?? empty;
-  String get deleteChatDialogMessage =>
-      _localizedValues[locale.languageCode]?['delete_chat_dialog_message'] ?? empty;
-  String get newChatTooltip => _localizedValues[locale.languageCode]?['new_chat_tooltip'] ?? empty;
-  String get historyTooltip => _localizedValues[locale.languageCode]?['history_tooltip'] ?? empty;
-  String get characterTyping => _localizedValues[locale.languageCode]?['character_typing'] ?? empty;
-  String get selectChat => _localizedValues[locale.languageCode]?['select_chat'] ?? empty;
-  String get changeRoleButton =>
-      _localizedValues[locale.languageCode]?['change_role_button'] ?? empty;
-  String get selectRoleButton =>
-      _localizedValues[locale.languageCode]?['select_role_button'] ?? empty;
-  String get noRole =>
-      _localizedValues[locale.languageCode]?['no_role'] ?? empty;
-  String get writeSomething => _localizedValues[locale.languageCode]?['write_something'] ?? empty;
-  String get selectRoleText => _localizedValues[locale.languageCode]?['select_role_text'] ?? empty;
-  String get noRolesText => _localizedValues[locale.languageCode]?['no_roles_text'] ?? empty;
-  String get startNewChat => _localizedValues[locale.languageCode]?['start_new_chat'] ?? empty;
-  String get confirmNewChat => _localizedValues[locale.languageCode]?['confirm_new_chat'] ?? empty;
-  String get deleteChat => _localizedValues[locale.languageCode]?['delete_chat'] ?? empty;
-  String get editText => _localizedValues[locale.languageCode]?['edit_text'] ?? empty;
-  String get cancel => _localizedValues[locale.languageCode]?['cancel'] ?? empty;
-  String get save => _localizedValues[locale.languageCode]?['save'] ?? empty;
-  String get delete => _localizedValues[locale.languageCode]?['delete'] ?? empty;
-  String get change => _localizedValues[locale.languageCode]?['change'] ?? empty;
-  String get no => _localizedValues[locale.languageCode]?['no'] ?? empty;
-  String get yes => _localizedValues[locale.languageCode]?['yes'] ?? empty;
-  String get ready => _localizedValues[locale.languageCode]?['ready'] ?? empty;
-  String get myChats => _localizedValues[locale.languageCode]?['my_chats'] ?? empty;
-  String get characters => _localizedValues[locale.languageCode]?['characters'] ?? empty;
-  String get myCards => _localizedValues[locale.languageCode]?['my_cards'] ?? empty;
-  String get settings => _localizedValues[locale.languageCode]?['settings'] ?? empty;
-  String get politicLabel => _localizedValues[locale.languageCode]?['politic_label'] ?? empty;
-  String get removeMessageTitle =>
-      _localizedValues[locale.languageCode]?['remove_message_title'] ?? empty;
-  String get removeMessageAlert =>
-      _localizedValues[locale.languageCode]?['remove_message_alert'] ?? empty;
-  String get emptyHistory => _localizedValues[locale.languageCode]?['empty_history'] ?? empty;
-  String get historySubtitle => _localizedValues[locale.languageCode]?['history_subtitle'] ?? empty;
-  String get historyTitle => _localizedValues[locale.languageCode]?['history_title'] ?? empty;
-  String get attachImage => _localizedValues[locale.languageCode]?['attach_image'] ?? empty;
-  String get chatTitleChange => _localizedValues[locale.languageCode]?['chat_title_change'] ?? empty;
-  String get globalSettingsTitle =>
-      _localizedValues[locale.languageCode]?['global_settings_title'] ?? empty;
-  String get sectionOllamaTokenizer =>
-      _localizedValues[locale.languageCode]?['section_ollama_tokenizer'] ?? empty;
-  String get sectionContextWindow =>
-      _localizedValues[locale.languageCode]?['section_context_window'] ?? empty;
-  String get sectionSamplingParams =>
-      _localizedValues[locale.languageCode]?['section_sampling_params'] ?? empty;
-  String get sectionSystemPrompt =>
-      _localizedValues[locale.languageCode]?['section_system_prompt'] ?? empty;
-  String get sectionSystemTemplate =>
-      _localizedValues[locale.languageCode]?['section_system_template'] ?? empty;
-  String get labelMainModel => _localizedValues[locale.languageCode]?['label_main_model'] ?? empty;
-  String get labelVisionModel =>
-      _localizedValues[locale.languageCode]?['label_vision_model'] ?? empty;
-  String get labelEmbeddingModel =>
-      _localizedValues[locale.languageCode]?['label_embedding_model'] ?? empty;
-  String get labelTokenizer => _localizedValues[locale.languageCode]?['label_tokenizer'] ?? empty;
-  String get addTokenizer => _localizedValues[locale.languageCode]?['add_tokenizer'] ?? empty;
-  String get replaceTokenizerTitle => _localizedValues[locale.languageCode]?['replace_tokenizer_title'] ?? empty;
-  String get replaceTokenizerMsg => _localizedValues[locale.languageCode]?['replace_tokenizer_msg'] ?? empty;
-  String get labelProvider => _localizedValues[locale.languageCode]?['label_provider'] ?? empty;
-  String get labelContextLimit =>
-      _localizedValues[locale.languageCode]?['label_context_limit'] ?? empty;
-  String get labelTemperature =>
-      _localizedValues[locale.languageCode]?['label_temperature'] ?? empty;
-  String get labelMinP => _localizedValues[locale.languageCode]?['label_min_p'] ?? empty;
-  String get labelTopP => _localizedValues[locale.languageCode]?['label_top_p'] ?? empty;
-  String get labelRepeatPenalty =>
-      _localizedValues[locale.languageCode]?['label_repeat_penalty'] ?? empty;
-  String get hintSystemPrompt =>
-      _localizedValues[locale.languageCode]?['hint_system_prompt'] ?? empty;
-  String get hintSystemTemplate =>
-      _localizedValues[locale.languageCode]?['hint_system_template'] ?? empty;
-  String get buttonSettingsSaved =>
-      _localizedValues[locale.languageCode]?['button_save_settings'] ?? empty;
-  String get messageSettingsSaved =>
-      _localizedValues[locale.languageCode]?['message_settings_saved'] ?? empty;
-  String get confirmMessageTitle =>
-      _localizedValues[locale.languageCode]?['confirm_message_title'] ?? empty;
-  String get confirmMessageText =>
-      _localizedValues[locale.languageCode]?['confirm_message_text'] ?? empty;
-  String get confirmEmbeddingsEnable =>
-      _localizedValues[locale.languageCode]?['confirm_embeddings_enable'] ?? empty;
-  String get confirmEmbeddingsDisable =>
-      _localizedValues[locale.languageCode]?['confirm_embeddings_disable'] ?? empty;
-  String get confirmEmbeddingsTitle =>
-      _localizedValues[locale.languageCode]?['confirm_embeddings_title'] ?? empty;
-  String get useEmbeddingsLabel =>
-      _localizedValues[locale.languageCode]?['use_embeddings_label'] ?? empty;
-  String get modelNameHint => _localizedValues[locale.languageCode]?['model_name_hint'] ?? empty;
-  String get toModelsList => _localizedValues[locale.languageCode]?['to_models_list'] ?? empty;
-  String get toModelManual => _localizedValues[locale.languageCode]?['to_model_manual'] ?? empty;
-  String get modelsLoaded => _localizedValues[locale.languageCode]?['models_loaded'] ?? empty;
-  String get modelsSysRequirements => _localizedValues[locale.languageCode]?['models_sys_requirements'] ?? empty;
-  String get modelsDownloadBtnLabel => _localizedValues[locale.languageCode]?['models_download_btn_label'] ?? empty;
-  String get modelsConnected => _localizedValues[locale.languageCode]?['models_connected'] ?? empty;
-  String get ttsAndStt => _localizedValues[locale.languageCode]?['tts_and_stt'] ?? empty;
-  String get removeModelsTitle => _localizedValues[locale.languageCode]?['remove_models_title'] ?? empty;
-  String get removeModelsMsg => _localizedValues[locale.languageCode]?['remove_models_msg'] ?? empty;
+  String get locationFormTitleCreate => _get('location_form_title_create');
+  String get locationFormTitleEdit => _get('location_form_title_edit');
+  String get locationTitleLabel => _get('location_title_label');
+  String get locationTitleHint => _get('location_title_hint');
+  String get locationDescriptionLabel => _get('location_description_label');
+  String get locationDescriptionHint => _get('location_description_hint');
+  String get locationGreetingLabel => _get('location_greeting_label');
+  String get locationGreetingHint => _get('location_greeting_hint');
+  String get locationPubKnowledgeLabel => _get('location_pub_knowledge_label');
+  String get locationPubKnowledgeHint => _get('location_pub_knowledge_hint');
+  String get locationScenarioLabel => _get('location_scenario_label');
+  String get locationScenarioHint => _get('location_scenario_hint');
+  String get locationInstructionsLabel => _get('location_instructions_label');
+  String get locationInstructionsHint => _get('location_instructions_hint');
+  String get removeLocationConfirmTitle => _get('remove_location_confirm_title');
+  String get removeLocationConfirmMessage => _get('remove_location_confirm_message');
+  String get withoutCharacter => _get('without_character');
+  String get charSelectTitle => _get('char_select_title');
 
-  String get loadingModelsTTS => _localizedValues[locale.languageCode]?['loading_models_tts'] ?? empty;
-  String get extractingModelsTTS => _localizedValues[locale.languageCode]?['extracting_models_tts'] ?? empty;
-  String get loadingModelsSTT => _localizedValues[locale.languageCode]?['loading_models_stt'] ?? empty;
-  String get extractingModelsSTT => _localizedValues[locale.languageCode]?['extracting_models_stt'] ?? empty;
+  String get charNameLabel => _get('char_name_label');
+  String get charNameHint => _get('char_name_hint');
+  String get charTitleLabel => _get('char_title_label');
+  String get charTitleHint => _get('char_title_hint');
+  String get greetingLabel => _get('greeting_label');
+  String get greetingHint => _get('greeting_hint');
+  String get appearanceLabel => _get('appearance_label');
+  String get appearanceHint => _get('appearance_hint');
+  String get personalityLabel => _get('personality_label');
+  String get personalityHint => _get('personality_hint');
+  String get scenarioLabel => _get('scenario_label');
+  String get scenarioHint => _get('scenario_hint');
+  String get promptLabel => _get('prompt_label');
+  String get promptHint => _get('prompt_hint');
+  String get notesLabel => _get('notes_label');
+  String get notesHint => _get('notes_hint');
+  String get hiddenPromptLabel => _get('hidden_prompt_label');
+  String get hiddenPromptHint => _get('hidden_prompt_hint');
+  String get hiddenSwitchTitle => _get('hidden_switch_title');
+  String get hiddenSwitchSubtitle => _get('hidden_switch_subtitle');
+  String get confirmOpenPromptTitle => _get('confirm_open_prompt_title');
+  String get confirmOpenPromptLabel => _get('confirm_open_prompt_label');
 
-  String get cropAvatarTitle =>
-      _localizedValues[locale.languageCode]?['crop_avatar_title'] ?? empty;
-  String get replaceAvatar =>
-      _localizedValues[locale.languageCode]?['replace_avatar'] ?? empty;
-  String get lorebooks => _localizedValues[locale.languageCode]?['lorebooks'] ?? empty;
-  String get lorebooksTitle => _localizedValues[locale.languageCode]?['lorebooks_title'] ?? empty;
-  String get noLorebooksMessage =>
-      _localizedValues[locale.languageCode]?['no_lorebooks_message'] ?? empty;
-  String get lorebookFormTitleEdit =>
-      _localizedValues[locale.languageCode]?['lorebook_form_title_edit'] ?? empty;
-  String get lorebookFormTitleCreate =>
-      _localizedValues[locale.languageCode]?['lorebook_form_title_create'] ?? empty;
-  String get lorebookNameLabel =>
-      _localizedValues[locale.languageCode]?['lorebook_name_label'] ?? empty;
-  String get lorebookNameHint =>
-      _localizedValues[locale.languageCode]?['lorebook_name_hint'] ?? empty;
-  String get lorebookAboutLabel =>
-      _localizedValues[locale.languageCode]?['lorebook_about_label'] ?? empty;
-  String get lorebookAboutHint =>
-      _localizedValues[locale.languageCode]?['lorebook_about_hint'] ?? empty;
-  String get createButton => _localizedValues[locale.languageCode]?['create_button'] ?? empty;
-  String get loadingChronicles =>
-      _localizedValues[locale.languageCode]?['loading_chronicles'] ?? empty;
-  String get noLorebookEntries =>
-      _localizedValues[locale.languageCode]?['no_lorebook_entries'] ?? empty;
-  String get lorebookEntryNumber =>
-      _localizedValues[locale.languageCode]?['lorebook_entry_number'] ?? empty;
-  String get titleAddLorebookEntry =>
-      _localizedValues[locale.languageCode]?['title_add_lorebook_entry'] ?? empty;
-  String get titleEditLorebookEntry =>
-      _localizedValues[locale.languageCode]?['title_edit_lorebook_entry'] ?? empty;
-  String get loreHintTitle => _localizedValues[locale.languageCode]?['lore_hint_title'] ?? empty;
-  String get loreHintContent =>
-      _localizedValues[locale.languageCode]?['lore_hint_content'] ?? empty;
-  String get loreErrorTitleEmpty =>
-      _localizedValues[locale.languageCode]?['lore_error_title_empty'] ?? empty;
-  String get loreErrorContentEmpty =>
-      _localizedValues[locale.languageCode]?['lore_error_content_empty'] ?? empty;
-  String get loreActionDeleteEntry =>
-      _localizedValues[locale.languageCode]?['lore_action_delete_entry'] ?? empty;
-  String get lorebookSelectionTitle =>
-      _localizedValues[locale.languageCode]?['lorebook_selection_title'] ?? empty;
-  String get noLorebooksWarning =>
-      _localizedValues[locale.languageCode]?['no_lorebooks_warning'] ?? empty;
-  String get charLorebooks => _localizedValues[locale.languageCode]?['char_lorebooks'] ?? empty;
-  String get charNoLorebooks =>
-      _localizedValues[locale.languageCode]?['char_no_lorebooks_count'] ?? empty;
+  String get deleteButton => _get('delete_button');
+  String get saveButton => _get('save_button');
+  String get charCreateButton => _get('char_create_button');
+  String get userCardsTitle => _get('user_cards_title');
+  String get addUserCardButton => _get('add_user_card_button');
+  String get noUserCardsMessage => _get('no_user_cards_message');
+  String get defaultStatus => _get('default_status');
+  String get additionalStatus => _get('additional_status');
+  String get userCardFormTitleCreate => _get('user_card_form_title_create');
+  String get userCardFormTitleEdit => _get('user_card_form_title_edit');
+  String get cardNameLabel => _get('card_name_label');
+  String get cardNameHint => _get('card_name_hint');
+  String get cardTitleLabel => _get('card_title_label');
+  String get cardTitleHint => _get('card_title_hint');
+  String get descriptionLabel => _get('description_label');
+  String get descriptionHint => _get('description_hint');
+  String get defaultSwitchTitle => _get('default_switch_title');
+  String get defaultSwitchSubtitle => _get('default_switch_subtitle');
+  String get cardCreateButton => _get('card_create_button');
+  String get validationCharName => _get('validation_сhar_name');
+  String get charactersTitle => _get('characters_title');
+  String get addCharacterButton => _get('add_character_button');
+  String get noCharactersMessage => _get('no_characters_message');
+  String get editPrompts => _get('edit_prompts');
+  String get chat => _get('chat');
+  String get chatsListTitle => _get('chats_list_title');
+  String get addChatButton => _get('add_chat_button');
+  String get noChats => _get('no_chats');
+  String get noLastMessage => _get('no_last_message');
+  String get chatTitle => _get('chat_title');
+  String get deleteChatTooltip => _get('delete_chat_tooltip');
+  String get deleteChatDialogTitle => _get('delete_chat_dialog_title');
+  String get deleteChatDialogMessage => _get('delete_chat_dialog_message');
+  String get newChatTooltip => _get('new_chat_tooltip');
+  String get historyTooltip => _get('history_tooltip');
+  String get characterTyping => _get('character_typing');
+  String get selectChat => _get('select_chat');
+  String get changeRoleButton => _get('change_role_button');
+  String get selectRoleButton => _get('select_role_button');
+  String get noRole => _get('no_role');
+  String get writeSomething => _get('write_something');
+  String get selectRoleText => _get('select_role_text');
+  String get noRolesText => _get('no_roles_text');
+  String get startNewChat => _get('start_new_chat');
+  String get confirmNewChat => _get('confirm_new_chat');
+  String get deleteChat => _get('delete_chat');
+  String get editText => _get('edit_text');
+  String get cancel => _get('cancel');
+  String get save => _get('save');
+  String get delete => _get('delete');
+  String get change => _get('change');
+  String get no => _get('no');
+  String get yes => _get('yes');
+  String get ready => _get('ready');
+  String get myChats => _get('my_chats');
+  String get characters => _get('characters');
+  String get myCards => _get('my_cards');
+  String get settings => _get('settings');
+  String get politicLabel => _get('politic_label');
+  String get removeMessageTitle => _get('remove_message_title');
+  String get removeMessageAlert => _get('remove_message_alert');
+  String get emptyHistory => _get('empty_history');
+  String get historySubtitle => _get('history_subtitle');
+  String get historyTitle => _get('history_title');
+  String get attachImage => _get('attach_image');
+  String get chatTitleChange => _get('chat_title_change');
+  String get globalSettingsTitle => _get('global_settings_title');
+  String get sectionOllamaTokenizer => _get('section_ollama_tokenizer');
+  String get sectionContextWindow => _get('section_context_window');
+  String get sectionSamplingParams => _get('section_sampling_params');
+  String get sectionSystemPrompt => _get('section_system_prompt');
+  String get sectionSystemTemplate => _get('section_system_template');
+  String get labelMainModel => _get('label_main_model');
+  String get labelVisionModel => _get('label_vision_model');
+  String get labelEmbeddingModel => _get('label_embedding_model');
+  String get labelTokenizer => _get('label_tokenizer');
+  String get addTokenizer => _get('add_tokenizer');
+  String get replaceTokenizerTitle => _get('replace_tokenizer_title');
+  String get replaceTokenizerMsg => _get('replace_tokenizer_msg');
+  String get labelProvider => _get('label_provider');
+  String get labelContextLimit => _get('label_context_limit');
+  String get labelTemperature => _get('label_temperature');
+  String get labelMinP => _get('label_min_p');
+  String get labelTopP => _get('label_top_p');
+  String get labelRepeatPenalty => _get('label_repeat_penalty');
+  String get hintSystemPrompt => _get('hint_system_prompt');
+  String get hintSystemTemplate => _get('hint_system_template');
+  String get buttonSettingsSaved => _get('button_save_settings');
+  String get messageSettingsSaved => _get('message_settings_saved');
+  String get confirmMessageTitle => _get('confirm_message_title');
+  String get confirmMessageText => _get('confirm_message_text');
+  String get confirmEmbeddingsEnable => _get('confirm_embeddings_enable');
+  String get confirmEmbeddingsDisable => _get('confirm_embeddings_disable');
+  String get confirmEmbeddingsTitle => _get('confirm_embeddings_title');
+  String get useEmbeddingsLabel => _get('use_embeddings_label');
+  String get modelNameHint => _get('model_name_hint');
+  String get toModelsList => _get('to_models_list');
+  String get toModelManual => _get('to_model_manual');
+  String get modelsLoaded => _get('models_loaded');
+  String get modelsSysRequirements => _get('models_sys_requirements');
+  String get modelsDownloadBtnLabel => _get('models_download_btn_label');
+  String get modelsConnected => _get('models_connected');
+  String get ttsAndStt => _get('tts_and_stt');
+  String get removeModelsTitle => _get('remove_models_title');
+  String get removeModelsMsg => _get('remove_models_msg');
 
-  String get export => _localizedValues[locale.languageCode]?['export'] ?? empty;
-  String get import => _localizedValues[locale.languageCode]?['import'] ?? empty;
-  String get exportExt => _localizedValues[locale.languageCode]?['export_ext'] ?? empty;
-  String get imortExt => _localizedValues[locale.languageCode]?['import_ext'] ?? empty;
-  String get apiProvider => _localizedValues[locale.languageCode]?['api_provider'] ?? empty;
-  String get apiProviderAdd => _localizedValues[locale.languageCode]?['api_provider_add'] ?? empty;
-  String get providerAdding => _localizedValues[locale.languageCode]?['provider_adding'] ?? empty;
-  String get providerEditing => _localizedValues[locale.languageCode]?['provider_editing'] ?? empty;
-  String get providerNameLabel =>
-      _localizedValues[locale.languageCode]?['provider_name_label'] ?? empty;
-  String get providerNameHint =>
-      _localizedValues[locale.languageCode]?['provider_name_hint'] ?? empty;
-  String get providerNameErr =>
-      _localizedValues[locale.languageCode]?['provider_name_err'] ?? empty;
-  String get providerUrlLabel =>
-      _localizedValues[locale.languageCode]?['provider_url_label'] ?? empty;
-  String get providerUrlHint =>
-      _localizedValues[locale.languageCode]?['provider_url_hint'] ?? empty;
-  String get providerUrlErr => _localizedValues[locale.languageCode]?['provider_url_err'] ?? empty;
-  String get providerKeyLabel =>
-      _localizedValues[locale.languageCode]?['provider_key_label'] ?? empty;
-  String get providerKeyHint =>
-      _localizedValues[locale.languageCode]?['provider_key_hint'] ?? empty;
-  String get providerKeyErr => _localizedValues[locale.languageCode]?['provider_key_err'] ?? empty;
-  String get providerAddLabel =>
-      _localizedValues[locale.languageCode]?['provider_add_label'] ?? empty;
-  String get providerAddHint =>
-      _localizedValues[locale.languageCode]?['provider_add_hint'] ?? empty;
-  String get providerAddErr => _localizedValues[locale.languageCode]?['provider_add_err'] ?? empty;
-  String get exportLabel => _localizedValues[locale.languageCode]?['export_label'] ?? empty;
-  String get loreUnavailable => _localizedValues[locale.languageCode]?['lore_unavailable'] ?? empty;
-  String get visionUnavailable =>
-      _localizedValues[locale.languageCode]?['vision_unavailable'] ?? empty;
-  String get chatUnavailable => _localizedValues[locale.languageCode]?['chat_unavailable'] ?? empty;
-  String get recordingProcess =>
-      _localizedValues[locale.languageCode]?['recording_process'] ?? empty;
-  String get recordingStart => _localizedValues[locale.languageCode]?['recording_start'] ?? empty;
-  String get recordingStop => _localizedValues[locale.languageCode]?['recording_stop'] ?? empty;
-  String get voiceSettings => _localizedValues[locale.languageCode]?['voice_settings'] ?? empty;
-  String get voiceLang => _localizedValues[locale.languageCode]?['voice_lang'] ?? empty;
-  String get voiceRu => _localizedValues[locale.languageCode]?['voice_ru'] ?? empty;
-  String get voiceEn => _localizedValues[locale.languageCode]?['voice_en'] ?? empty;
-  String get voiceMale => _localizedValues[locale.languageCode]?['voice_male'] ?? empty;
-  String get voiceFemale => _localizedValues[locale.languageCode]?['voice_female'] ?? empty;
-  String get voiceMaleLabel => _localizedValues[locale.languageCode]?['voice_male_label'] ?? empty;
-  String get voiceFemaleLabel =>
-      _localizedValues[locale.languageCode]?['voice_female_label'] ?? empty;
-  String get voiceSettingsHint =>
-      _localizedValues[locale.languageCode]?['voice_settings_hint'] ?? empty;
-  String get selectModel =>
-      _localizedValues[locale.languageCode]?['select_model'] ?? empty;
-  String get notModels =>
-      _localizedValues[locale.languageCode]?['not_models'] ?? empty;
-  String get nothingFound =>
-      _localizedValues[locale.languageCode]?['nothing_found'] ?? empty;
-  String get searchingModel =>
-      _localizedValues[locale.languageCode]?['searching_model'] ?? empty;
+  String get loadingModelsTTS => _get('loading_models_tts');
+  String get extractingModelsTTS => _get('extracting_models_tts');
+  String get loadingModelsSTT => _get('loading_models_stt');
+  String get extractingModelsSTT => _get('extracting_models_stt');
+
+  String get cropAvatarTitle => _get('crop_avatar_title');
+  String get replaceAvatar => _get('replace_avatar');
+  String get lorebooks => _get('lorebooks');
+  String get lorebooksTitle => _get('lorebooks_title');
+  String get noLorebooksMessage => _get('no_lorebooks_message');
+  String get lorebookFormTitleEdit => _get('lorebook_form_title_edit');
+  String get lorebookFormTitleCreate => _get('lorebook_form_title_create');
+  String get lorebookNameLabel => _get('lorebook_name_label');
+  String get lorebookNameHint => _get('lorebook_name_hint');
+  String get lorebookAboutLabel => _get('lorebook_about_label');
+  String get lorebookAboutHint => _get('lorebook_about_hint');
+  String get createButton => _get('create_button');
+  String get loadingChronicles => _get('loading_chronicles');
+  String get noLorebookEntries => _get('no_lorebook_entries');
+  String get lorebookEntryNumber => _get('lorebook_entry_number');
+  String get titleAddLorebookEntry => _get('title_add_lorebook_entry');
+  String get titleEditLorebookEntry => _get('title_edit_lorebook_entry');
+  String get loreHintTitle => _get('lore_hint_title');
+  String get loreHintContent => _get('lore_hint_content');
+  String get loreErrorTitleEmpty => _get('lore_error_title_empty');
+  String get loreErrorContentEmpty => _get('lore_error_content_empty');
+  String get loreActionDeleteEntry => _get('lore_action_delete_entry');
+  String get lorebookSelectionTitle => _get('lorebook_selection_title');
+  String get noLorebooksWarning => _get('no_lorebooks_warning');
+  String get connectedLorebooks => _get('connected_lorebooks');
+  String get noConnectedLorebooks => _get('no_lorebooks_count');
+
+  String get export => _get('export');
+  String get import => _get('import');
+  String get exportExt => _get('export_ext');
+  String get importExt => _get('import_ext');
+  String get apiProvider => _get('api_provider');
+  String get apiProviderAdd => _get('api_provider_add');
+  String get providerAdding => _get('provider_adding');
+  String get providerEditing => _get('provider_editing');
+  String get providerNameLabel => _get('provider_name_label');
+  String get providerNameHint => _get('provider_name_hint');
+  String get providerNameErr => _get('provider_name_err');
+  String get providerUrlLabel => _get('provider_url_label');
+  String get providerUrlHint => _get('provider_url_hint');
+  String get providerUrlErr => _get('provider_url_err');
+  String get providerKeyLabel => _get('provider_key_label');
+  String get providerKeyHint => _get('provider_key_hint');
+  String get providerKeyErr => _get('provider_key_err');
+  String get providerAddLabel => _get('provider_add_label');
+  String get providerAddHint => _get('provider_add_hint');
+  String get providerAddErr => _get('provider_add_err');
+  String get exportLabel => _get('export_label');
+  String get loreUnavailable => _get('lore_unavailable');
+  String get visionUnavailable => _get('vision_unavailable');
+  String get chatUnavailable => _get('chat_unavailable');
+  String get recordingProcess => _get('recording_process');
+  String get recordingStart => _get('recording_start');
+  String get recordingStop => _get('recording_stop');
+  String get voiceSettings => _get('voice_settings');
+  String get voiceLang => _get('voice_lang');
+  String get voiceRu => _get('voice_ru');
+  String get voiceEn => _get('voice_en');
+  String get voiceMale => _get('voice_male');
+  String get voiceFemale => _get('voice_female');
+  String get voiceMaleLabel => _get('voice_male_label');
+  String get voiceFemaleLabel => _get('voice_female_label');
+  String get voiceSettingsHint => _get('voice_settings_hint');
+  String get selectModel => _get('select_model');
+  String get notModels => _get('not_models');
+  String get nothingFound => _get('nothing_found');
+  String get search => _get('search');
 
   String getError(ErrType type, [Object? exception]) {
     switch (type) {
       case ErrType.loadChats:
-        return _localizedValues[locale.languageCode]?['err_load_chats'] ?? type.name;
+        return _get('err_load_chats');
       case ErrType.loadChat:
-        return _localizedValues[locale.languageCode]?['err_load_chat'] ?? type.name;
+        return _get('err_load_chat');
       case ErrType.loadChatHistory:
-        return _localizedValues[locale.languageCode]?['err_load_chat_history'] ?? type.name;
+        return _get('err_load_chat_history');
       case ErrType.loadCharacters:
-        return _localizedValues[locale.languageCode]?['err_load_characters'] ?? type.name;
+        return _get('err_load_characters');
       case ErrType.loadCharacter:
-        return _localizedValues[locale.languageCode]?['err_load_character'] ?? type.name;
+        return _get('err_load_character');
       case ErrType.exportCharacter:
-        return _localizedValues[locale.languageCode]?['err_export_character'] ?? type.name;
+        return _get('err_export_character');
       case ErrType.saveCharacter:
-        return _localizedValues[locale.languageCode]?['err_save_character'] ?? type.name;
+        return _get('err_save_character');
       case ErrType.removeCharacter:
-        return _localizedValues[locale.languageCode]?['err_remove_character'] ?? type.name;
+        return _get('err_remove_character');
       case ErrType.sendMessage:
-        return _localizedValues[locale.languageCode]?['err_send_message'] ?? type.name;
+        return _get('err_send_message');
       case ErrType.loadUserCards:
-        return _localizedValues[locale.languageCode]?['err_load_user_cards'] ?? type.name;
+        return _get('err_load_user_cards');
       case ErrType.saveUserCard:
-        return _localizedValues[locale.languageCode]?['err_save_user_card'] ?? type.name;
+        return _get('err_save_user_card');
       case ErrType.switchMessage:
-        return _localizedValues[locale.languageCode]?['err_switch_message'] ?? type.name;
+        return _get('err_switch_message');
       case ErrType.updateCard:
-        return _localizedValues[locale.languageCode]?['err_update_card'] ?? type.name;
+        return _get('err_update_card');
       case ErrType.editMessage:
-        return _localizedValues[locale.languageCode]?['err_edit_message'] ?? type.name;
+        return _get('err_edit_message');
       case ErrType.removeMessage:
-        return _localizedValues[locale.languageCode]?['err_save_message'] ?? type.name;
+        return _get('err_save_message');
       case ErrType.saveSummary:
-        return _localizedValues[locale.languageCode]?['err_save_summary'] ?? type.name;
+        return _get('err_save_summary');
       case ErrType.loadSettings:
-        return _localizedValues[locale.languageCode]?['err_load_settings'] ?? type.name;
+        return _get('err_load_settings');
       case ErrType.saveSettings:
-        return _localizedValues[locale.languageCode]?['err_save_settings'] ?? type.name;
+        return _get('err_save_settings');
       case ErrType.deleteChat:
-        return _localizedValues[locale.languageCode]?['err_delete_chat'] ?? type.name;
+        return _get('err_delete_chat');
       case ErrType.saveLorebook:
-        return _localizedValues[locale.languageCode]?['err_save_lorebook'] ?? type.name;
+        return _get('err_save_lorebook');
       case ErrType.deleteLorebook:
-        return _localizedValues[locale.languageCode]?['err_delete_lorebook'] ?? type.name;
+        return _get('err_delete_lorebook');
       case ErrType.loadLoreEntries:
-        return _localizedValues[locale.languageCode]?['err_load_lore_entries'] ?? type.name;
+        return _get('err_load_lore_entries');
       case ErrType.image:
-        return _localizedValues[locale.languageCode]?['err_image'] ?? type.name;
+        return _get('err_image');
       case ErrType.remove:
-        return _localizedValues[locale.languageCode]?['err_remove'] ?? type.name;
+        return _get('err_remove');
       case ErrType.save:
-        return _localizedValues[locale.languageCode]?['err_save'] ?? type.name;
+        return _get('err_save');
       case ErrType.load:
-        return _localizedValues[locale.languageCode]?['err_load'] ?? type.name;
+        return _get('err_load');
       case ErrType.regenerate:
-        return _localizedValues[locale.languageCode]?['err_regenerate'] ?? type.name;
+        return _get('err_regenerate');
       case ErrType.recognize:
-        return _localizedValues[locale.languageCode]?['err_recognize'] ?? type.name;
+        return _get('err_recognize');
       case ErrType.tts:
-        return _localizedValues[locale.languageCode]?['err_tts'] ?? type.name;
+        return _get('err_tts');
       case ErrType.loadModel:
-        return _localizedValues[locale.languageCode]?['err_load_model'] ?? type.name;
+        return _get('err_load_model');
     }
   }
 }

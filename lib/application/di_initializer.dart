@@ -5,6 +5,7 @@ import 'package:den_ai/repositories/characters_repository.dart';
 import 'package:den_ai/repositories/chats_repository.dart';
 import 'package:den_ai/repositories/database.dart';
 import 'package:den_ai/repositories/lorebooks_repository.dart';
+import 'package:den_ai/repositories/novel_repository.dart';
 import 'package:den_ai/repositories/provider/interceptor.dart';
 import 'package:den_ai/repositories/settings_repository.dart';
 import 'package:den_ai/repositories/statistics_repository.dart';
@@ -58,6 +59,7 @@ class DiInitializer {
     di.registerSingleton(SettingsRepository(database, secureStorage));
     di.registerSingleton(LorebooksRepository(database));
     di.registerSingleton(StatisticsRepository(database));
+    di.registerSingleton(NovelRepository(database));
     di.registerSingleton(ChatGenerationService(client, chatsRepo, tokenCounter));
     di.registerSingleton(DownloadTool(dio));
 

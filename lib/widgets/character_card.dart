@@ -8,13 +8,13 @@ import 'package:flutter/material.dart';
 class CharacterCard extends StatelessWidget {
   final CharPreview character;
   final Function(int charId) onPressed;
-  final Function(int charId) onEditPressed;
+  final Function(int charId)? onEditPressed;
 
   const CharacterCard({
     super.key,
     required this.character,
     required this.onPressed,
-    required this.onEditPressed,
+    this.onEditPressed,
   });
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,7 @@ class CharacterCard extends StatelessWidget {
                             size: cardWidth,
                             isCircle: false,
                           ),
-                    if (character.type != CharType.system)
+                    if (character.type != CharType.system && onEditPressed != null)
                       Positioned(
                         top: 8,
                         right: 8,
@@ -65,7 +65,7 @@ class CharacterCard extends StatelessWidget {
                             minimumSize: Size.zero,
                             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                           ),
-                          onPressed: () => onEditPressed(character.id),
+                          onPressed: () => onEditPressed!(character.id),
                         ),
                       ),
                   ],

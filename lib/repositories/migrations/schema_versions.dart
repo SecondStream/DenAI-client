@@ -2364,6 +2364,7 @@ final class Schema9 extends i0.VersionedSchema {
         _column_59,
         _column_60,
         _column_61,
+        _column_62,
       ],
       attachedDatabase: database,
     ),
@@ -2380,7 +2381,7 @@ final class Schema9 extends i0.VersionedSchema {
         _column_56,
         _column_53,
         _column_21,
-        _column_62,
+        _column_63,
         _column_30,
       ],
       attachedDatabase: database,
@@ -2393,7 +2394,7 @@ final class Schema9 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [],
-      columns: [_column_0, _column_63, _column_64],
+      columns: [_column_0, _column_64, _column_65],
       attachedDatabase: database,
     ),
     alias: null,
@@ -2412,7 +2413,7 @@ final class Schema9 extends i0.VersionedSchema {
         _column_21,
         _column_4,
         _column_45,
-        _column_65,
+        _column_66,
       ],
       attachedDatabase: database,
     ),
@@ -2584,6 +2585,8 @@ class Shape19 extends i0.VersionedTable {
       columnsByName['public_knowledge']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<int> get isInitial =>
       columnsByName['is_initial']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get isSocial =>
+      columnsByName['is_social']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get parentId =>
       columnsByName['parent_id']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get characterId =>
@@ -2604,8 +2607,8 @@ i1.GeneratedColumn<int> _column_57(String aliasedName) =>
       aliasedName,
       false,
       type: i1.DriftSqlType.int,
-      $customConstraints: 'NOT NULL DEFAULT 0 CHECK (is_public IN (0, 1))',
-      defaultValue: const i1.CustomExpression('0'),
+      $customConstraints: 'NOT NULL DEFAULT 1 CHECK (is_public IN (0, 1))',
+      defaultValue: const i1.CustomExpression('1'),
     );
 i1.GeneratedColumn<String> _column_58(String aliasedName) =>
     i1.GeneratedColumn<String>(
@@ -2627,6 +2630,15 @@ i1.GeneratedColumn<int> _column_59(String aliasedName) =>
     );
 i1.GeneratedColumn<int> _column_60(String aliasedName) =>
     i1.GeneratedColumn<int>(
+      'is_social',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NOT NULL DEFAULT 0 CHECK (is_social IN (0, 1))',
+      defaultValue: const i1.CustomExpression('0'),
+    );
+i1.GeneratedColumn<int> _column_61(String aliasedName) =>
+    i1.GeneratedColumn<int>(
       'parent_id',
       aliasedName,
       true,
@@ -2634,7 +2646,7 @@ i1.GeneratedColumn<int> _column_60(String aliasedName) =>
       $customConstraints:
           'NULL REFERENCES novel_locations(id)ON DELETE SET NULL',
     );
-i1.GeneratedColumn<int> _column_61(String aliasedName) =>
+i1.GeneratedColumn<int> _column_62(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'character_id',
       aliasedName,
@@ -2659,7 +2671,7 @@ class Shape20 extends i0.VersionedTable {
       columnsByName['created_at']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_62(String aliasedName) =>
+i1.GeneratedColumn<int> _column_63(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'current_location_id',
       aliasedName,
@@ -2679,7 +2691,7 @@ class Shape21 extends i0.VersionedTable {
       columnsByName['location_id']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_63(String aliasedName) =>
+i1.GeneratedColumn<int> _column_64(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'novel_session_id',
       aliasedName,
@@ -2688,7 +2700,7 @@ i1.GeneratedColumn<int> _column_63(String aliasedName) =>
       $customConstraints:
           'NOT NULL REFERENCES novel_sessions(id)ON DELETE CASCADE',
     );
-i1.GeneratedColumn<int> _column_64(String aliasedName) =>
+i1.GeneratedColumn<int> _column_65(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'location_id',
       aliasedName,
@@ -2718,14 +2730,14 @@ class Shape22 extends i0.VersionedTable {
       columnsByName['novel_session_node_id']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_65(String aliasedName) =>
+i1.GeneratedColumn<int> _column_66(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'novel_session_node_id',
       aliasedName,
       true,
       type: i1.DriftSqlType.int,
       $customConstraints:
-          'NULL REFERENCES novel_session_nodes(id)ON DELETE SET NULL',
+          'NULL REFERENCES novel_session_nodes(id)ON DELETE CASCADE',
     );
 
 class Shape23 extends i0.VersionedTable {

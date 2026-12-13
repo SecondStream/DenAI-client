@@ -5,10 +5,14 @@ import 'package:den_ai/application/logger.dart';
 import 'package:path/path.dart' as p;
 
 class LoreVectorStorage {
-  static const String _subDir = 'lore_vectors';
+  static const String _loreDir = 'lore_vectors';
+  static const String _novelDir = 'novel_vectors';
+
+  static String getLoreName(int lorebookId) => 'vectors_$lorebookId.bin';
+  static String getChatName(int chatId) => 'chat_$chatId.bin';
 
   static Future<bool> hasVectorFiles() async {
-    final Directory targetDir = Directory(p.join(AppEnv.supportDir, _subDir));
+    final Directory targetDir = Directory(p.join(AppEnv.supportDir, _loreDir));
     if (!await targetDir.exists()) {
       return false;
     }
@@ -25,14 +29,14 @@ class LoreVectorStorage {
     return false;
   }
 
-  Future<File> _getVectorFile(int lorebookId) async {
-    final Directory targetDir = Directory(p.join(AppEnv.supportDir, _subDir));
+  Future<File> _getVectorFile(String name, String subdir) async {
+    final Directory targetDir = Directory(p.join(AppEnv.supportDir, subdir));
 
     if (!await targetDir.exists()) {
       await targetDir.create(recursive: true);
     }
 
-    return File(p.join(targetDir.path, 'vectors_$lorebookId.bin'));
+    return File(p.join(targetDir.path, name));
   }
 
   Future<void> saveVectors(int lorebookId, List<List<double>> embeddings) async {
@@ -56,13 +60,13 @@ class LoreVectorStorage {
       }
     }
 
-    final File file = await _getVectorFile(lorebookId);
+    final File file = await _getVectorFile(getLoreName(lorebookId), _loreDir);
     await file.writeAsBytes(bytes, mode: FileMode.write, flush: true);
   }
 
   Future<List<List<double>>> loadVectors(int lorebookId) async {
     try {
-      final File file = await _getVectorFile(lorebookId);
+      final File file = await _getVectorFile(getLoreName(lorebookId), _loreDir);
       if (!await file.exists()) return const [];
 
       final Uint8List bytes = await file.readAsBytes();
@@ -93,10 +97,25 @@ class LoreVectorStorage {
     }
   }
 
-  Future<void> deleteVectors(int lorebookId) async {
-    final File file = await _getVectorFile(lorebookId);
+  Future<void> deleteLoreVectors(int lorebookId) async {
+    final File file = await _getVectorFile(getLoreName(lorebookId), _loreDir);
     if (await file.exists()) {
       await file.delete();
+    }
+  }
+
+  Future<void> deleteNovelVectors(int sessionId, {int? chatId}) async {
+    final subdir = p.join(_novelDir, 'session_$sessionId');
+    if (chatId != null) {
+      final File file = await _getVectorFile(getChatName(chatId), subdir);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } else {
+      final Directory targetDir = Directory(p.join(AppEnv.supportDir, subdir));
+      if (await targetDir.exists()) {
+        await targetDir.delete(recursive: true);
+      }
     }
   }
 }

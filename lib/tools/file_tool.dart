@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:den_ai/application/env.dart';
+import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/common/stt_assets.dart';
 import 'package:den_ai/common/tts_assets.dart';
 import 'package:flutter/services.dart';
@@ -166,6 +167,19 @@ abstract class FileTool {
     final file = File(path);
     if (await file.exists()) {
       await file.delete();
+    }
+  }
+
+  static Future<void> removeList(List<String?> list, {String? from}) async {
+    try {
+      for (var path in list) {
+        if (path != null) {
+          if (from != null) path = p.join(from, path);
+          await remove(path);
+        }
+      }
+    } catch (e, st) {
+      AppLogger.error('Remove files', error: e, stackTrace: st);
     }
   }
 

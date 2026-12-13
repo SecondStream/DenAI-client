@@ -478,14 +478,14 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      loc.charLorebooks,
+                      loc.connectedLorebooks,
                       style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       _selectedLorebookIds.isEmpty
-                          ? loc.charNoLorebooks
-                          : loc.charLorebookCount(_selectedLorebookIds.length),
+                          ? loc.noConnectedLorebooks
+                          : loc.lorebookCount(_selectedLorebookIds.length),
                       style: TextStyle(color: theme.hintColor, fontSize: 12),
                     ),
                   ],

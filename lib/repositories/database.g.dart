@@ -2851,7 +2851,7 @@ class $NovelLocationsTable extends NovelLocations
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'CHECK ("is_public" IN (0, 1))',
     ),
-    defaultValue: const Constant(false),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _publicKnowledgeMeta = const VerificationMeta(
     'publicKnowledge',
@@ -2877,6 +2877,21 @@ class $NovelLocationsTable extends NovelLocations
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
       'CHECK ("is_initial" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isSocialMeta = const VerificationMeta(
+    'isSocial',
+  );
+  @override
+  late final GeneratedColumn<bool> isSocial = GeneratedColumn<bool>(
+    'is_social',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_social" IN (0, 1))',
     ),
     defaultValue: const Constant(false),
   );
@@ -2924,6 +2939,7 @@ class $NovelLocationsTable extends NovelLocations
     isPublic,
     publicKnowledge,
     isInitial,
+    isSocial,
     parentId,
     characterId,
   ];
@@ -3034,6 +3050,12 @@ class $NovelLocationsTable extends NovelLocations
         isInitial.isAcceptableOrUnknown(data['is_initial']!, _isInitialMeta),
       );
     }
+    if (data.containsKey('is_social')) {
+      context.handle(
+        _isSocialMeta,
+        isSocial.isAcceptableOrUnknown(data['is_social']!, _isSocialMeta),
+      );
+    }
     if (data.containsKey('parent_id')) {
       context.handle(
         _parentIdMeta,
@@ -3114,6 +3136,10 @@ class $NovelLocationsTable extends NovelLocations
         DriftSqlType.bool,
         data['${effectivePrefix}is_initial'],
       )!,
+      isSocial: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_social'],
+      )!,
       parentId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}parent_id'],
@@ -3147,6 +3173,7 @@ class NovelLocationData extends DataClass
   final bool isPublic;
   final String publicKnowledge;
   final bool isInitial;
+  final bool isSocial;
   final int? parentId;
   final int? characterId;
   const NovelLocationData({
@@ -3164,6 +3191,7 @@ class NovelLocationData extends DataClass
     required this.isPublic,
     required this.publicKnowledge,
     required this.isInitial,
+    required this.isSocial,
     this.parentId,
     this.characterId,
   });
@@ -3190,6 +3218,7 @@ class NovelLocationData extends DataClass
     map['is_public'] = Variable<bool>(isPublic);
     map['public_knowledge'] = Variable<String>(publicKnowledge);
     map['is_initial'] = Variable<bool>(isInitial);
+    map['is_social'] = Variable<bool>(isSocial);
     if (!nullToAbsent || parentId != null) {
       map['parent_id'] = Variable<int>(parentId);
     }
@@ -3219,6 +3248,7 @@ class NovelLocationData extends DataClass
       isPublic: Value(isPublic),
       publicKnowledge: Value(publicKnowledge),
       isInitial: Value(isInitial),
+      isSocial: Value(isSocial),
       parentId: parentId == null && nullToAbsent
           ? const Value.absent()
           : Value(parentId),
@@ -3248,6 +3278,7 @@ class NovelLocationData extends DataClass
       isPublic: serializer.fromJson<bool>(json['isPublic']),
       publicKnowledge: serializer.fromJson<String>(json['publicKnowledge']),
       isInitial: serializer.fromJson<bool>(json['isInitial']),
+      isSocial: serializer.fromJson<bool>(json['isSocial']),
       parentId: serializer.fromJson<int?>(json['parentId']),
       characterId: serializer.fromJson<int?>(json['characterId']),
     );
@@ -3270,6 +3301,7 @@ class NovelLocationData extends DataClass
       'isPublic': serializer.toJson<bool>(isPublic),
       'publicKnowledge': serializer.toJson<String>(publicKnowledge),
       'isInitial': serializer.toJson<bool>(isInitial),
+      'isSocial': serializer.toJson<bool>(isSocial),
       'parentId': serializer.toJson<int?>(parentId),
       'characterId': serializer.toJson<int?>(characterId),
     };
@@ -3290,6 +3322,7 @@ class NovelLocationData extends DataClass
     bool? isPublic,
     String? publicKnowledge,
     bool? isInitial,
+    bool? isSocial,
     Value<int?> parentId = const Value.absent(),
     Value<int?> characterId = const Value.absent(),
   }) => NovelLocationData(
@@ -3307,6 +3340,7 @@ class NovelLocationData extends DataClass
     isPublic: isPublic ?? this.isPublic,
     publicKnowledge: publicKnowledge ?? this.publicKnowledge,
     isInitial: isInitial ?? this.isInitial,
+    isSocial: isSocial ?? this.isSocial,
     parentId: parentId.present ? parentId.value : this.parentId,
     characterId: characterId.present ? characterId.value : this.characterId,
   );
@@ -3336,6 +3370,7 @@ class NovelLocationData extends DataClass
           ? data.publicKnowledge.value
           : this.publicKnowledge,
       isInitial: data.isInitial.present ? data.isInitial.value : this.isInitial,
+      isSocial: data.isSocial.present ? data.isSocial.value : this.isSocial,
       parentId: data.parentId.present ? data.parentId.value : this.parentId,
       characterId: data.characterId.present
           ? data.characterId.value
@@ -3360,6 +3395,7 @@ class NovelLocationData extends DataClass
           ..write('isPublic: $isPublic, ')
           ..write('publicKnowledge: $publicKnowledge, ')
           ..write('isInitial: $isInitial, ')
+          ..write('isSocial: $isSocial, ')
           ..write('parentId: $parentId, ')
           ..write('characterId: $characterId')
           ..write(')'))
@@ -3382,6 +3418,7 @@ class NovelLocationData extends DataClass
     isPublic,
     publicKnowledge,
     isInitial,
+    isSocial,
     parentId,
     characterId,
   );
@@ -3403,6 +3440,7 @@ class NovelLocationData extends DataClass
           other.isPublic == this.isPublic &&
           other.publicKnowledge == this.publicKnowledge &&
           other.isInitial == this.isInitial &&
+          other.isSocial == this.isSocial &&
           other.parentId == this.parentId &&
           other.characterId == this.characterId);
 }
@@ -3422,6 +3460,7 @@ class NovelLocationsCompanion extends UpdateCompanion<NovelLocationData> {
   final Value<bool> isPublic;
   final Value<String> publicKnowledge;
   final Value<bool> isInitial;
+  final Value<bool> isSocial;
   final Value<int?> parentId;
   final Value<int?> characterId;
   const NovelLocationsCompanion({
@@ -3439,6 +3478,7 @@ class NovelLocationsCompanion extends UpdateCompanion<NovelLocationData> {
     this.isPublic = const Value.absent(),
     this.publicKnowledge = const Value.absent(),
     this.isInitial = const Value.absent(),
+    this.isSocial = const Value.absent(),
     this.parentId = const Value.absent(),
     this.characterId = const Value.absent(),
   });
@@ -3457,6 +3497,7 @@ class NovelLocationsCompanion extends UpdateCompanion<NovelLocationData> {
     this.isPublic = const Value.absent(),
     this.publicKnowledge = const Value.absent(),
     this.isInitial = const Value.absent(),
+    this.isSocial = const Value.absent(),
     this.parentId = const Value.absent(),
     this.characterId = const Value.absent(),
   }) : novelId = Value(novelId);
@@ -3475,6 +3516,7 @@ class NovelLocationsCompanion extends UpdateCompanion<NovelLocationData> {
     Expression<bool>? isPublic,
     Expression<String>? publicKnowledge,
     Expression<bool>? isInitial,
+    Expression<bool>? isSocial,
     Expression<int>? parentId,
     Expression<int>? characterId,
   }) {
@@ -3493,6 +3535,7 @@ class NovelLocationsCompanion extends UpdateCompanion<NovelLocationData> {
       if (isPublic != null) 'is_public': isPublic,
       if (publicKnowledge != null) 'public_knowledge': publicKnowledge,
       if (isInitial != null) 'is_initial': isInitial,
+      if (isSocial != null) 'is_social': isSocial,
       if (parentId != null) 'parent_id': parentId,
       if (characterId != null) 'character_id': characterId,
     });
@@ -3513,6 +3556,7 @@ class NovelLocationsCompanion extends UpdateCompanion<NovelLocationData> {
     Value<bool>? isPublic,
     Value<String>? publicKnowledge,
     Value<bool>? isInitial,
+    Value<bool>? isSocial,
     Value<int?>? parentId,
     Value<int?>? characterId,
   }) {
@@ -3531,6 +3575,7 @@ class NovelLocationsCompanion extends UpdateCompanion<NovelLocationData> {
       isPublic: isPublic ?? this.isPublic,
       publicKnowledge: publicKnowledge ?? this.publicKnowledge,
       isInitial: isInitial ?? this.isInitial,
+      isSocial: isSocial ?? this.isSocial,
       parentId: parentId ?? this.parentId,
       characterId: characterId ?? this.characterId,
     );
@@ -3581,6 +3626,9 @@ class NovelLocationsCompanion extends UpdateCompanion<NovelLocationData> {
     if (isInitial.present) {
       map['is_initial'] = Variable<bool>(isInitial.value);
     }
+    if (isSocial.present) {
+      map['is_social'] = Variable<bool>(isSocial.value);
+    }
     if (parentId.present) {
       map['parent_id'] = Variable<int>(parentId.value);
     }
@@ -3607,6 +3655,7 @@ class NovelLocationsCompanion extends UpdateCompanion<NovelLocationData> {
           ..write('isPublic: $isPublic, ')
           ..write('publicKnowledge: $publicKnowledge, ')
           ..write('isInitial: $isInitial, ')
+          ..write('isSocial: $isSocial, ')
           ..write('parentId: $parentId, ')
           ..write('characterId: $characterId')
           ..write(')'))
@@ -4398,7 +4447,7 @@ class $ChatsTable extends Chats with TableInfo<$ChatsTable, ChatData> {
     type: DriftSqlType.int,
     requiredDuringInsert: false,
     defaultConstraints: GeneratedColumn.constraintIsAlways(
-      'REFERENCES novel_session_nodes (id) ON DELETE SET NULL',
+      'REFERENCES novel_session_nodes (id) ON DELETE CASCADE',
     ),
   );
   @override
@@ -7848,7 +7897,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         'novel_session_nodes',
         limitUpdateKind: UpdateKind.delete,
       ),
-      result: [TableUpdate('chats', kind: UpdateKind.update)],
+      result: [TableUpdate('chats', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(
@@ -10721,6 +10770,7 @@ typedef $$NovelLocationsTableCreateCompanionBuilder =
       Value<bool> isPublic,
       Value<String> publicKnowledge,
       Value<bool> isInitial,
+      Value<bool> isSocial,
       Value<int?> parentId,
       Value<int?> characterId,
     });
@@ -10740,6 +10790,7 @@ typedef $$NovelLocationsTableUpdateCompanionBuilder =
       Value<bool> isPublic,
       Value<String> publicKnowledge,
       Value<bool> isInitial,
+      Value<bool> isSocial,
       Value<int?> parentId,
       Value<int?> characterId,
     });
@@ -10919,6 +10970,11 @@ class $$NovelLocationsTableFilterComposer
 
   ColumnFilters<bool> get isInitial => $composableBuilder(
     column: $table.isInitial,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isSocial => $composableBuilder(
+    column: $table.isSocial,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11116,6 +11172,11 @@ class $$NovelLocationsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<bool> get isSocial => $composableBuilder(
+    column: $table.isSocial,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$NovelsTableOrderingComposer get novelId {
     final $$NovelsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -11243,6 +11304,9 @@ class $$NovelLocationsTableAnnotationComposer
 
   GeneratedColumn<bool> get isInitial =>
       $composableBuilder(column: $table.isInitial, builder: (column) => column);
+
+  GeneratedColumn<bool> get isSocial =>
+      $composableBuilder(column: $table.isSocial, builder: (column) => column);
 
   $$NovelsTableAnnotationComposer get novelId {
     final $$NovelsTableAnnotationComposer composer = $composerBuilder(
@@ -11415,6 +11479,7 @@ class $$NovelLocationsTableTableManager
                 Value<bool> isPublic = const Value.absent(),
                 Value<String> publicKnowledge = const Value.absent(),
                 Value<bool> isInitial = const Value.absent(),
+                Value<bool> isSocial = const Value.absent(),
                 Value<int?> parentId = const Value.absent(),
                 Value<int?> characterId = const Value.absent(),
               }) => NovelLocationsCompanion(
@@ -11432,6 +11497,7 @@ class $$NovelLocationsTableTableManager
                 isPublic: isPublic,
                 publicKnowledge: publicKnowledge,
                 isInitial: isInitial,
+                isSocial: isSocial,
                 parentId: parentId,
                 characterId: characterId,
               ),
@@ -11451,6 +11517,7 @@ class $$NovelLocationsTableTableManager
                 Value<bool> isPublic = const Value.absent(),
                 Value<String> publicKnowledge = const Value.absent(),
                 Value<bool> isInitial = const Value.absent(),
+                Value<bool> isSocial = const Value.absent(),
                 Value<int?> parentId = const Value.absent(),
                 Value<int?> characterId = const Value.absent(),
               }) => NovelLocationsCompanion.insert(
@@ -11468,6 +11535,7 @@ class $$NovelLocationsTableTableManager
                 isPublic: isPublic,
                 publicKnowledge: publicKnowledge,
                 isInitial: isInitial,
+                isSocial: isSocial,
                 parentId: parentId,
                 characterId: characterId,
               ),

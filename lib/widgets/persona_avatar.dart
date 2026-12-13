@@ -34,10 +34,10 @@ class PersonaAvatar extends StatelessWidget {
          getCropData: persona?.getCropData,
        );
 
-  factory PersonaAvatar.form(String? avatarUrl, CropData? cropData, Color iconColor) {
+  factory PersonaAvatar.form(String? avatarUrl, CropData? cropData, Color iconColor, {double size = 120}) {
     return PersonaAvatar._internal(
-      size: 120,
-      iconSize: 40,
+      size: size,
+      iconSize: size / 3,
       icon: Icons.add_a_photo,
       iconColor: iconColor,
       avatarUrl: avatarUrl,

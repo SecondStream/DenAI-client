@@ -18,6 +18,7 @@ class NovelLocation extends PlacedPersona {
   final String publicKnowledge;
   final bool isInitial;
   final CharPreview? character;
+  final bool isSocial;
 
   NovelLocation._({
     required this.id,
@@ -35,6 +36,7 @@ class NovelLocation extends PlacedPersona {
     required this.publicKnowledge,
     required this.isInitial,
     required this.character,
+    required this.isSocial,
   });
 
   factory NovelLocation.fromDb(NovelLocationData data, {required CharPreview? character}) {
@@ -53,6 +55,7 @@ class NovelLocation extends PlacedPersona {
       isPublic: data.isPublic,
       publicKnowledge: data.publicKnowledge,
       isInitial: data.isInitial,
+      isSocial: data.isSocial,
       character: character,
     );
   }
@@ -71,9 +74,10 @@ class NovelLocations extends Table {
   TextColumn get scenario => text().withDefault(const Constant(''))();
   TextColumn get hiddenPrompt => text().withDefault(const Constant(''))();
   TextColumn get instructions => text().withDefault(const Constant(''))();
-  BoolColumn get isPublic => boolean().withDefault(const Constant(false))();
+  BoolColumn get isPublic => boolean().withDefault(const Constant(true))();
   TextColumn get publicKnowledge => text().withDefault(const Constant(''))();
   BoolColumn get isInitial => boolean().withDefault(const Constant(false))();
+  BoolColumn get isSocial => boolean().withDefault(const Constant(false))();
   IntColumn get parentId =>
       integer().nullable().references(NovelLocations, #id, onDelete: KeyAction.setNull)();
   IntColumn get characterId =>

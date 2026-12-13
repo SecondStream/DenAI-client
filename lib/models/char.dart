@@ -1,10 +1,7 @@
-import 'dart:convert';
-import 'package:den_ai/models/crop_data.dart';
 import 'package:den_ai/models/persona.dart';
 import 'package:den_ai/repositories/database.dart' show CharData;
 import 'package:drift/drift.dart';
 import 'lorebook.dart';
-import 'package:path/path.dart' as p;
 
 enum CharType { user, system }
 
