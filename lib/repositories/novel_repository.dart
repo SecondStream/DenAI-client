@@ -145,7 +145,7 @@ class NovelRepository extends BaseRepository {
     String hiddenPrompt = '',
     String instructions = '',
     String publicKnowledge = '',
-    bool isPublic = false,
+    bool isPublic = true,
     bool isInitial = false,
     bool isSocial = false,
     int? parentId,

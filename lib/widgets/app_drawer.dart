@@ -68,6 +68,16 @@ class AppDrawer extends StatelessWidget {
                 },
               ),
               ListTile(
+                leading: const Icon(Icons.history_edu, color: Colors.white70),
+                title: Text(loc.novels, style: TextStyle(color: Colors.white)),
+                selected: currentRoute == AppRoutes.novels,
+                selectedTileColor: theme.colorScheme.primary.withValues(alpha: 0.15),
+                titleAlignment: ListTileTitleAlignment.center,
+                onTap: () {
+                  context.replace(AppRoutes.novels);
+                },
+              ),
+              ListTile(
                 leading: const Icon(Icons.account_box, color: Colors.white70),
                 title: Text(loc.myCards, style: TextStyle(color: Colors.white)),
                 selected: currentRoute == AppRoutes.userCards,

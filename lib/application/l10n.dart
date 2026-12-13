@@ -138,6 +138,11 @@ class AppLocalization {
       'without_character': 'Without a character',
       'char_select_title': 'Character Selection',
 
+      // --- Novel list screen ---
+      'no_novels_message': 'You don’t have any novels yet.\nTap the \'+\' in the top-right corner to create a new one.',
+      'locations': 'Locations',
+      'novels': 'Novels',
+
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Create Character',
       'character_form_title_edit': 'Edit Character',
@@ -462,6 +467,11 @@ class AppLocalization {
       'without_character': 'Без персонажа',
       'char_select_title': 'Выбор персонажа',
 
+      // --- Экран списка новелл ---
+      'no_novels_message': 'У вас пока нет новелл.\nНажмите \'+\' в верхнем правом углу, чтобы создать новую.',
+      'locations': 'Локации',
+      'novels': 'Новеллы',
+
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Создать Персонажа',
       'character_form_title_edit': 'Редактировать персонажа',
@@ -774,6 +784,10 @@ class AppLocalization {
   String get removeLocationConfirmMessage => _get('remove_location_confirm_message');
   String get withoutCharacter => _get('without_character');
   String get charSelectTitle => _get('char_select_title');
+
+  String get noNovelsMessage => _get('no_novels_message');
+  String get locations => _get('locations');
+  String get novels => _get('novels');
 
   String get charNameLabel => _get('char_name_label');
   String get charNameHint => _get('char_name_hint');
