@@ -11,6 +11,8 @@ import 'package:den_ai/managers/lore_vector_storage.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:den_ai/tools/file_tool.dart';
 import 'package:den_ai/widgets/app_drawer.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/dialogs/confirmation_dialog.dart';
 import 'package:den_ai/widgets/dialogs/edit_provider_dialog.dart';
 import 'package:den_ai/widgets/download_progress.dart';
@@ -147,8 +149,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
         context.read<AppStatusBloc>(),
         context.notifyBloc,
       )..add(LoadAllSettingsEvent()),
-      child: Scaffold(
-        appBar: AppBar(
+      child: AppScaffold(
+        appBar: AppTopBar(
           title: Text(loc.globalSettingsTitle),
           actions: [
             IconButton(

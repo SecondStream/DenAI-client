@@ -4,6 +4,8 @@
 
 - Image size optimization
 - Deleting old avatar images
+- Application workspace width limit
+- Background animation on wide screens
 
 ### Fixed
 

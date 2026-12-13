@@ -5,6 +5,8 @@ import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:den_ai/screens/chat_screen.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/character_card.dart';
 import 'package:den_ai/widgets/placeholder.dart';
 import 'package:flutter/material.dart';
@@ -24,8 +26,8 @@ class CharactersScreen extends StatelessWidget {
           CharactersBloc(GetIt.instance.get(), context.notifyBloc)..add(LoadAllCharactersEvent()),
       child: Builder(
         builder: (context) {
-          return Scaffold(
-            appBar: AppBar(
+          return AppScaffold(
+            appBar: AppTopBar(
               title: Text(loc.charactersTitle),
               actions: [
                 IconButton(

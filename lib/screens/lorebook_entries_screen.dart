@@ -1,5 +1,7 @@
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/placeholder.dart';
 import 'package:den_ai/widgets/status.dart';
 import 'package:den_ai/widgets/dialogs/lore_entry_dialog.dart';
@@ -41,8 +43,8 @@ class LorebookEntriesScreen extends StatelessWidget {
         GetIt.instance.get(),
         context.notifyBloc,
       )..add(LoadEntriesEvent(bookId)),
-      child: Scaffold(
-        appBar: AppBar(
+      child: AppScaffold(
+        appBar: AppTopBar(
           title: BlocBuilder<LorebookEntriesBloc, LorebookEntriesState>(
             builder: (context, state) {
               return Text(bookName);

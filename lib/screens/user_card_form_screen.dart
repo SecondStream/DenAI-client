@@ -2,6 +2,8 @@ import 'package:den_ai/application/env.dart';
 import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/screens/persona_form_screen.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/dialogs/confirmation_dialog.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
 import 'package:flutter/material.dart';
@@ -65,8 +67,8 @@ class _UserCardFormScreenState extends PersonaFormScreenState<UserCardFormScreen
       create: (context) =>
           UserCardFormBloc(GetIt.instance.get(), context.notifyBloc)
             ..add(ShownUserCardEvent(widget.cardId)),
-      child: Scaffold(
-        appBar: AppBar(
+      child: AppScaffold(
+        appBar: AppTopBar(
           title: Text(
             widget.cardId != null ? loc.userCardFormTitleEdit : loc.userCardFormTitleCreate,
           ),

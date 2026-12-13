@@ -10,6 +10,8 @@ import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/services/tts_player_service.dart';
 import 'package:den_ai/tools/audio_record_tool.dart';
 import 'package:den_ai/tools/stt_tool.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/dialogs/edit_title_dialog.dart';
 import 'package:den_ai/widgets/dialogs/voice_settings.dart';
 import 'package:den_ai/widgets/status.dart';
@@ -150,9 +152,15 @@ class _ChatScreenState extends State<ChatScreen> {
           final isActionsBlocked = state is! ChatLoadedState || state.isAiTyping;
           final title = state is! ChatLoadedState ? loc.chatTitle : state.title;
           final canEditTitle = state is ChatLoadedState && !state.isAiTyping;
-          return Scaffold(
-            appBar: AppBar(
-              titleSpacing: 0,
+          final bgFile =
+              state is ChatLoadedState && state.background != null && state.background!.isNotEmpty
+              ? FileImage(File(p.join(AppEnv.baseUrl, state.background)))
+              : null;
+          return AppScaffold(
+            showAnimatedBackground: bgFile == null && state is ChatLoadedState,
+            backgroundImage: bgFile,
+            appBar: AppTopBar(
+              //titleSpacing: 0,
               title: InkWell(
                 borderRadius: BorderRadius.circular(8),
                 onTap: canEditTitle ? () => _showEditTitleDialog(context, title) : null,
@@ -231,7 +239,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ],
             ),
-            body: _buildBody(context, loc, theme, state, status, isDesktop),
+            body: _buildBody(context, loc, theme, state, status, isDesktop, bgFile),
           );
         },
       ),
@@ -245,6 +253,7 @@ class _ChatScreenState extends State<ChatScreen> {
     ChatState state,
     AppStatus status,
     bool isDesktop,
+    FileImage? bgFile,
   ) {
     if (state is ChatLoadingState ||
         (state is ChatErrorState && state.errType == ErrType.sendMessage)) {
@@ -260,14 +269,12 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     if (state is ChatLoadedState) {
-      final bgUrl = state.background;
-      final baseUrl = AppEnv.baseUrl;
       final messages = state.messages.reversed.toList();
       return Container(
         decoration: BoxDecoration(
           color: theme.scaffoldBackgroundColor,
-          image: bgUrl != null && bgUrl.isNotEmpty
-              ? DecorationImage(image: FileImage(File(p.join(baseUrl, bgUrl))), fit: BoxFit.cover)
+          image: bgFile != null
+              ? DecorationImage(image: bgFile, fit: BoxFit.cover)
               : null,
         ),
         child: Stack(
@@ -555,119 +562,133 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return CompositedTransformTarget(
       link: _inputBarLink,
-      child: Container(
-        padding: isDesktop ? const EdgeInsets.all(12) : const EdgeInsets.only(top: 12, bottom: 12),
-        color: theme.appBarTheme.backgroundColor,
-        child: SafeArea(
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              if (isDesktop) ...[
-                IconButton(
-                  tooltip: isBlocked
-                      ? loc.empty
-                      : (imgAv ? loc.attachImage : loc.visionUnavailable),
-                  icon: Icon(Icons.attach_file, color: theme.hintColor, size: 22),
-                  onPressed: isBlocked || !imgAv ? null : () => _pickImage(context),
-                ),
-                const SizedBox(width: 4),
-                Tooltip(
-                  message: isBlocked
-                      ? loc.empty
-                      : hasUserCard
-                      ? loc.changeRoleButton
-                      : loc.selectRoleButton,
-                  child: InkWell(
-                    onTap: isBlocked
-                        ? null
-                        : () => _showChangeCardDialog(context, loc, availableCards, isDesktop),
-                    borderRadius: BorderRadius.circular(22),
-                    child: PersonaAvatar(userCard, size: isDesktop ? 50 : 30),
-                  ),
-                ),
-              ] else
-                ChatActionsMenu(
-                  userCard: userCard,
-                  isBlocked: isBlocked,
-                  roleButtonText: hasUserCard ? loc.changeRoleButton : loc.selectRoleButton,
-                  attachImageText: loc.attachImage,
-                  onChangeRole: () =>
-                      _showChangeCardDialog(context, loc, availableCards, isDesktop),
-                  onAttachImage: () => _pickImage(context),
-                ),
-              SizedBox(width: isDesktop ? 20 : 0),
-              Expanded(
-                child: Shortcuts(
-                  shortcuts: <ShortcutActivator, Intent>{
-                    const SingleActivator(
-                      LogicalKeyboardKey.enter,
-                      shift: false,
-                      control: false,
-                      alt: false,
-                    ): const SendMessageIntent(),
-                  },
-                  child: Actions(
-                    actions: <Type, Action<Intent>>{
-                      SendMessageIntent: CallbackAction<SendMessageIntent>(
-                        onInvoke: (SendMessageIntent intent) {
-                          if (!isBlocked) _sendMessage(context, loc, status);
-                          return null;
+      child: Builder(
+        builder: (context) {
+          final isWide = MediaQuery.sizeOf(context).width > UIConsts.workspaceWidth;
+          return Container(
+            padding: isDesktop
+                ? const EdgeInsets.all(12)
+                : const EdgeInsets.only(top: 12, bottom: 12),
+
+            decoration: BoxDecoration(
+              color: Theme.of(context).appBarTheme.backgroundColor,
+              borderRadius: isWide
+                  ? const BorderRadius.vertical(top: Radius.circular(16))
+                  : BorderRadius.zero,
+            ),
+            child: SafeArea(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (isDesktop) ...[
+                    IconButton(
+                      tooltip: isBlocked
+                          ? loc.empty
+                          : (imgAv ? loc.attachImage : loc.visionUnavailable),
+                      icon: Icon(Icons.attach_file, color: theme.hintColor, size: 22),
+                      onPressed: isBlocked || !imgAv ? null : () => _pickImage(context),
+                    ),
+                    const SizedBox(width: 4),
+                    Tooltip(
+                      message: isBlocked
+                          ? loc.empty
+                          : hasUserCard
+                          ? loc.changeRoleButton
+                          : loc.selectRoleButton,
+                      child: InkWell(
+                        onTap: isBlocked
+                            ? null
+                            : () => _showChangeCardDialog(context, loc, availableCards, isDesktop),
+                        borderRadius: BorderRadius.circular(22),
+                        child: PersonaAvatar(userCard, size: isDesktop ? 50 : 30),
+                      ),
+                    ),
+                  ] else
+                    ChatActionsMenu(
+                      userCard: userCard,
+                      isBlocked: isBlocked,
+                      roleButtonText: hasUserCard ? loc.changeRoleButton : loc.selectRoleButton,
+                      attachImageText: loc.attachImage,
+                      onChangeRole: () =>
+                          _showChangeCardDialog(context, loc, availableCards, isDesktop),
+                      onAttachImage: () => _pickImage(context),
+                    ),
+                  SizedBox(width: isDesktop ? 20 : 0),
+                  Expanded(
+                    child: Shortcuts(
+                      shortcuts: <ShortcutActivator, Intent>{
+                        const SingleActivator(
+                          LogicalKeyboardKey.enter,
+                          shift: false,
+                          control: false,
+                          alt: false,
+                        ): const SendMessageIntent(),
+                      },
+                      child: Actions(
+                        actions: <Type, Action<Intent>>{
+                          SendMessageIntent: CallbackAction<SendMessageIntent>(
+                            onInvoke: (SendMessageIntent intent) {
+                              if (!isBlocked) _sendMessage(context, loc, status);
+                              return null;
+                            },
+                          ),
                         },
-                      ),
-                    },
-                    child: TextField(
-                      keyboardType: TextInputType.multiline,
-                      minLines: 1,
-                      maxLines: 4,
-                      controller: _textController,
-                      style: const TextStyle(color: Colors.white),
-                      enabled: !isBlocked && chatAv,
-                      onChanged: (val) => setState(() {}),
-                      decoration: InputDecoration(
-                        hintText: isBlocked
-                            ? (isRecording ? loc.recordingProcess : loc.characterTyping)
-                            : (chatAv ? loc.writeSomething : loc.chatUnavailable),
-                        fillColor: theme.cardColor,
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(isDesktop ? 20 : 12)),
-                          borderSide: BorderSide.none,
+                        child: TextField(
+                          keyboardType: TextInputType.multiline,
+                          minLines: 1,
+                          maxLines: 4,
+                          controller: _textController,
+                          style: const TextStyle(color: Colors.white),
+                          enabled: !isBlocked && chatAv,
+                          onChanged: (val) => setState(() {}),
+                          decoration: InputDecoration(
+                            hintText: isBlocked
+                                ? (isRecording ? loc.recordingProcess : loc.characterTyping)
+                                : (chatAv ? loc.writeSomething : loc.chatUnavailable),
+                            fillColor: theme.cardColor,
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(isDesktop ? 20 : 12)),
+                              borderSide: BorderSide.none,
+                            ),
+                            contentPadding: isDesktop
+                                ? EdgeInsets.symmetric(horizontal: 16, vertical: 10)
+                                : EdgeInsets.all(6),
+                          ),
+                          onSubmitted: (text) =>
+                              isBlocked ? null : _sendMessage(context, loc, status),
                         ),
-                        contentPadding: isDesktop
-                            ? EdgeInsets.symmetric(horizontal: 16, vertical: 10)
-                            : EdgeInsets.all(6),
                       ),
-                      onSubmitted: (text) => isBlocked ? null : _sendMessage(context, loc, status),
                     ),
                   ),
-                ),
+                  IconButton(
+                    icon: Icon(
+                      (currentText.isNotEmpty || !soundFeatureAvailable) && !isRecording
+                          ? Icons.send
+                          : isRecording
+                          ? Icons.stop
+                          : Icons.mic,
+                      color: (isBlocked || !chatAv) && !isRecording
+                          ? theme.hintColor
+                          : theme.colorScheme.primary,
+                    ),
+                    onPressed: (isBlocked || !chatAv) && !isRecording
+                        ? null
+                        : () {
+                            if (isRecording) {
+                              _recording(context, soundFeatureAvailable);
+                            } else if (currentText.isNotEmpty || !soundFeatureAvailable) {
+                              _sendMessage(context, loc, status);
+                            } else {
+                              _recording(context, soundFeatureAvailable);
+                            }
+                          },
+                  ),
+                ],
               ),
-              IconButton(
-                icon: Icon(
-                  (currentText.isNotEmpty || !soundFeatureAvailable) && !isRecording
-                      ? Icons.send
-                      : isRecording
-                      ? Icons.stop
-                      : Icons.mic,
-                  color: (isBlocked || !chatAv) && !isRecording
-                      ? theme.hintColor
-                      : theme.colorScheme.primary,
-                ),
-                onPressed: (isBlocked || !chatAv) && !isRecording
-                    ? null
-                    : () {
-                        if (isRecording) {
-                          _recording(context, soundFeatureAvailable);
-                        } else if (currentText.isNotEmpty || !soundFeatureAvailable) {
-                          _sendMessage(context, loc, status);
-                        } else {
-                          _recording(context, soundFeatureAvailable);
-                        }
-                      },
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }

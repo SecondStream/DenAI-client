@@ -4,6 +4,8 @@ import 'package:den_ai/blocs/lorebook_list/lorebook_list_bloc.dart';
 import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/models/models.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/lorebook_card.dart';
 import 'package:den_ai/widgets/placeholder.dart';
 import 'package:flutter/material.dart';
@@ -24,8 +26,8 @@ class LorebooksScreen extends StatelessWidget {
           LorebookListBloc(GetIt.instance.get(), context.notifyBloc)..add(LoadAllLorebooksEvent()),
       child: Builder(
         builder: (context) {
-          return Scaffold(
-            appBar: AppBar(
+          return AppScaffold(
+            appBar: AppTopBar(
               title: Text(loc.lorebooksTitle),
               actions: [
                 IconButton(

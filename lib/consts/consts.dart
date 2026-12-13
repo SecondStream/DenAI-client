@@ -27,6 +27,10 @@ class TokenLimits {
   static const int summaryTokens = 500;
 }
 
+class UIConsts {
+  static const double workspaceWidth = 1440;
+}
+
 class DefaultSettings {
   static const int singleSettingsId = 1;
 

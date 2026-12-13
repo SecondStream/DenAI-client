@@ -6,6 +6,8 @@ import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/screens/chat_screen.dart';
 import 'package:den_ai/widgets/app_drawer.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/chat_item.dart';
 import 'package:den_ai/widgets/dialogs/confirmation_dialog.dart';
 import 'package:den_ai/widgets/placeholder.dart';
@@ -35,8 +37,8 @@ class ChatsListScreen extends StatelessWidget {
                 context.read<ChatsListBloc>().add(LoadAllChatsEvent());
               }
             },
-            child: Scaffold(
-              appBar: AppBar(
+            child: AppScaffold(
+              appBar: AppTopBar(
                 title: Text(loc.chatsListTitle),
                 actions: [
                   IconButton(

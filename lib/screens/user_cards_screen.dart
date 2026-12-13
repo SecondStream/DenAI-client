@@ -2,6 +2,8 @@ import 'package:den_ai/application/routes.dart';
 import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/models/user_card.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/placeholder.dart';
 import 'package:den_ai/widgets/user_card_view.dart';
 import 'package:flutter/material.dart';
@@ -23,8 +25,8 @@ class UserCardsScreen extends StatelessWidget {
           UserCardsListBloc(GetIt.instance.get(), context.notifyBloc)..add(LoadAllUserCardsEvent()),
       child: Builder(
         builder: (childContext) {
-          return Scaffold(
-            appBar: AppBar(
+          return AppScaffold(
+            appBar: AppTopBar(
               title: Text(loc.userCardsTitle),
               actions: [
                 IconButton(

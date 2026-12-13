@@ -4,6 +4,8 @@ import 'dart:typed_data';
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/dialogs/confirmation_dialog.dart';
 import 'package:den_ai/widgets/status.dart';
 import 'package:den_ai/blocs/character_form/character_form_bloc.dart';
@@ -136,8 +138,8 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
           }
         },
         builder: (context, state) {
-          return Scaffold(
-            appBar: AppBar(
+          return AppScaffold(
+            appBar: AppTopBar(
               title: Text(
                 widget.characterId != null
                     ? loc.characterFormTitleEdit
