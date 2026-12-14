@@ -70,7 +70,9 @@ class NovelsScreen extends StatelessWidget {
 
                     return NovelsListView(
                       novels: state.novels,
-                      onNovelTap: (novel) {},
+                      onNovelTap: (novel) {
+                        context.push(AppRoutes.startNovel, arguments: novel.id);
+                      },
                       onEditTap: (novel) => _onEditPressed(context, novel),
                       onLocationsTap: (novel) => context.push(
                         AppRoutes.locations,

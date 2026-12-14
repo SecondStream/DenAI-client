@@ -10,6 +10,7 @@ import 'package:den_ai/screens/novel_location_form_screen.dart';
 import 'package:den_ai/screens/novel_locations_screen.dart';
 import 'package:den_ai/screens/novels_screen.dart';
 import 'package:den_ai/screens/settings_screen.dart';
+import 'package:den_ai/screens/start_novel_screen.dart';
 import 'package:den_ai/screens/user_card_form_screen.dart';
 import 'package:den_ai/screens/user_cards_screen.dart';
 import 'package:flutter/material.dart';
@@ -29,6 +30,8 @@ class AppRoutes {
   static const String locations = '/locations';
   static const String novelEdit = '/novels/edit';
   static const String novelLocEdit = '/locations/edit';
+  static const String startNovel = '/novels/start';
+  static const String novel = '/novel';
 
   static Route<dynamic> createRoute(String? route, {required RouteSettings settings}) {
     return _createRoute(route ?? '', settings);
@@ -64,6 +67,8 @@ class AppRoutes {
         return NovelLocationsScreen(args: args as NovelLocationsScreenArgs);
       case novelLocEdit:
         return NovelLocationFormScreen(params: args as NovelLocationFormScreenArgs);
+      case startNovel:
+        return StartNovelScreen(novelId: args as int);
     }
     throw Exception('Unknown route: $route');
   }

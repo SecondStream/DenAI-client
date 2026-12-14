@@ -69,7 +69,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     on<SendUserMessageEvent>(_onSendUserMessage);
     on<ReceivedAiTokenEvent>(_onReceivedAiToken);
     on<ReceivedAiTokenErrorEvent>(_onReceivedAiTokenError);
-    on<RequestUserCardsForDialogEvent>(_onRequestUserCardsForDialog);
     on<ChangeUserCardEvent>(_onChangeUserCard);
     on<StartNewChatSessionEvent>(_onStartNewChatSession);
     on<SwitchMessageBranchEvent>(_onSwitchMessageBranch);
@@ -126,6 +125,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           }
         } catch (_) {}
 
+        final userCards = await _userCardsRepository.getUserCards();
+
         emit(
           ChatLoadedState(
             chatId: chat.id,
@@ -137,6 +138,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             summary: chat.summaries.lastOrNull?.content ?? '',
             voice: chat.voice,
             soundFeatureAvailable: soundFeatureAvailable,
+            availableCards: userCards
           ),
         );
 
@@ -191,6 +193,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         final title = existingChat.title.isNotEmpty
             ? existingChat.title
             : existingChat.char.titleName;
+        final userCards = await _userCardsRepository.getUserCards();
+
         emit(
           ChatLoadedState(
             chatId: existingChat.id,
@@ -206,6 +210,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             userCard: existingChat.userCard,
             summary: existingChat.summaries.lastOrNull?.content ?? '',
             soundFeatureAvailable: soundFeatureAvailable,
+            availableCards: userCards,
           ),
         );
 
@@ -234,6 +239,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         AppLogger.error('Failed to load user card', error: e, stackTrace: st);
       }
 
+      final userCards = await _userCardsRepository.getUserCards();
+
       emit(
         ChatLoadedState(
           chatId: Consts.chatTmp,
@@ -253,6 +260,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
               ),
           ],
           soundFeatureAvailable: soundFeatureAvailable,
+          availableCards: userCards
         ),
       );
 
@@ -371,21 +379,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       emit(currentState.copyWith(messages: messages));
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.switchMessage, error: e, stackTrace: st));
-      emit(currentState.copyWith());
-    }
-  }
-
-  void _onRequestUserCardsForDialog(
-    RequestUserCardsForDialogEvent event,
-    Emitter<ChatState> emit,
-  ) async {
-    if (state is! ChatLoadedState) return;
-    final currentState = state as ChatLoadedState;
-    try {
-      var cards = await _userCardsRepository.getUserCards();
-      emit(currentState.copyWith(availableCards: cards));
-    } catch (e, st) {
-      _notification.add(ErrorOccurredEvent(type: ErrType.load, error: e, stackTrace: st));
       emit(currentState.copyWith());
     }
   }
@@ -837,6 +830,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       } catch (e) {}
     }
     final char = currentState.char;
+    final userCards = await _userCardsRepository.getUserCards();
     emit(
       ChatLoadedState(
         chatId: Consts.chatTmp,
@@ -846,6 +840,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         userCard: currentState.userCard,
         voice: currentState.voice,
         summary: '',
+        availableCards: userCards,
         messages: [
           if (char.greeting.trim().isNotEmpty)
             MessageView.fromMessage(

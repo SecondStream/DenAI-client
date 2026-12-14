@@ -5,19 +5,15 @@ import 'package:drift/drift.dart';
 
 import 'novel_location.dart';
 
-class NovelSession {
-  final int id;
-  final String title;
-  final int? currentLocationId;
-  final DateTime createdAt;
+class NovelSession extends NovelSessionPreview {
   final Novel novel;
   final UserCard? userCard;
 
   NovelSession._({
-    required this.id,
-    required this.title,
-    required this.currentLocationId,
-    required this.createdAt,
+    required super.id,
+    required super.title,
+    required super.currentLocationId,
+    required super.createdAt,
     required this.novel,
     required this.userCard,
   });
@@ -30,6 +26,29 @@ class NovelSession {
       createdAt: data.createdAt,
       novel: novel,
       userCard: userCard,
+    );
+  }
+}
+
+class NovelSessionPreview {
+  final int id;
+  final String title;
+  final int? currentLocationId;
+  final DateTime createdAt;
+
+  NovelSessionPreview({
+    required this.id,
+    required this.title,
+    required this.currentLocationId,
+    required this.createdAt,
+  });
+
+  factory NovelSessionPreview.fromDb(NovelSessionData data) {
+    return NovelSessionPreview(
+      id: data.id,
+      title: data.title,
+      currentLocationId: data.currentLocationId,
+      createdAt: data.createdAt,
     );
   }
 }

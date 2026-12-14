@@ -19,7 +19,7 @@ class ChatLoadedState extends ChatState {
   final List<MessageView> messages;
   final String? background;
   final UserCard? userCard;
-  final List<UserCard>? availableCards;
+  final List<UserCard> availableCards;
   final String summary;
   final bool isAiTyping;
   final bool isRecognizing;
@@ -36,7 +36,7 @@ class ChatLoadedState extends ChatState {
     this.background,
     this.voice,
     this.userCard,
-    this.availableCards,
+    required this.availableCards,
     this.selectedImageFile,
     this.isRecognizing = false,
     this.isAiTyping = false,
@@ -68,7 +68,7 @@ class ChatLoadedState extends ChatState {
       voice: voice ?? this.voice,
       summary: summary ?? this.summary,
       userCard: userCard ?? this.userCard,
-      availableCards: availableCards ?? this.availableCards?.toList(),
+      availableCards: availableCards ?? this.availableCards.toList(),
       selectedImageFile: selectedImageFile ?? (!isResetImage ? this.selectedImageFile : null),
       isRecognizing: isRecognizing ?? this.isRecognizing,
       isAiTyping: isAiTyping ?? this.isAiTyping,

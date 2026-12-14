@@ -47,6 +47,7 @@ class AppLocalization {
       'err_load': 'An error occurred during loading',
       'err_save': 'An error occurred while saving',
       'err_remove': 'An error occurred during removal',
+      'err_create': 'An error occurred during creation',
       'error_unknown': 'An unknown error occurred.',
       'edit_text': 'Edit text',
       'cancel': 'Cancel',
@@ -117,6 +118,8 @@ class AppLocalization {
           'Overall plot: what is happening in the world and what the characters are striving for',
       'novel_instructions_label': 'Instructions',
       'novel_instructions_hint': 'Rules for the AI',
+      'expand_definition': 'More',
+      'fold_definition': 'Less',
 
       // Location creation screen
       'location_form_title_create': 'Create location',
@@ -128,13 +131,15 @@ class AppLocalization {
       'location_greeting_label': 'Starting Greeting',
       'location_greeting_hint': 'The character’s first message in this location',
       'location_pub_knowledge_label': 'Public knowledge',
-      'location_pub_knowledge_hint': 'What other participants in the story know about this location and the character(s) present there',
+      'location_pub_knowledge_hint':
+          'What other participants in the story know about this location and the character(s) present there',
       'location_scenario_label': 'Scenario',
       'location_scenario_hint': 'Scenario for this location and the character within it',
       'location_instructions_label': 'Instructions',
       'location_instructions_hint': 'Rules for the AI',
       'location_public_label': 'Public location',
-      'location_public_hint': 'Conversations with a character in this location will be publicly visible.',
+      'location_public_hint':
+          'Conversations with a character in this location will be publicly visible.',
       'location_social_label': 'Shared location',
       'location_social_hint': 'Other characters can be invited to this location.',
       'location_initial_label': 'Starting location',
@@ -145,10 +150,12 @@ class AppLocalization {
       'char_select_title': 'Character Selection',
 
       // --- Novel list screen ---
-      'no_novels_message': 'You don’t have any novels yet.\nTap the \'+\' in the top-right corner to create a new one.',
+      'no_novels_message':
+          'You don’t have any novels yet.\nTap the \'+\' in the top-right corner to create a new one.',
       'locations': 'Locations',
       'novels': 'Novels',
-      'no_locations_message': 'There are no locations in this novel yet.\nTap the \'+\' in the top-right corner to create a new one.',
+      'no_locations_message':
+          'There are no locations in this novel yet.\nTap the \'+\' in the top-right corner to create a new one.',
       'locations_title': 'Locations in the novel "{novel}"',
 
       // --- Экран создания персонажа ---
@@ -348,6 +355,8 @@ class AppLocalization {
       'remove_provider_confirm_message': 'Are you sure you want to remove the provider?',
       'remove_novel_confirm_title': 'Remove novel',
       'remove_novel_confirm_message': 'Are you sure you want to remove the novel?',
+      'remove_novel_session_confirm_title': 'Delete save',
+      'remove_novel_session_confirm_message': 'Are you sure you want to delete this save?',
     },
     'ru': {
       // --- Базовые сообщения ---
@@ -383,6 +392,7 @@ class AppLocalization {
       'err_load': 'При загрузке произошла ошибка',
       'err_save': 'При сохранении произошла ошибка',
       'err_remove': 'При удалении произошла ошибка',
+      'err_create': 'Во время создания возникла ошибка',
       'error_unknown': 'Произошла неизвестная ошибка.',
       'edit_text': 'Редактировать текст',
       'err_image': 'Не удалось распознать изображение, персонаж ответит только на текст.',
@@ -454,6 +464,8 @@ class AppLocalization {
       'novel_scenario_hint': 'Глобальный сюжет: что происходит в мире и к чему стремятся персонажи',
       'novel_instructions_label': 'Инструкции',
       'novel_instructions_hint': 'Правила для ИИ',
+      'expand_definition': 'Больше',
+      'fold_definition': 'Свернуть',
 
       // Экран создания локации
       'location_form_title_create': 'Создать локацию',
@@ -465,7 +477,8 @@ class AppLocalization {
       'location_greeting_label': 'Первое сообщение',
       'location_greeting_hint': 'Первое сообщение персонажа в этой локации',
       'location_pub_knowledge_label': 'Публичные знания',
-      'location_pub_knowledge_hint': 'Что другие участники новеллы знают об этой локации и персонаже на ней',
+      'location_pub_knowledge_hint':
+          'Что другие участники новеллы знают об этой локации и персонаже на ней',
       'location_scenario_label': 'Сценарий',
       'location_scenario_hint': 'Сценарий для этой локации и персонажа на ней',
       'location_instructions_label': 'Инструкции',
@@ -482,10 +495,12 @@ class AppLocalization {
       'char_select_title': 'Выбор персонажа',
 
       // --- Экран списка новелл ---
-      'no_novels_message': 'У вас пока нет новелл.\nНажмите \'+\' в верхнем правом углу, чтобы создать новую.',
+      'no_novels_message':
+          'У вас пока нет новелл.\nНажмите \'+\' в верхнем правом углу, чтобы создать новую.',
       'locations': 'Локации',
       'novels': 'Новеллы',
-      'no_locations_message': 'В этой новелле пока нет локаций.\nНажмите \'+\' в верхнем правом углу, чтобы создать новую.',
+      'no_locations_message':
+          'В этой новелле пока нет локаций.\nНажмите \'+\' в верхнем правом углу, чтобы создать новую.',
       'locations_title': 'Локации в новелле «{novel}»',
 
       // --- Экран создания персонажа ---
@@ -686,6 +701,8 @@ class AppLocalization {
       'remove_provider_confirm_message': 'Вы действительно хотите удалить провайдер?',
       'remove_novel_confirm_title': 'Удалить новеллу',
       'remove_novel_confirm_message': 'Вы действительно хотите удалить новеллу?',
+      'remove_novel_session_confirm_title': 'Удалить сохранение',
+      'remove_novel_session_confirm_message': 'Вы действительно хотите удалить это сохранение?',
     },
   };
 
@@ -786,6 +803,10 @@ class AppLocalization {
   String get novelInstructionsHint => _get('novel_instructions_hint');
   String get removeNovelConfirmTitle => _get('remove_novel_confirm_title');
   String get removeNovelConfirmMessage => _get('remove_novel_confirm_message');
+  String get removeNovelSessionConfirmTitle => _get('remove_novel_session_confirm_title');
+  String get removeNovelSessionConfirmMessage => _get('remove_novel_session_confirm_message');
+  String get expandDefinition => _get('expand_definition');
+  String get foldDefinition => _get('fold_definition');
 
   String get locationFormTitleCreate => _get('location_form_title_create');
   String get locationFormTitleEdit => _get('location_form_title_edit');
@@ -816,6 +837,11 @@ class AppLocalization {
   String get locations => _get('locations');
   String get novels => _get('novels');
   String get noLocationsMessage => _get('no_locations_message');
+  String get lastNovelSessions => _get('Прошлые сессии');
+  String get selectProfileLabel => _get('Выбрать профиль');
+  String get startNewNovel => _get('Начать новую');
+  String get removeSave => _get('Удалить сохранение');
+  String get noStartedSessions => _get('Нет начатых сессий');
 
   String get charNameLabel => _get('char_name_label');
   String get charNameHint => _get('char_name_hint');
@@ -1073,6 +1099,8 @@ class AppLocalization {
         return _get('err_save');
       case ErrType.load:
         return _get('err_load');
+      case ErrType.create:
+        return _get('err_create');
       case ErrType.regenerate:
         return _get('err_regenerate');
       case ErrType.recognize:
@@ -1114,6 +1142,7 @@ enum ErrType {
   load,
   remove,
   save,
+  create,
   regenerate,
   recognize,
   tts,

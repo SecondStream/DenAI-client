@@ -17,6 +17,7 @@ class AppScaffold extends StatefulWidget {
   final double backgroundBlurSigma;
   final double backgroundImageOpacity;
   final Duration backgroundFadeDuration;
+  final bool extendBodyBehindAppBar;
 
   const AppScaffold({
     super.key,
@@ -31,6 +32,7 @@ class AppScaffold extends StatefulWidget {
     this.backgroundImage,
     this.backgroundBlurSigma = 4.0,
     this.backgroundImageOpacity = 1,
+    this.extendBodyBehindAppBar = false,
     this.backgroundFadeDuration = const Duration(milliseconds: 500),
   });
 
@@ -79,6 +81,7 @@ class _AppScaffoldState extends State<AppScaffold> {
           ),
         ),
         Scaffold(
+          extendBodyBehindAppBar: widget.extendBodyBehindAppBar,
           backgroundColor: Colors.transparent,
           appBar: widget.appBar,
           drawer: widget.drawer,

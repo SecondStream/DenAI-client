@@ -61,7 +61,6 @@ class NovelLocationsScreen extends StatelessWidget {
                 ),
               ],
             ),
-            drawer: const AppDrawer(),
 
             body: SafeArea(
               child: BlocBuilder<NovelLocationListBloc, NovelLocationListState>(

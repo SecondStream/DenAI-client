@@ -41,10 +41,6 @@ class ReceivedAiTokenErrorEvent extends ChatEvent {
   ReceivedAiTokenErrorEvent(this.error);
 }
 
-class RequestUserCardsForDialogEvent extends ChatEvent {
-  RequestUserCardsForDialogEvent();
-}
-
 class ChangeUserCardEvent extends ChatEvent {
   final int cardId;
   final String lang;

@@ -10,6 +10,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
   final Color? backgroundColor;
   final double? elevation;
   final PreferredSizeWidget? bottom;
+  final ShapeBorder? shape;
 
   const AppTopBar({
     super.key,
@@ -21,6 +22,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     this.backgroundColor,
     this.elevation,
     this.bottom,
+    this.shape,
   });
 
   @override
@@ -52,6 +54,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
       backgroundColor: backgroundColor,
       elevation: elevation,
       bottom: bottom,
+      shape: shape,
       title: Center(
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),

@@ -1,21 +1,24 @@
 import 'package:den_ai/application/l10n.dart';
-import 'package:den_ai/blocs/chat/chat_bloc.dart';
 import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
+import 'package:den_ai/models/models.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ChangeCardDialog extends StatelessWidget {
-  final ChatBloc bloc;
-  const ChangeCardDialog({super.key, required this.bloc});
+  final List<UserCard> cards;
+  final UserCard? current;
+  const ChangeCardDialog({super.key, required this.cards, this.current});
 
-  static Future<void> open(BuildContext context, ChatBloc bloc, bool isDesktop) {
-    return isDesktop
+  static Future<UserCard?> open(BuildContext context, List<UserCard> cards, UserCard? current) {
+    return context.isDesktop
         ? showDialog(
             context: context,
             builder: (context) => Dialog(
-              child: SizedBox(width: 500, child: ChangeCardDialog(bloc: bloc)),
+              child: SizedBox(
+                width: 500,
+                child: ChangeCardDialog(cards: cards, current: current),
+              ),
             ),
           )
         : showModalBottomSheet(
@@ -24,7 +27,9 @@ class ChangeCardDialog extends StatelessWidget {
             useSafeArea: true,
             builder: (ctx) => Padding(
               padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
-              child: SizedBox(child: ChangeCardDialog(bloc: bloc)),
+              child: SizedBox(
+                child: ChangeCardDialog(cards: cards, current: current),
+              ),
             ),
           );
   }
@@ -59,59 +64,41 @@ class ChangeCardDialog extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 12),
-            BlocBuilder<ChatBloc, ChatState>(
-              bloc: bloc,
-              builder: (context, dialogState) {
-                if (dialogState is! ChatLoadedState) return const SizedBox();
+            if (cards.isEmpty)
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 24),
+                child: Text(loc.noRolesText, textAlign: TextAlign.center),
+              )
+            else
+              Flexible(
+                child: ListView.builder(
+                  shrinkWrap: true,
+                  itemCount: cards.length,
+                  itemBuilder: (context, index) {
+                    final card = cards[index];
+                    final isCurrent = current?.id == card.id;
 
-                final cards = dialogState.availableCards;
-
-                if (cards == null) {
-                  return const SizedBox(
-                    height: 100,
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-
-                if (cards.isEmpty) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(vertical: 24),
-                    child: Text(loc.noRolesText, textAlign: TextAlign.center),
-                  );
-                }
-
-                return Flexible(
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: cards.length,
-                    itemBuilder: (context, index) {
-                      final card = cards[index];
-                      final isCurrent = dialogState.userCard?.id == card.id;
-
-                      return Card(
-                        color: isCurrent
-                            ? theme.colorScheme.primary.withValues(alpha: 0.2)
-                            : theme.cardColor,
-                        child: ListTile(
-                          leading: PersonaAvatar(card, size: 40),
-                          title: Text(
-                            card.titleName,
-                            style: const TextStyle(fontWeight: FontWeight.bold),
-                          ),
-                          trailing: isCurrent
-                              ? const Icon(Icons.check_circle, color: Colors.green)
-                              : null,
-                          onTap: () {
-                            bloc.add(ChangeUserCardEvent(card.id, loc.locale.languageCode));
-                            context.pop();
-                          },
+                    return Card(
+                      color: isCurrent
+                          ? theme.colorScheme.primary.withValues(alpha: 0.2)
+                          : theme.cardColor,
+                      child: ListTile(
+                        leading: PersonaAvatar(card, size: 40),
+                        title: Text(
+                          card.titleName,
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
+                        trailing: isCurrent
+                            ? const Icon(Icons.check_circle, color: Colors.green)
+                            : null,
+                        onTap: () {
+                          context.pop(card);
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
             SizedBox(height: 20),
           ],
         ),

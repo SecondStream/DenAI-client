@@ -78,11 +78,12 @@ class NovelRepository extends BaseRepository {
   }
 
   Future<List<NovelLocation>> getAllLocations(int novelId) async {
-    final query = db.select(db.novelLocations).join([
-      leftOuterJoin(db.chars, db.chars.id.equalsExp(db.novelLocations.characterId)),
-    ])
-      ..where(db.novelLocations.novelId.equals(novelId))
-      ..orderBy([OrderingTerm.asc(db.novelLocations.id)]);
+    final query =
+        db.select(db.novelLocations).join([
+            leftOuterJoin(db.chars, db.chars.id.equalsExp(db.novelLocations.characterId)),
+          ])
+          ..where(db.novelLocations.novelId.equals(novelId))
+          ..orderBy([OrderingTerm.asc(db.novelLocations.id)]);
 
     final rows = await query.get();
     return rows.map((row) {
@@ -244,6 +245,16 @@ class NovelRepository extends BaseRepository {
 
     final session = await getSessionById(sessionId);
     return session!;
+  }
+
+  Future<List<NovelSessionPreview>> getAllSessions(int novelId) async {
+    final rows =
+        await (db.select(db.novelSessions)
+              ..where((t) => t.novelId.equals(novelId))
+              ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
+            .get();
+
+    return rows.map(NovelSessionPreview.fromDb).toList();
   }
 
   Future<NovelSession?> getSessionById(int sessionId) async {

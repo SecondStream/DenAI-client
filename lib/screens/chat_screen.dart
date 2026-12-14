@@ -273,9 +273,7 @@ class _ChatScreenState extends State<ChatScreen> {
       return Container(
         decoration: BoxDecoration(
           color: theme.scaffoldBackgroundColor,
-          image: bgFile != null
-              ? DecorationImage(image: bgFile, fit: BoxFit.cover)
-              : null,
+          image: bgFile != null ? DecorationImage(image: bgFile, fit: BoxFit.cover) : null,
         ),
         child: Stack(
           children: [
@@ -547,7 +545,7 @@ class _ChatScreenState extends State<ChatScreen> {
     BuildContext context,
     AppLocalization loc,
     UserCard? userCard,
-    List<UserCard>? availableCards,
+    List<UserCard> availableCards,
     bool isBlocked,
     bool isDesktop,
     bool soundFeatureAvailable,
@@ -598,7 +596,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       child: InkWell(
                         onTap: isBlocked
                             ? null
-                            : () => _showChangeCardDialog(context, loc, availableCards, isDesktop),
+                            : () => _showChangeCardDialog(context, loc, availableCards, userCard),
                         borderRadius: BorderRadius.circular(22),
                         child: PersonaAvatar(userCard, size: isDesktop ? 50 : 30),
                       ),
@@ -610,7 +608,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       roleButtonText: hasUserCard ? loc.changeRoleButton : loc.selectRoleButton,
                       attachImageText: loc.attachImage,
                       onChangeRole: () =>
-                          _showChangeCardDialog(context, loc, availableCards, isDesktop),
+                          _showChangeCardDialog(context, loc, availableCards, userCard),
                       onAttachImage: () => _pickImage(context),
                     ),
                   SizedBox(width: isDesktop ? 20 : 0),
@@ -726,13 +724,15 @@ class _ChatScreenState extends State<ChatScreen> {
   void _showChangeCardDialog(
     BuildContext context,
     AppLocalization loc,
-    List<UserCard>? availableCards,
-    bool isDesktop,
+    List<UserCard> availableCards,
+    UserCard? current,
   ) async {
     final chatBloc = context.read<ChatBloc>();
+    final res = await ChangeCardDialog.open(context, availableCards, current);
 
-    if (availableCards == null) chatBloc.add(RequestUserCardsForDialogEvent());
-    await ChangeCardDialog.open(context, chatBloc, isDesktop);
+    if (res != null && res.id != current?.id) {
+      chatBloc.add(ChangeUserCardEvent(res.id, loc.locale.languageCode));
+    }
   }
 
   void _showNewChatConfirmationDialog(BuildContext context, AppLocalization loc) async {

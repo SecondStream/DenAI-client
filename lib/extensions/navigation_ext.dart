@@ -13,6 +13,11 @@ extension NavigationExt on BuildContext {
     return result as T?;
   }
 
+  Future<T?> replaceCurrent<T>(String routeName, {Object? arguments}) async {
+    final result = await Navigator.of(this).pushReplacementNamed(routeName, arguments: arguments);
+    return result as T?;
+  }
+
   void pop<T extends Object?>([Object? result]) async {
     Navigator.of(this).pop(result);
   }
