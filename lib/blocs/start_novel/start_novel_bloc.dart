@@ -1,12 +1,9 @@
 import 'dart:async';
-import 'dart:io' as start_novel;
-import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/logger.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/managers/lore_vector_storage.dart';
 import 'package:den_ai/repositories/novel_repository.dart';
 import 'package:den_ai/repositories/user_cards_repository.dart';
-import 'package:den_ai/tools/file_tool.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/models/models.dart';
@@ -69,7 +66,7 @@ class StartNovelBloc extends Bloc<StartNovelEvent, StartNovelState> {
       );
       emit(StartNovelCreateSuccessState(session.id));
     } catch (e, st) {
-      _notification.add(ErrorOccurredEvent(type: ErrType.create));
+      _notification.add(ErrorOccurredEvent(type: ErrType.create, error: e, stackTrace: st));
       emit(currentState.copyWith());
     }
   }

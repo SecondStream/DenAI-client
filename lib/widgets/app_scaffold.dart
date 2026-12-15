@@ -71,7 +71,7 @@ class _AppScaffoldState extends State<AppScaffold> {
                     fit: StackFit.expand,
                     children: [
                       ...previousChildren,
-                      if (currentChild != null) currentChild,
+                      ?currentChild,
                     ],
                   );
                 },

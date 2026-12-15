@@ -12,7 +12,6 @@ import 'package:den_ai/widgets/placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
-import '../widgets/app_drawer.dart';
 
 class NovelLocationsScreenArgs {
   final int novelId;

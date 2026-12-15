@@ -46,7 +46,7 @@ class NovelsListView extends StatelessWidget {
 
               return SliverList.separated(
                 itemCount: novels.length,
-                separatorBuilder: (_, __) => const SizedBox(height: spacing),
+                separatorBuilder: (_, _) => const SizedBox(height: spacing),
                 itemBuilder: (context, index) => _buildCard(novels[index]),
               );
             },

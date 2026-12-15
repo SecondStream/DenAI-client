@@ -801,8 +801,9 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       if (currentState.chatId > 0) {
         await _repository.updateChatUserCard(currentState.chatId, event.cardId);
       }
-      final card = currentState.availableCards?.firstWhere((e) => e.id == event.cardId);
-      if (card != null) {
+      final i = currentState.availableCards.indexWhere((e) => e.id == event.cardId);
+      if (i >= 0) {
+        final card = currentState.availableCards[i];
         final messages = currentState.chatId > 0
             ? (await _repository.getChatById(currentState.chatId)).messages
             : currentState.char.greeting.trim().isNotEmpty
