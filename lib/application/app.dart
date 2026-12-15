@@ -93,12 +93,6 @@ class ChatApp extends StatelessWidget {
             return Colors.indigo.shade400.withAlpha(150);
           }),
         ),
-        listTileTheme: ListTileThemeData(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-
         segmentedButtonTheme: SegmentedButtonThemeData(
           selectedIcon: const Icon(Icons.check_circle, size: 18),
           style: SegmentedButton.styleFrom(
@@ -119,7 +113,7 @@ class ChatApp extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.indigo.shade400,
             foregroundColor: Colors.white,
-            padding: EdgeInsets.symmetric(vertical: isDesktop ? 16 : 12),
+            padding: EdgeInsets.symmetric(vertical: isDesktop ? 16 : 12, horizontal: isDesktop ? 16 : 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),

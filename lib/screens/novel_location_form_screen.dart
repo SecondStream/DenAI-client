@@ -302,14 +302,10 @@ class _NovelLocationFormScreenState extends PersonaFormScreenState<NovelLocation
                 maxLines: 10,
               )
             else ...[
-              SwitchListTile(
-                title: Text(loc.hiddenSwitchTitle),
-                subtitle: Text(
-                  loc.hiddenSwitchSubtitle,
-                  style: TextStyle(color: theme.hintColor, fontSize: 12),
-                ),
+              SwitchTile(
+                label: loc.hiddenSwitchTitle,
+                hint: loc.hiddenSwitchSubtitle,
                 value: !_hiddenPromptOpened,
-                activeThumbColor: theme.colorScheme.primary,
                 onChanged: (bool value) => _openHiddenPrompt(context, loc, value),
               ),
               //SizedBox(height: 14),

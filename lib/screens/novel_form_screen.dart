@@ -11,6 +11,7 @@ import 'package:den_ai/screens/persona_form_screen.dart';
 import 'package:den_ai/tools/file_tool.dart';
 import 'package:den_ai/widgets/dialogs/lorebooks_select_dialog.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
+import 'package:den_ai/widgets/switch_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -261,14 +262,10 @@ class _NovelFormScreenState extends PersonaFormScreenState<NovelFormScreen> {
                 maxLines: 10,
               )
             else ...[
-              SwitchListTile(
-                title: Text(loc.hiddenSwitchTitle),
-                subtitle: Text(
-                  loc.hiddenSwitchSubtitle,
-                  style: TextStyle(color: theme.hintColor, fontSize: 12),
-                ),
+              SwitchTile(
+                label: loc.hiddenSwitchTitle,
+                hint: loc.hiddenSwitchSubtitle,
                 value: !_hiddenPromptOpened,
-                activeThumbColor: theme.colorScheme.primary,
                 onChanged: (bool value) => _openHiddenPrompt(context, loc, value),
               ),
               //SizedBox(height: 14),

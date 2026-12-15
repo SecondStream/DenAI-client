@@ -20,9 +20,12 @@ class SwitchTile extends StatelessWidget {
     return IntrinsicWidth(
       child: SwitchListTile(
         controlAffinity: ListTileControlAffinity.leading,
-        contentPadding: EdgeInsets.zero,
+        contentPadding: EdgeInsets.symmetric(horizontal: 8),
         title: Text(label),
         subtitle: Text(hint, style: TextStyle(color: theme.hintColor, fontSize: 12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
         value: value,
         onChanged: onChanged,
       ),

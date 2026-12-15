@@ -6,6 +6,7 @@ import 'package:den_ai/widgets/app_scaffold.dart';
 import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/dialogs/confirmation_dialog.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
+import 'package:den_ai/widgets/switch_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -111,14 +112,10 @@ class _UserCardFormScreenState extends PersonaFormScreenState<UserCardFormScreen
                           hint: loc.descriptionHint,
                           maxLines: 6,
                         ),
-                        SwitchListTile(
-                          title: Text(loc.defaultSwitchTitle),
-                          subtitle: Text(
-                            loc.defaultSwitchSubtitle,
-                            style: TextStyle(color: theme.hintColor, fontSize: 12),
-                          ),
+                        SwitchTile(
+                          label: loc.defaultSwitchTitle,
+                          hint: loc.defaultSwitchSubtitle,
                           value: _isDefault,
-                          activeThumbColor: theme.colorScheme.primary,
                           onChanged: (bool value) {
                             setState(() {
                               _isDefault = value;
