@@ -46,9 +46,17 @@ class _NovelScreenState extends State<NovelScreen> {
     final theme = Theme.of(context);
     final isDesktop = context.isDesktop;
     return BlocProvider(
-      create: (context) =>
-          NovelBloc(GetIt.instance.get(), context.notifyBloc)
-            ..add(ShownNovelEvent(widget.sessionId)),
+      create: (context) => NovelBloc(
+        GetIt.instance.get(),
+        GetIt.instance.get(),
+        GetIt.instance.get(),
+        GetIt.instance.get(),
+        GetIt.instance.get(),
+        GetIt.instance.get(),
+        GetIt.instance.get(),
+        GetIt.instance.get(),
+        context.notifyBloc,
+      )..add(ShownNovelEvent(widget.sessionId)),
       child: BlocConsumer<NovelBloc, NovelState>(
         listener: (context, state) {},
         builder: (context, state) {
@@ -58,7 +66,7 @@ class _NovelScreenState extends State<NovelScreen> {
               body: Center(child: Text(loc.getError(state.errType))),
             );
           } else if (state is NovelLoadSuccessState) {
-            final location = state.sessionNode.location;
+            final location = state.location;
             final background = location.getBackground(AppEnv.baseUrl);
             final locationBg = background != null ? FileImage(File(background)) : null;
             final sprite = 'assets/images/char.png'; // tmp
@@ -80,10 +88,10 @@ class _NovelScreenState extends State<NovelScreen> {
                 ),
                 actions: [
                   LocationsMenuButton(
-                    locations: state.sessionNode.session.novel.locations,
-                    currentLocation: state.sessionNode.location,
+                    locations: state.allLocations,
+                    currentLocation: state.location,
                     onLocationSelected: (location) =>
-                        _gotoLocation(context, loc, location, state.sessionNode.location),
+                        _gotoLocation(context, loc, location, state.location),
                   ),
                   const SizedBox(width: 12),
                   IconButton.filledTonal(
@@ -156,14 +164,11 @@ class _NovelScreenState extends State<NovelScreen> {
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                             child: NovelBottomHud(
-                              messageText:
-                                  'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do '
-                                  'eiusmod tempor incididunt ut labore et dolore magna aliqua. '
-                                  'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris '
-                                  'nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in '
-                                  'reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
-                              characterName: 'Akemi',
+                              message: state.messages.isNotEmpty ? state.messages.last : null,
+                              characterName: state.char?.titleName ?? '',
                               textController: _messageController,
+                              isGenerating: state.isAiTyping,
+                              isShowInput: state.chatId != null,
                               onSend: () {},
                             ),
                           ),

@@ -46,7 +46,8 @@ class ChatsRepository extends BaseRepository {
           db.messages.chatId.equalsExp(db.chats.id),
         ]),
       ),
-    ]);
+    ])
+      ..where(db.chats.novelSessionNodeId.isNull());
 
     final List<TypedResult> rows = await query.get();
     final List<ChatCard> chatList = [];
@@ -395,6 +396,7 @@ class ChatsRepository extends BaseRepository {
     required String? voice,
     required String greeting,
     String? background,
+    int? novelSessionNodeId,
   }) async {
     return await db.transaction(() async {
       UserCardData? userCardData;
@@ -411,6 +413,7 @@ class ChatsRepository extends BaseRepository {
         voice: voice != null ? Value(voice) : const Value.absent(),
         background: Value(background),
         createdAt: DateTime.now(),
+        novelSessionNodeId: Value(novelSessionNodeId),
       );
 
       final int newChatId = await db.into(db.chats).insert(chatCompanion);

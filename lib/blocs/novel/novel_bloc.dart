@@ -5,9 +5,16 @@ import 'dart:typed_data';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/blocs/model_download/model_download_cubit.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
+import 'package:den_ai/clients/openai_client.dart';
+import 'package:den_ai/extensions/chat_helper.dart';
+import 'package:den_ai/managers/lore_vector_storage.dart';
 import 'package:den_ai/models/models.dart';
+import 'package:den_ai/repositories/characters_repository.dart';
+import 'package:den_ai/repositories/chats_repository.dart';
 import 'package:den_ai/repositories/novel_repository.dart';
-import 'package:den_ai/tools/prompt_renderer.dart';
+import 'package:den_ai/repositories/settings_repository.dart';
+import 'package:den_ai/services/lore_search_service.dart';
+import 'package:den_ai/services/token_counter_service.dart';
 import 'package:den_ai/tools/stt_tool.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -15,17 +22,17 @@ part 'novel_event.dart';
 
 part 'novel_state.dart';
 
-class NovelBloc extends Bloc<NovelEvent, NovelState> {
+class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
   static const String defUser = 'User';
   final NovelRepository _novelRepository;
   // final ChatGenerationService _generationService;
-  // final TokenCounterService _tokenCounterService;
-  // final LoreSearchService _loreSearchService;
-  // final LoreVectorStorage _loreVectorStorage;
-  // final OpenAIClient _client;
-  // final ChatsRepository _repository;
-  // final SettingsRepository _settingsRepository;
-  // final CharactersRepository _charactersRepository;
+  final TokenCounterService _tokenCounterService;
+  final LoreSearchService _loreSearchService;
+  final LoreVectorStorage _loreVectorStorage;
+  final OpenAIClient _client;
+  final ChatsRepository _chatRepository;
+  final SettingsRepository _settingsRepository;
+  final CharactersRepository _charactersRepository;
   // final UserCardsRepository _userCardsRepository;
   final NotifyBloc _notification;
   // final ModelDownloadCubit _download;
@@ -36,16 +43,29 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> {
 
   // final Map<int, List<List<double>>> _loreVectors = {};
 
+  @override
+  ChatsRepository get chatRepository => _chatRepository;
+  @override
+  TokenCounterService get tokenCounter => _tokenCounterService;
+  @override
+  SettingsRepository get settingsRepository => _settingsRepository;
+  @override
+  LoreSearchService get loreSearchService => _loreSearchService;
+  @override
+  LoreVectorStorage get loreVectorStorage => _loreVectorStorage;
+  @override
+  OpenAIClient get client => _client;
+
   NovelBloc(
     this._novelRepository,
-    // this._client,
+    this._client,
     // this._generationService,
-    // this._tokenCounterService,
-    // this._loreSearchService,
-    // this._loreVectorStorage,
-    // this._repository,
-    // this._settingsRepository,
-    // this._charactersRepository,
+    this._tokenCounterService,
+    this._loreSearchService,
+    this._loreVectorStorage,
+    this._chatRepository,
+    this._settingsRepository,
+    this._charactersRepository,
     // this._userCardsRepository,
     this._notification,
     // this._download,
@@ -103,15 +123,70 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> {
       final locationId = session.currentLocationId ?? (session.novel.locations.firstOrNull?.id);
       if (locationId == null) throw Exception('Not locations');
 
-      final location = await _novelRepository.getLocationById(locationId);
-      if (location == null) throw Exception('Location not found');
-      final node = await _novelRepository.enterLocation(session: session, location: location);
-
-      emit(NovelLoadSuccessState(sessionNode: node));
+      await _enterLocation(null, session, locationId, emit);
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.load, error: e, stackTrace: st));
       emit(NovelErrorState(ErrType.load, 'Character not found'));
     }
+  }
+
+  Future<void> _enterLocation(
+    CharPreview? invitedChar,
+    NovelSession session,
+    int locationId,
+    Emitter<NovelState> emit,
+  ) async {
+    final location = await _novelRepository.getLocationById(locationId);
+    if (location == null) throw Exception('Location not found');
+    final node = await _novelRepository.enterLocation(session: session, location: location);
+
+    Chat? chat;
+    var char = invitedChar;
+    if (char == null) {
+      if (location.character != null) {
+        char = location.character;
+      } else {
+        char = await _charactersRepository.getNovelNarrator();
+      }
+    }
+
+    if (char != null) {
+      chat = await _chatRepository.findChatByNovelNodeAndChar(
+        charId: char.id,
+        novelSessionNodeId: node.id,
+      );
+      if (chat == null) {
+        final chatId = await _chatRepository.createNewChat(
+          char.id,
+          session.userCard?.id,
+          title: char.titleName,
+          voice: null,
+          greeting: location.greeting,
+          background: location.background,
+          novelSessionNodeId: node.id,
+        );
+
+        chat = await _chatRepository.getChatById(chatId);
+      }
+    }
+
+    final chatId = chat?.id;
+    List<MessageView> messages = (char != null && chat != null)
+        ? getActiveMessages(chat.messages, char, session.userCard)
+        : <MessageView>[];
+
+    emit(
+      NovelLoadSuccessState(
+        chatId: chatId,
+        char: char,
+        messages: messages,
+        location: location,
+        allLocations: session.novel.locations,
+        voice: chat?.voice,
+        soundFeatureAvailable: false,
+        isAiTyping: false,
+      ),
+    );
   }
 
   // void _onRecordedUserMessage(RecordedUserMessageEvent event, Emitter<NovelState> emit) async {

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:den_ai/application/l10n.dart';
@@ -11,6 +10,7 @@ import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/clients/openai_client.dart';
 import 'package:den_ai/common/def_chars_data.dart';
 import 'package:den_ai/consts/consts.dart';
+import 'package:den_ai/extensions/chat_helper.dart';
 import 'package:den_ai/managers/lore_vector_storage.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:den_ai/repositories/characters_repository.dart';
@@ -32,7 +32,7 @@ part 'chat_event.dart';
 
 part 'chat_state.dart';
 
-class ChatBloc extends Bloc<ChatEvent, ChatState> {
+class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
   static const String defUser = 'User';
   final ChatGenerationService _generationService;
   final TokenCounterService _tokenCounterService;
@@ -50,7 +50,18 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
   STTTool? sttTool;
   TTSPlayerService? _ttsPlayerService;
 
-  final Map<int, List<List<double>>> _loreVectors = {};
+  @override
+  ChatsRepository get chatRepository => _repository;
+  @override
+  TokenCounterService get tokenCounter => _tokenCounterService;
+  @override
+  SettingsRepository get settingsRepository => _settingsRepository;
+  @override
+  LoreSearchService get loreSearchService => _loreSearchService;
+  @override
+  LoreVectorStorage get loreVectorStorage => _loreVectorStorage;
+  @override
+  OpenAIClient get client => _client;
 
   ChatBloc(
     this._client,
@@ -132,13 +143,13 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             chatId: chat.id,
             title: chat.title.isNotEmpty ? chat.title : chat.char.titleName,
             char: chat.char,
-            messages: _getChatActiveMV(chat.messages, chat.char, chat.userCard),
+            messages: getActiveMessages(chat.messages, chat.char, chat.userCard),
             background: chat.background ?? chat.char.background,
             userCard: chat.userCard,
             summary: chat.summaries.lastOrNull?.content ?? '',
             voice: chat.voice,
             soundFeatureAvailable: soundFeatureAvailable,
-            availableCards: userCards
+            availableCards: userCards,
           ),
         );
 
@@ -202,7 +213,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             char: existingChat.char,
             background: existingChat.background ?? existingChat.char.background,
             voice: existingChat.voice,
-            messages: _getChatActiveMV(
+            messages: getActiveMessages(
               existingChat.messages,
               existingChat.char,
               existingChat.userCard,
@@ -260,7 +271,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
               ),
           ],
           soundFeatureAvailable: soundFeatureAvailable,
-          availableCards: userCards
+          availableCards: userCards,
         ),
       );
 
@@ -282,7 +293,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       _stopIsEqualTTS(event.messageId);
       emit(
         currentState.copyWith(
-          messages: _getChatActiveMV(updatedChat.messages, updatedChat.char, updatedChat.userCard),
+          messages: getActiveMessages(updatedChat.messages, updatedChat.char, updatedChat.userCard),
         ),
       );
     } catch (e, st) {
@@ -298,7 +309,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     try {
       final Chat updatedChat = await _repository.deleteMessage(event.messageId);
 
-      final messages = _getChatActiveMV(
+      final messages = getActiveMessages(
         updatedChat.messages,
         currentState.char,
         currentState.userCard,
@@ -341,7 +352,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
 
       emit(
         currentState.copyWith(
-          messages: _getChatActiveMV(updatedMessages, currentState.char, currentState.userCard),
+          messages: getActiveMessages(updatedMessages, currentState.char, currentState.userCard),
           isAiTyping: true,
         ),
       );
@@ -368,7 +379,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         event.direction,
       );
 
-      final messages = _getChatActiveMV(
+      final messages = getActiveMessages(
         updatedChat.messages,
         updatedChat.char,
         updatedChat.userCard,
@@ -429,7 +440,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       );
 
       var updatedState = currentState.copyWith(
-        messages: _getChatActiveMV(updatedMessages, currentState.char, currentState.userCard),
+        messages: getActiveMessages(updatedMessages, currentState.char, currentState.userCard),
         isAiTyping: true,
         selectedImageFile: null,
         isResetImage: true,
@@ -521,7 +532,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       lang: lang,
     );
 
-    final messages = await _getMessages(chat, systemContent, settings, text, loreActive);
+    final messages = await getMessages(chat, systemContent, settings, text, loreActive ? chat.char.lorebooks : []);
     final model = await _settingsRepository.getActiveModel(ModelType.chat, settings);
 
     unawaited(
@@ -539,54 +550,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         lang: lang,
       ),
     );
-  }
-
-  Future<Map<String, String>?> _getLoreMessage(
-    Chat chat,
-    SettingsBase settings,
-    String text,
-  ) async {
-    try {
-      final lorebooks = chat.char.lorebooks;
-      if (lorebooks.isNotEmpty && text.length >= DefaultSettings.minLenForLore) {
-        final model = await _settingsRepository.getActiveModel(ModelType.embedding, settings);
-        String? loreContent;
-        final queryVectors = await _client.getEmbeddings(
-          texts: [text],
-          settings: settings,
-          model: model,
-        );
-        final queryVector = queryVectors[0];
-        if (queryVector.isNotEmpty) {
-          for (final book in lorebooks) {
-            if (!_loreVectors.containsKey(book.id)) {
-              _loreVectors[book.id] = await _loreVectorStorage.loadVectors(book.id);
-            }
-            final vectors = _loreVectors[book.id]!;
-            if (vectors.isNotEmpty) {
-              final searchRes = _loreSearchService.findRelevantLore(
-                userInput: text,
-                entriesText: book.getEntriesTexts(),
-                allVectors: vectors,
-                queryVector: queryVector,
-              );
-
-              if (searchRes.isNotEmpty) {
-                loreContent = loreContent == null ? searchRes : '$loreContent\n\n$searchRes';
-              }
-            }
-          }
-        }
-
-        if (loreContent != null && loreContent.isNotEmpty) {
-          return {"role": "system", "content": loreContent};
-        }
-
-        return null;
-      }
-      // ignore: empty_catches
-    } catch (e) {}
-    return null;
   }
 
   Future<void> _regenerateMessage(
@@ -613,7 +576,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     final userMessageText = message.parentId != null
         ? chat.messages.firstWhere((e) => e.id == message.parentId!).content
         : '';
-    final messages = await _getMessages(chat, systemContent, settings, userMessageText, loreActive);
+    final messages = await getMessages(chat, systemContent, settings, userMessageText, loreActive ? chat.char.lorebooks : []);
     final model = await _settingsRepository.getActiveModel(ModelType.chat, settings);
     unawaited(
       _generationService.requestAiResponse(
@@ -630,90 +593,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
     );
   }
 
-  Future<List<Map<String, String>>> _getMessages(
-    Chat chat,
-    String systemContent,
-    SettingsBase settings,
-    String userText,
-    bool loreActive,
-  ) async {
-    var accumulatedTokens =
-        (await _calculateTokens(systemContent, settings)) +
-        TokenLimits.templateTokens * 2 +
-        TokenLimits.summaryTokens;
-
-    final loreMessage = loreActive ? await _getLoreMessage(chat, settings, userText) : null;
-    if (loreMessage != null) {
-      accumulatedTokens +=
-          await _calculateTokens(loreMessage['content'] ?? '', settings) +
-          TokenLimits.templateTokens;
-    }
-
-    final messages = <Map<String, String>>[
-      {'role': 'system', 'content': systemContent},
-    ];
-    if (accumulatedTokens < settings.maxContextTokens) {
-      for (var i = chat.messages.length - 1; i >= 0; --i) {
-        var msg = chat.messages[i];
-        if (msg.isActive) {
-          final content = PromptRenderer.renderMessage(
-            msg.content,
-            charName: chat.char.name,
-            userName: chat.userCard?.name ?? 'User',
-          );
-          accumulatedTokens +=
-              (await _calculateTokens(content, settings)) + TokenLimits.templateTokens;
-          if (accumulatedTokens < settings.maxContextTokens) {
-            messages.insert(1, {'role': msg.role.name, 'content': content});
-          } else {
-            break;
-          }
-        }
-      }
-    }
-
-    if (loreMessage != null) {
-      final targetIndex = math.max(1, messages.length - 2);
-      messages.insert(targetIndex, loreMessage);
-    }
-
-    return messages;
-  }
-
-  Future<int> _calculateTokens(String text, SettingsBase settings) async {
-    final tokens = await _tokenCounterService.countTokens(
-      text: text,
-      tokenizerPath: settings.tokenizerPath,
-    );
-    return tokens;
-  }
-
-  List<MessageView> _getChatActiveMV(List<Message> messages, Char char, UserCard? user) {
-    final Map<int, List<Message>> byParent = {};
-    for (final msg in messages) {
-      var list = byParent[msg.parentId ?? -1];
-      list ??= byParent[msg.parentId ?? -1] = <Message>[];
-      list.add(msg);
-    }
-
-    final messageViews = <MessageView>[];
-    for (final msg in messages) {
-      if (msg.isActive) {
-        messageViews.add(
-          MessageView.fromMessage(
-            msg,
-            char.name,
-            user?.name ?? 'User',
-            msg.parentId != null ? byParent[msg.parentId]?.length ?? 1 : 1,
-            msg.parentId != null ? (byParent[msg.parentId]?.indexOf(msg) ?? 0) + 1 : 1,
-          ),
-        );
-      }
-    }
-
-    return messageViews;
-  }
-
   void _onReceivedAiToken(ReceivedAiTokenEvent event, Emitter<ChatState> emit) async {
     if (state is! ChatLoadedState) return;
     final currentState = state as ChatLoadedState;
@@ -727,7 +606,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
         _playTTS(message.messageId, message.token, chat.voice, true);
         emit(
           currentState.copyWith(
-            messages: _getChatActiveMV(chat.messages, chat.char, chat.userCard),
+            messages: getActiveMessages(chat.messages, chat.char, chat.userCard),
             summary: chat.summaries.lastOrNull?.content ?? '',
             isAiTyping: false,
           ),
@@ -759,7 +638,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       _playTTS(message.messageId, message.token, currentState.voice, false);
       emit(
         currentState.copyWith(
-          messages: _getChatActiveMV(updatedMessages, currentState.char, currentState.userCard),
+          messages: getActiveMessages(updatedMessages, currentState.char, currentState.userCard),
           isAiTyping: true,
         ),
       );
@@ -782,7 +661,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
       final chat = await _repository.getChatById(currentState.chatId);
       emit(
         currentState.copyWith(
-          messages: _getChatActiveMV(chat.messages, chat.char, chat.userCard),
+          messages: getActiveMessages(chat.messages, chat.char, chat.userCard),
           isAiTyping: false,
           selectedImageFile: error.imageFile,
           summary: chat.summaries.lastOrNull?.content ?? '',
@@ -809,7 +688,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
             : currentState.char.greeting.trim().isNotEmpty
             ? [_getTempGreeting(currentState.char, lang: event.lang)]
             : <Message>[];
-        final updMessages = _getChatActiveMV(messages, currentState.char, card);
+        final updMessages = getActiveMessages(messages, currentState.char, card);
 
         emit(currentState.copyWith(userCard: card, messages: updMessages));
       }
@@ -869,7 +748,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> {
           : currentState.char.greeting.trim().isNotEmpty
           ? [_getTempGreeting(currentState.char, lang: event.lang)]
           : <Message>[];
-      final updMessages = _getChatActiveMV(messages, char, currentState.userCard);
+      final updMessages = getActiveMessages(messages, char, currentState.userCard);
 
       emit(
         currentState.copyWith(

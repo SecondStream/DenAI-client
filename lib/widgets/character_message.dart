@@ -1,5 +1,4 @@
 import 'package:den_ai/application/l10n.dart';
-import 'package:den_ai/blocs/chat/chat_bloc.dart';
 import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:den_ai/services/tts_player_service.dart';

@@ -13,12 +13,46 @@ class ChatRecordSuccessState extends NovelState {
 }
 
 class NovelLoadSuccessState extends NovelState {
-  final NovelSessionNode sessionNode;
+  final int? chatId;
+  final CharPreview? char;
+  final List<MessageView> messages;
+  final NovelLocation location;
+  final List<NovelLocation> allLocations;
+  final bool isAiTyping;
+  final String? voice;
+  final bool soundFeatureAvailable;
 
-  NovelLoadSuccessState({required this.sessionNode});
+  NovelLoadSuccessState({
+    required this.chatId,
+    required this.char,
+    required this.messages,
+    required this.location,
+    required this.allLocations,
+    required this.voice,
+    required this.soundFeatureAvailable,
+    required this.isAiTyping,
+  });
 
-  NovelLoadSuccessState copyWith({NovelSessionNode? sessionNode}) {
-    return NovelLoadSuccessState(sessionNode: sessionNode ?? this.sessionNode);
+  NovelLoadSuccessState copyWith({
+    int? chatId,
+    CharPreview? char,
+    List<MessageView>? messages,
+    NovelLocation? location,
+    List<NovelLocation>? allLocations,
+    bool? isAiTyping,
+    String? voice,
+    bool? soundFeatureAvailable,
+  }) {
+    return NovelLoadSuccessState(
+      chatId: chatId ?? this.chatId,
+      char: char ?? this.char,
+      location: location ?? this.location,
+      messages: messages ?? this.messages.toList(),
+      allLocations: allLocations ?? this.allLocations.toList(),
+      voice: voice ?? this.voice,
+      soundFeatureAvailable: soundFeatureAvailable ?? this.soundFeatureAvailable,
+      isAiTyping: isAiTyping ?? this.isAiTyping,
+    );
   }
 }
 
@@ -28,46 +62,4 @@ class NovelErrorState extends NovelState {
   final String? lastUserMessage;
 
   NovelErrorState(this.errType, this.error, {this.lastUserMessage});
-}
-
-class MessageView extends Message {
-  final int totalVariants;
-  final int currentIndex;
-
-  MessageView({
-    required this.totalVariants,
-    required this.currentIndex,
-    required super.id,
-    required super.role,
-    required super.content,
-    required super.createdAt,
-    super.parentId,
-    super.imagePath,
-    super.modelName = '',
-    super.isActive = true,
-  });
-
-  factory MessageView.fromMessage(
-    Message message,
-    String charName,
-    String userName,
-    int totalVariants,
-    int currentIndex,
-  ) {
-    final content = message.imagePath != null
-        ? PromptRenderer.replaceImageDescToMarkdown(message.content, message.imagePath!)
-        : message.content;
-    return MessageView(
-      id: message.id,
-      role: message.role,
-      content: PromptRenderer.renderMessage(content, charName: charName, userName: userName),
-      createdAt: message.createdAt,
-      imagePath: message.imagePath,
-      modelName: message.modelName,
-      parentId: message.parentId,
-      isActive: message.isActive,
-      totalVariants: totalVariants,
-      currentIndex: currentIndex,
-    );
-  }
 }

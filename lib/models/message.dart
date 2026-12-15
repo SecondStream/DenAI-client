@@ -1,5 +1,6 @@
 import 'package:den_ai/models/chat.dart';
 import 'package:den_ai/repositories/database.dart' show MessageData;
+import 'package:den_ai/tools/prompt_renderer.dart';
 import 'package:drift/drift.dart';
 
 enum MessageRole { assistant, user }
@@ -50,6 +51,48 @@ class Message {
       modelName: modelName ?? this.modelName,
       parentId: parentId,
       isActive: isActive,
+    );
+  }
+}
+
+class MessageView extends Message {
+  final int totalVariants;
+  final int currentIndex;
+
+  MessageView({
+    required this.totalVariants,
+    required this.currentIndex,
+    required super.id,
+    required super.role,
+    required super.content,
+    required super.createdAt,
+    super.parentId,
+    super.imagePath,
+    super.modelName = '',
+    super.isActive = true,
+  });
+
+  factory MessageView.fromMessage(
+      Message message,
+      String charName,
+      String userName,
+      int totalVariants,
+      int currentIndex,
+      ) {
+    final content = message.imagePath != null
+        ? PromptRenderer.replaceImageDescToMarkdown(message.content, message.imagePath!)
+        : message.content;
+    return MessageView(
+      id: message.id,
+      role: message.role,
+      content: PromptRenderer.renderMessage(content, charName: charName, userName: userName),
+      createdAt: message.createdAt,
+      imagePath: message.imagePath,
+      modelName: message.modelName,
+      parentId: message.parentId,
+      isActive: message.isActive,
+      totalVariants: totalVariants,
+      currentIndex: currentIndex,
     );
   }
 }
