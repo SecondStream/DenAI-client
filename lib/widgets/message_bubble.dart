@@ -42,15 +42,7 @@ class MessageBubble extends StatelessWidget {
         message,
         useDollarSignsForLatex: true,
         style: TextStyle(color: isRight ? Colors.white70 : Colors.white, fontSize: 15, height: 1.4),
-        inlineComponents: [
-          ATagMd(),
-          ImageMd(),
-          StrikeMd(),
-          BoldMd(),
-          CustomItalicComponent(italicColor: isRight ? Colors.white38 : Colors.white54),
-          UnderLineMd(),
-          SourceTag(),
-        ],
+        inlinePatterns: [ItalicPattern(color: isRight ? Colors.white38 : Colors.white54)],
         imageBuilder: (context, imageUrl, width, height) => LocalRoundedImage(
           imagePath: imageUrl.startsWith('http') ? imageUrl : p.join(AppEnv.baseUrl, imageUrl),
           width: width,
@@ -64,26 +56,17 @@ class MessageBubble extends StatelessWidget {
 
 enum MessagePosition { left, right }
 
-class CustomItalicComponent extends ItalicMd {
-  final Color italicColor;
-
-  CustomItalicComponent({required this.italicColor});
-
-  @override
-  RegExp get exp => RegExp(r"(?:(?<!\*)\*(?<!\s)(.+?)(?:(?<!\s)\*(?!\*)|$))", dotAll: true);
-
-  @override
-  InlineSpan span(BuildContext context, String text, final GptMarkdownConfig config) {
-    final match = exp.firstMatch(text);
-    final data = match?[1] ?? text.replaceAll('*', '');
-
-    final conf = config.copyWith(
-      style: (config.style ?? const TextStyle()).copyWith(
-        fontStyle: FontStyle.italic,
-        color: italicColor,
-      ),
-    );
-
-    return TextSpan(text: data, style: conf.style);
-  }
+class ItalicPattern extends InlinePattern {
+  final Color color;
+  ItalicPattern({this.color = Colors.white54})
+    : super(
+        pattern: RegExp(r'(?<!\*)\*(?!\*|\s)([^*]+?)(?:\*(?!\*)|$)', dotAll: true),
+        builder: (context, match, style) {
+          final raw = match.group(1) ?? match.group(0)!.replaceAll('*', '');
+          return TextSpan(
+            text: raw.trimRight(),
+            style: style.copyWith(fontStyle: FontStyle.italic, color: color),
+          );
+        },
+      );
 }

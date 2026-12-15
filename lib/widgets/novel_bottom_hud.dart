@@ -1,16 +1,25 @@
+import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
+import 'package:den_ai/models/message.dart';
 import 'package:den_ai/screens/chat_screen.dart';
+import 'package:den_ai/widgets/local_r_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:gpt_markdown/gpt_markdown.dart';
+import 'package:path/path.dart' as p;
+import 'package:url_launcher/url_launcher.dart';
+
+import 'message_bubble.dart';
 
 class NovelBottomHud extends StatelessWidget {
   final String? characterName;
-  final String messageText;
+  final MessageView? message;
   final int currentSwipeIndex;
   final int totalSwipes;
   final bool isGenerating;
   final bool isAutoPlay;
+  final bool isShowInput;
   final TextEditingController textController;
 
   final VoidCallback? onPrevSwipe;
@@ -24,11 +33,12 @@ class NovelBottomHud extends StatelessWidget {
   const NovelBottomHud({
     super.key,
     this.characterName,
-    required this.messageText,
+    required this.message,
     this.currentSwipeIndex = 0,
     this.totalSwipes = 1,
     this.isGenerating = false,
     this.isAutoPlay = false,
+    this.isShowInput = true,
     required this.textController,
     this.onPrevSwipe,
     this.onNextSwipe,
@@ -69,9 +79,19 @@ class NovelBottomHud extends StatelessWidget {
                     ),
                   ),
                   child: SingleChildScrollView(
-                    child: Text(
-                      messageText,
-                      style: theme.textTheme.bodyMedium?.copyWith(height: 1.45),
+                    child: GptMarkdown(
+                      message?.content ?? '',
+                      useDollarSignsForLatex: true,
+                      style: TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+                      inlinePatterns: [ItalicPattern()],
+                      imageBuilder: (context, imageUrl, width, height) => LocalRoundedImage(
+                        imagePath: imageUrl.startsWith('http')
+                            ? imageUrl
+                            : p.join(AppEnv.baseUrl, imageUrl),
+                        width: width,
+                        height: height,
+                      ),
+                      onLinkTap: (url, title) => launchUrl(Uri.parse(url)),
                     ),
                   ),
                 ),
@@ -136,69 +156,70 @@ class NovelBottomHud extends StatelessWidget {
         ),
 
         const SizedBox(height: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: inputBgColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Shortcuts(
-                  shortcuts: <ShortcutActivator, Intent>{
-                    const SingleActivator(
-                      LogicalKeyboardKey.enter,
-                      shift: false,
-                      control: false,
-                      alt: false,
-                    ): const SendMessageIntent(),
-                  },
-                  child: Actions(
-                    actions: <Type, Action<Intent>>{
-                      SendMessageIntent: CallbackAction<SendMessageIntent>(
-                        onInvoke: (SendMessageIntent intent) {
-                          if (!isGenerating) onSend();
-                          return null;
-                        },
-                      ),
+        if (isShowInput)
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: inputBgColor,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Shortcuts(
+                    shortcuts: <ShortcutActivator, Intent>{
+                      const SingleActivator(
+                        LogicalKeyboardKey.enter,
+                        shift: false,
+                        control: false,
+                        alt: false,
+                      ): const SendMessageIntent(),
                     },
-                    child: TextField(
-                      keyboardType: TextInputType.multiline,
-                      controller: textController,
-                      minLines: 1,
-                      maxLines: 3,
-                      decoration: InputDecoration(
-                        hintText: isGenerating ? loc.characterTyping : loc.writeSomething,
-                        fillColor: theme.cardColor,
-                        filled: true,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(isDesktop ? 20 : 12)),
-                          borderSide: BorderSide.none,
+                    child: Actions(
+                      actions: <Type, Action<Intent>>{
+                        SendMessageIntent: CallbackAction<SendMessageIntent>(
+                          onInvoke: (SendMessageIntent intent) {
+                            if (!isGenerating) onSend();
+                            return null;
+                          },
                         ),
-                        contentPadding: isDesktop
-                            ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
-                            : const EdgeInsets.all(6),
+                      },
+                      child: TextField(
+                        keyboardType: TextInputType.multiline,
+                        controller: textController,
+                        minLines: 1,
+                        maxLines: 3,
+                        decoration: InputDecoration(
+                          hintText: isGenerating ? loc.characterTyping : loc.writeSomething,
+                          fillColor: theme.cardColor,
+                          filled: true,
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.all(Radius.circular(isDesktop ? 20 : 12)),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: isDesktop
+                              ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
+                              : const EdgeInsets.all(6),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              IconButton.filled(
-                onPressed: isGenerating ? null : onSend,
-                icon: isGenerating
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : const Icon(Icons.send_rounded, size: 18),
-              ),
-            ],
+                const SizedBox(width: 8),
+                IconButton.filled(
+                  onPressed: isGenerating ? null : onSend,
+                  icon: isGenerating
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.send_rounded, size: 18),
+                ),
+              ],
+            ),
           ),
-        ),
       ],
     );
   }

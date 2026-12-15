@@ -3,6 +3,8 @@ import 'package:den_ai/application/env.dart';
 import 'package:den_ai/blocs/novel_location_form/novel_location_form_bloc.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/cropped_avatar.dart';
 import 'package:den_ai/widgets/dialogs/character_picker.dart';
 import 'package:den_ai/widgets/dialogs/confirmation_dialog.dart';
@@ -135,8 +137,8 @@ class _NovelLocationFormScreenState extends PersonaFormScreenState<NovelLocation
           }
         },
         builder: (context, state) {
-          return Scaffold(
-            appBar: AppBar(
+          return AppScaffold(
+            appBar: AppTopBar(
               title: Text(
                 widget.locationId != null ? loc.novelFormTitleEdit : loc.novelFormTitleCreate,
               ),
