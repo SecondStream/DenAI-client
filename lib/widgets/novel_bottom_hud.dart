@@ -1,9 +1,11 @@
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
+import 'package:den_ai/models/char.dart';
 import 'package:den_ai/models/message.dart';
 import 'package:den_ai/screens/chat_screen.dart';
 import 'package:den_ai/widgets/local_r_image.dart';
+import 'package:den_ai/widgets/persona_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
@@ -13,13 +15,14 @@ import 'package:url_launcher/url_launcher.dart';
 import 'message_bubble.dart';
 
 class NovelBottomHud extends StatelessWidget {
-  final String? characterName;
+  final CharPreview? character;
   final MessageView? message;
   final int currentSwipeIndex;
   final int totalSwipes;
   final bool isGenerating;
   final bool isAutoPlay;
   final bool isShowInput;
+  final bool isShowAvatar;
   final TextEditingController textController;
 
   final VoidCallback? onPrevSwipe;
@@ -32,13 +35,14 @@ class NovelBottomHud extends StatelessWidget {
 
   const NovelBottomHud({
     super.key,
-    this.characterName,
+    this.character,
     required this.message,
     this.currentSwipeIndex = 0,
     this.totalSwipes = 1,
     this.isGenerating = false,
     this.isAutoPlay = false,
     this.isShowInput = true,
+    this.isShowAvatar = false,
     required this.textController,
     this.onPrevSwipe,
     this.onNextSwipe,
@@ -57,7 +61,14 @@ class NovelBottomHud extends StatelessWidget {
     final bubbleColor = theme.colorScheme.surface.withValues(alpha: 0.95);
     final inputBgColor = theme.appBarTheme.backgroundColor ?? theme.colorScheme.surfaceContainer;
     final btnBgColor = theme.colorScheme.surfaceContainerHighest;
-    final name = characterName;
+    final char = character;
+    final name = char?.titleName;
+    final showPortrait = isShowAvatar && char != null;
+
+    final double portraitSize = isDesktop ? 314 : 164.0;
+    final double badgeHeight = isDesktop ? 30.0 : 40.0;
+    const double overlap = 10.0;
+    final double bubbleTopOffset = showPortrait ? (portraitSize - overlap) : 14.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +78,7 @@ class NovelBottomHud extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Positioned.fill(
-                top: 14,
+                top: bubbleTopOffset,
                 bottom: 14,
                 child: Container(
                   padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
@@ -82,7 +93,7 @@ class NovelBottomHud extends StatelessWidget {
                     child: GptMarkdown(
                       message?.content ?? '',
                       useDollarSignsForLatex: true,
-                      style: TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+                      style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
                       inlinePatterns: [ItalicPattern()],
                       imageBuilder: (context, imageUrl, width, height) => LocalRoundedImage(
                         imagePath: imageUrl.startsWith('http')
@@ -96,16 +107,30 @@ class NovelBottomHud extends StatelessWidget {
                   ),
                 ),
               ),
+
+              // 2. Крупный портрет персонажа на верхней левой грани бабла (и ПК, и мобилка)
+              if (showPortrait)
+                Positioned(
+                  top: isDesktop ? 5 : 9,
+                  left: 16,
+                  child: _CharacterPortraitCard(
+                    character: char,
+                    size: portraitSize,
+                  ),
+                ),
+
               if (name != null && name.isNotEmpty)
                 Positioned(
-                  top: isDesktop ? 0 : -5,
-                  left: 14,
+                  top: showPortrait
+                      ? (bubbleTopOffset - badgeHeight / 2)
+                      : (isDesktop ? 0 : -5),
+                  left: showPortrait ? (portraitSize + 24) : 14,
                   right: 14,
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Container(
-                      height: isDesktop ? 28 : 38,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      height: badgeHeight,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
                       decoration: BoxDecoration(
                         color: btnBgColor,
                         borderRadius: BorderRadius.circular(8),
@@ -121,7 +146,7 @@ class NovelBottomHud extends StatelessWidget {
                               name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.labelMedium?.copyWith(
+                              style: theme.textTheme.labelLarge?.copyWith(
                                 color: theme.colorScheme.primary,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -132,6 +157,8 @@ class NovelBottomHud extends StatelessWidget {
                     ),
                   ),
                 ),
+
+              // 4. Нижний ряд кнопок управления свайпами
               Positioned(
                 bottom: isDesktop ? 0 : -5,
                 right: 14,
@@ -156,6 +183,8 @@ class NovelBottomHud extends StatelessWidget {
         ),
 
         const SizedBox(height: 8),
+
+        // 5. Поле ввода
         if (isShowInput)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -211,16 +240,59 @@ class NovelBottomHud extends StatelessWidget {
                   onPressed: isGenerating ? null : onSend,
                   icon: isGenerating
                       ? const SizedBox(
-                          width: 18,
-                          height: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  )
                       : const Icon(Icons.send_rounded, size: 18),
                 ),
               ],
             ),
           ),
       ],
+    );
+  }
+}
+
+class _CharacterPortraitCard extends StatelessWidget {
+  final CharPreview character;
+  final double size;
+
+  const _CharacterPortraitCard({
+    required this.character,
+    required this.size,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+        color: theme.colorScheme.primary.withValues(alpha: 0.45),
+        width: 1.5,
+      ),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.45),
+          blurRadius: 10,
+          offset: const Offset(0, 3),
+        ),
+      ],
+    ),
+    child: ClipRRect(
+    borderRadius: BorderRadius.circular(12.5),
+    child: PersonaAvatar(
+    character,
+    size: size,
+    isCircle: false,
+    ),
+    ),
     );
   }
 }

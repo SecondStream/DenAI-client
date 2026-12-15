@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/blocs/novel/novel_bloc.dart';
+import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/models/models.dart';
@@ -58,7 +59,9 @@ class _NovelScreenState extends State<NovelScreen> {
         context.notifyBloc,
       )..add(ShownNovelEvent(widget.sessionId)),
       child: BlocConsumer<NovelBloc, NovelState>(
-        listener: (context, state) {},
+        listener: (context, state) {
+          if (state is NovelErrorState) context.pop();
+        },
         builder: (context, state) {
           if (state is NovelErrorState) {
             return AppScaffold(
@@ -69,8 +72,14 @@ class _NovelScreenState extends State<NovelScreen> {
             final location = state.location;
             final background = location.getBackground(AppEnv.baseUrl);
             final locationBg = background != null ? FileImage(File(background)) : null;
-            final sprite = 'assets/images/char.png'; // tmp
-            final characterSprite = AssetImage(sprite);
+
+            ImageProvider? characterSprite;
+            String? avatar;
+            if (state.char != null) {
+              avatar = state.char?.getAvatar(AppEnv.baseUrl);
+              final sprite = null; //'assets/images/char.png'; // tmp
+              if (sprite != null) characterSprite = AssetImage(sprite);
+            }
 
             return AppScaffold(
               extendBodyBehindAppBar: true,
@@ -111,8 +120,8 @@ class _NovelScreenState extends State<NovelScreen> {
               body: LayoutBuilder(
                 builder: (context, constraints) {
                   final hudHeight = isDesktop
-                      ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0)
-                      : (constraints.maxHeight * 0.5).clamp(250.0, 500.0);
+                      ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0) + (characterSprite == null ? 290 : 0)
+                      : (constraints.maxHeight * 0.5).clamp(300.0, 500.0) + (characterSprite == null ? 140 : 0);
 
                   return Stack(
                     fit: StackFit.expand,
@@ -139,7 +148,6 @@ class _NovelScreenState extends State<NovelScreen> {
                             ),
                           ),
                         ),
-
                       // IgnorePointer(
                       //   child: DecoratedBox(
                       //     decoration: BoxDecoration(
@@ -165,10 +173,11 @@ class _NovelScreenState extends State<NovelScreen> {
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                             child: NovelBottomHud(
                               message: state.messages.isNotEmpty ? state.messages.last : null,
-                              characterName: state.char?.titleName ?? '',
+                              character: state.char,
                               textController: _messageController,
                               isGenerating: state.isAiTyping,
                               isShowInput: state.chatId != null,
+                              isShowAvatar: characterSprite == null,
                               onSend: () {},
                             ),
                           ),
