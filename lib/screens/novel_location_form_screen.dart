@@ -10,6 +10,7 @@ import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/screens/persona_form_screen.dart';
 import 'package:den_ai/tools/file_tool.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
+import 'package:den_ai/widgets/switch_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -320,15 +321,10 @@ class _NovelLocationFormScreenState extends PersonaFormScreenState<NovelLocation
               minLines: 3,
               maxLines: 10,
             ),
-            SwitchListTile(
-              title: Text(loc.locationPublicLabel, textAlign: TextAlign.end),
-              subtitle: Text(
-                loc.locationPublicHint,
-                style: TextStyle(color: theme.hintColor, fontSize: 12),
-                textAlign: TextAlign.end,
-              ),
+            SwitchTile(
+              label: loc.locationPublicLabel,
+              hint: loc.locationPublicHint,
               value: state.isPublic,
-              activeThumbColor: theme.colorScheme.primary,
               onChanged: (bool value) {
                 setState(() {
                   context.read<NovelLocationFormBloc>().add(
@@ -337,15 +333,10 @@ class _NovelLocationFormScreenState extends PersonaFormScreenState<NovelLocation
                 });
               },
             ),
-            SwitchListTile(
-              title: Text(loc.locationSocialLabel, textAlign: TextAlign.end),
-              subtitle: Text(
-                loc.locationSocialHint,
-                style: TextStyle(color: theme.hintColor, fontSize: 12),
-                textAlign: TextAlign.end,
-              ),
+            SwitchTile(
+              label: loc.locationSocialLabel,
+              hint: loc.locationSocialHint,
               value: state.isSocial,
-              activeThumbColor: theme.colorScheme.primary,
               onChanged: state.selectedCharacter != null
                   ? null
                   : (bool value) {
@@ -356,15 +347,10 @@ class _NovelLocationFormScreenState extends PersonaFormScreenState<NovelLocation
                       });
                     },
             ),
-            SwitchListTile(
-              title: Text(loc.locationInitialLabel, textAlign: TextAlign.end),
-              subtitle: Text(
-                loc.locationInitialHint,
-                style: TextStyle(color: theme.hintColor, fontSize: 12),
-                textAlign: TextAlign.end,
-              ),
+            SwitchTile(
+              label: loc.locationInitialLabel,
+              hint: loc.locationInitialHint,
               value: state.isInitial,
-              activeThumbColor: theme.colorScheme.primary,
               onChanged: (bool value) {
                 setState(() {
                   context.read<NovelLocationFormBloc>().add(
