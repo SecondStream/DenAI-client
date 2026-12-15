@@ -47,7 +47,7 @@ void main() async {
       final y = prefs.getDouble('window_y');
 
       window.title = 'DenAI';
-      window.minimumSize = const Size(900, 800).toNative();
+      window.minimumSize = const Size(kDebugMode ? 400 : 900, 800).toNative();
       if (Platform.isLinux) {
         window.setSize(Size(width, height).toNative(), false);
       }
