@@ -14,6 +14,7 @@ class PersonaAvatar extends StatelessWidget {
 
   final String? _avatarUrl;
   final CropData? _cropData;
+  final bool isCircle;
 
   PersonaAvatar(
     Persona? persona, {
@@ -23,6 +24,7 @@ class PersonaAvatar extends StatelessWidget {
     double? iconSize,
     Color? backgroundColor,
     Color? iconColor,
+    bool isCircle = true,
   }) : this._internal(
          key: key,
          size: size,
@@ -32,9 +34,15 @@ class PersonaAvatar extends StatelessWidget {
          iconColor: iconColor,
          getAvatarUrl: persona?.getAvatar,
          getCropData: persona?.getCropData,
+         isCircle: isCircle,
        );
 
-  factory PersonaAvatar.form(String? avatarUrl, CropData? cropData, Color iconColor, {double size = 120}) {
+  factory PersonaAvatar.form(
+    String? avatarUrl,
+    CropData? cropData,
+    Color iconColor, {
+    double size = 120,
+  }) {
     return PersonaAvatar._internal(
       size: size,
       iconSize: size / 3,
@@ -52,6 +60,7 @@ class PersonaAvatar extends StatelessWidget {
     this.iconSize,
     this.backgroundColor,
     this.iconColor,
+    this.isCircle = true,
     String? Function(String)? getAvatarUrl,
     CropData? Function()? getCropData,
     String? avatarUrl,
@@ -66,16 +75,16 @@ class PersonaAvatar extends StatelessWidget {
     final theme = Theme.of(context);
     final avatarUrl = _avatarUrl ?? _getAvatarUrl?.call(AppEnv.baseUrl);
     final cropData = _cropData ?? _getCropData?.call();
+    final bgColor = backgroundColor ?? theme.colorScheme.primary.withValues(alpha: 0.15);
+    final ico = Icon(
+      icon ?? Icons.person,
+      size: iconSize ?? size * .7,
+      color: iconColor ?? theme.hintColor,
+    );
     return avatarUrl == null
-        ? CircleAvatar(
-            radius: size * .5,
-            backgroundColor: backgroundColor ?? theme.colorScheme.primary.withValues(alpha: 0.15),
-            child: Icon(
-              icon ?? Icons.person,
-              size: iconSize ?? size * .7,
-              color: iconColor ?? theme.hintColor,
-            ),
-          )
-        : CroppedAvatar(imageUrl: avatarUrl, cropData: cropData, size: size);
+        ? isCircle
+              ? CircleAvatar(radius: size * .5, backgroundColor: bgColor, child: ico)
+              : Container(color: bgColor, width: size, height: size, child: ico)
+        : CroppedAvatar(imageUrl: avatarUrl, cropData: cropData, size: size, isCircle: isCircle);
   }
 }
