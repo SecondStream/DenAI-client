@@ -8,6 +8,7 @@ import 'package:den_ai/screens/lorebooks_screen.dart';
 import 'package:den_ai/screens/novel_form_screen.dart';
 import 'package:den_ai/screens/novel_location_form_screen.dart';
 import 'package:den_ai/screens/novel_locations_screen.dart';
+import 'package:den_ai/screens/novel_screen.dart';
 import 'package:den_ai/screens/novels_screen.dart';
 import 'package:den_ai/screens/settings_screen.dart';
 import 'package:den_ai/screens/start_novel_screen.dart';
@@ -69,6 +70,8 @@ class AppRoutes {
         return NovelLocationFormScreen(params: args as NovelLocationFormScreenArgs);
       case startNovel:
         return StartNovelScreen(novelId: args as int);
+      case novel:
+        return NovelScreen(sessionId: args as int);
     }
     throw Exception('Unknown route: $route');
   }

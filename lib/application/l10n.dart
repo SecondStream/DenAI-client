@@ -158,6 +158,20 @@ class AppLocalization {
           'There are no locations in this novel yet.\nTap the \'+\' in the top-right corner to create a new one.',
       'locations_title': 'Locations in the novel "{novel}"',
 
+      'last_novel_sessions': 'Past sessions',
+      'select_profile_label': 'Select profile',
+      'start_new_novel': 'Start new',
+      'remove_save': 'Delete save',
+      'no_started_sessions': 'No started sessions',
+      'dialog_history': 'Dialog history',
+      'can_move_with_char': 'Can move together with the character',
+      'location_menu_btn': 'Move',
+      'move_location_choice_title': 'Moving to {title}',
+      'move_location_choice_label': 'Choose how you want to move to the location.',
+      'move_solo': 'Move alone',
+      'move_with_character': 'With character',
+
+
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Create Character',
       'character_form_title_edit': 'Edit Character',
@@ -503,6 +517,20 @@ class AppLocalization {
           'В этой новелле пока нет локаций.\nНажмите \'+\' в верхнем правом углу, чтобы создать новую.',
       'locations_title': 'Локации в новелле «{novel}»',
 
+      'last_novel_sessions': 'Прошлые сессии',
+      'select_profile_label': 'Выбрать профиль',
+      'start_new_novel': 'Начать новую',
+      'remove_save': 'Удалить сохранение',
+      'no_started_sessions': 'Нет начатых сессий',
+      'dialog_history': 'История диалога',
+      'can_move_with_char': 'Можно перейти вместе с персонажем',
+      'location_menu_btn': 'Перейти',
+      'move_location_choice_title': 'Переход в {title}',
+      'move_location_choice_label': 'Выберите как вы хотите перейти в локацию.',
+      'move_solo': 'Перейти одному',
+      'move_with_character': 'Вместе с персонажем',
+
+
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Создать Персонажа',
       'character_form_title_edit': 'Редактировать персонажа',
@@ -755,6 +783,11 @@ class AppLocalization {
     return template.replaceFirst('{novel}', novelName);
   }
 
+  String moveLocationChoiceTitle(String location) {
+    final template = _get('move_location_choice_title');
+    return template.replaceFirst('{title}', location);
+  }
+
   ImportedFromAssetsCardData? getCharacter(String name) {
     return DefCharsData().data[locale.languageCode]?[name];
   }
@@ -837,11 +870,17 @@ class AppLocalization {
   String get locations => _get('locations');
   String get novels => _get('novels');
   String get noLocationsMessage => _get('no_locations_message');
-  String get lastNovelSessions => _get('Прошлые сессии');
-  String get selectProfileLabel => _get('Выбрать профиль');
-  String get startNewNovel => _get('Начать новую');
-  String get removeSave => _get('Удалить сохранение');
-  String get noStartedSessions => _get('Нет начатых сессий');
+  String get lastNovelSessions => _get('last_novel_sessions');
+  String get selectProfileLabel => _get('select_profile_label');
+  String get startNewNovel => _get('start_new_novel');
+  String get removeSave => _get('remove_save');
+  String get noStartedSessions => _get('no_started_sessions');
+  String get dialogHistory => _get('dialog_history');
+  String get canMoveWithChar => _get('can_move_with_char');
+  String get locationMenuBtn => _get('location_menu_btn');
+  String get moveLocationChoiceLabel => _get('move_location_choice_label');
+  String get moveSolo => _get('move_solo');
+  String get moveWithCharacter => _get('move_with_character');
 
   String get charNameLabel => _get('char_name_label');
   String get charNameHint => _get('char_name_hint');

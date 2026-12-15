@@ -1,0 +1,205 @@
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:den_ai/application/env.dart';
+import 'package:den_ai/application/l10n.dart';
+import 'package:den_ai/blocs/novel/novel_bloc.dart';
+import 'package:den_ai/extensions/responsive_context.dart';
+import 'package:den_ai/extensions/snackbar_ext.dart';
+import 'package:den_ai/models/models.dart';
+import 'package:den_ai/widgets/app_scaffold.dart';
+import 'package:den_ai/widgets/app_top_bar.dart';
+import 'package:den_ai/widgets/dialogs/choice_dialog.dart';
+import 'package:den_ai/widgets/locations_menu_button.dart';
+import 'package:den_ai/widgets/novel_bottom_hud.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:get_it/get_it.dart';
+
+class NovelScreen extends StatefulWidget {
+  final int sessionId;
+
+  const NovelScreen({super.key, required this.sessionId});
+
+  @override
+  State<StatefulWidget> createState() => _NovelScreenState();
+}
+
+class _NovelScreenState extends State<NovelScreen> {
+  late TextEditingController _messageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _messageController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loc = AppLocalization.of(context);
+    final theme = Theme.of(context);
+    final isDesktop = context.isDesktop;
+    return BlocProvider(
+      create: (context) =>
+          NovelBloc(GetIt.instance.get(), context.notifyBloc)
+            ..add(ShownNovelEvent(widget.sessionId)),
+      child: BlocConsumer<NovelBloc, NovelState>(
+        listener: (context, state) {},
+        builder: (context, state) {
+          if (state is NovelErrorState) {
+            return AppScaffold(
+              showAnimatedBackground: false,
+              body: Center(child: Text(loc.getError(state.errType))),
+            );
+          } else if (state is NovelLoadSuccessState) {
+            final location = state.sessionNode.location;
+            final background = location.getBackground(AppEnv.baseUrl);
+            final locationBg = background != null ? FileImage(File(background)) : null;
+            final sprite = 'assets/images/char.png'; // tmp
+            final characterSprite = AssetImage(sprite);
+
+            return AppScaffold(
+              extendBodyBehindAppBar: true,
+              backgroundImage: locationBg,
+              backgroundBlurSigma: 0.0,
+              backgroundImageOpacity: 1,
+              showAnimatedBackground: locationBg == null,
+              appBar: AppTopBar(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                shape: Border.all(width: 0, color: Colors.transparent),
+                title: Text(
+                  location.title,
+                  style: const TextStyle(shadows: [Shadow(blurRadius: 8, color: Colors.black87)]),
+                ),
+                actions: [
+                  LocationsMenuButton(
+                    locations: state.sessionNode.session.novel.locations,
+                    currentLocation: state.sessionNode.location,
+                    onLocationSelected: (location) =>
+                        _gotoLocation(context, loc, location, state.sessionNode.location),
+                  ),
+                  const SizedBox(width: 12),
+                  IconButton.filledTonal(
+                    onPressed: () => _openHistorySheet(context),
+                    tooltip: loc.dialogHistory,
+                    icon: const Icon(Icons.history_edu_outlined),
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.indigo.shade400,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      minimumSize: Size.zero,
+                      iconSize: 22,
+                    ),
+                  ),
+                ],
+              ),
+              body: LayoutBuilder(
+                builder: (context, constraints) {
+                  final hudHeight = isDesktop
+                      ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0)
+                      : (constraints.maxHeight * 0.5).clamp(250.0, 500.0);
+
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // if (locationBg != null)
+                      //   Image(image: locationBg, fit: BoxFit.cover, gaplessPlayback: true),
+
+                      if (characterSprite != null)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: math.min(constraints.maxHeight * 0.9, 1040.0),
+                          child: ClipRect(
+                            child: OverflowBox(
+                              maxWidth: double.infinity,
+                              alignment: Alignment.bottomCenter,
+                              child: Image(
+                                image: characterSprite,
+                                fit: BoxFit.fitHeight,
+                                alignment: Alignment.bottomCenter,
+                                gaplessPlayback: true,
+                              ),
+                            ),
+                          ),
+                        ),
+
+                      // IgnorePointer(
+                      //   child: DecoratedBox(
+                      //     decoration: BoxDecoration(
+                      //       gradient: LinearGradient(
+                      //         begin: Alignment.topCenter,
+                      //         end: Alignment.bottomCenter,
+                      //         stops: const [0.0, 0.14, 0.65, 1.0],
+                      //         colors: [
+                      //           Colors.black.withValues(alpha: 0.45),
+                      //           Colors.transparent,
+                      //           Colors.transparent,
+                      //           Colors.black.withValues(alpha: 0.75),
+                      //         ],
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: SizedBox(
+                          height: hudHeight,
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                            child: NovelBottomHud(
+                              messageText:
+                                  'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do '
+                                  'eiusmod tempor incididunt ut labore et dolore magna aliqua. '
+                                  'Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris '
+                                  'nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in '
+                                  'reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.',
+                              characterName: 'Akemi',
+                              textController: _messageController,
+                              onSend: () {},
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            );
+          }
+
+          return const AppScaffold(
+            showAnimatedBackground: false,
+            body: Center(child: CircularProgressIndicator()),
+          );
+        },
+      ),
+    );
+  }
+
+  void _gotoLocation(
+    BuildContext context,
+    AppLocalization loc,
+    NovelLocation to,
+    NovelLocation current,
+  ) async {
+    final res = await ChoiceDialog.open(
+      context,
+      loc.moveLocationChoiceTitle(to.title),
+      loc.moveLocationChoiceLabel,
+      [loc.moveSolo, loc.moveWithCharacter],
+    );
+
+    if (res != null) {}
+  }
+
+  void _openHistorySheet(BuildContext context) {}
+}
