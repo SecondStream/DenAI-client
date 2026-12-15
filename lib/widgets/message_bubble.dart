@@ -1,4 +1,6 @@
 import 'package:den_ai/application/env.dart';
+import 'package:den_ai/consts/consts.dart';
+import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/widgets/local_r_image.dart';
 import 'package:flutter/material.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
@@ -16,6 +18,7 @@ class MessageBubble extends StatelessWidget {
     final theme = Theme.of(context);
     final isRight = position == MessagePosition.right;
     final size = MediaQuery.of(context).size;
+    final wide = context.isWide;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
@@ -29,7 +32,12 @@ class MessageBubble extends StatelessWidget {
           bottomRight: Radius.circular(isRight ? 0 : 12),
         ),
       ),
-      constraints: BoxConstraints(minWidth: 200, maxWidth: size.width > 550 ? size.width * .65 : size.width - 40),
+      constraints: BoxConstraints(
+        minWidth: 200,
+        maxWidth: size.width > 550
+            ? (wide ? UIConsts.workspaceWidth - 160 : size.width - 160)
+            : size.width - 40,
+      ),
       child: GptMarkdown(
         message,
         useDollarSignsForLatex: true,
