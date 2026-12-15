@@ -8,6 +8,7 @@
 ### Fixed
 
 - Vectors were not being deleted when lorebooks were deleted.
+- Incorrect condition in TokenCounterService, which caused freezes
 
 ## v1.0.7 (2026-12-07)
 
