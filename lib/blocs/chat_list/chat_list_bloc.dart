@@ -29,7 +29,7 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
   void _onShown(ChatListShownEvent event, Emitter<ChatsListState> emit) async {
     emit(ChatsListLoadingState());
     try {
-      await _tryAddDefaultChar(event.getLocalizedChar);
+      await _tryAddDefaultChars(event.getLocalizedChar);
       final chats = await _repository.getChats();
       emit(ChatsListLoadedState(chats));
     } catch (e, st) {
@@ -65,7 +65,7 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
     }
   }
 
-  Future<void> _tryAddDefaultChar(
+  Future<void> _tryAddDefaultChars(
     ImportedFromAssetsCardData? Function(String name) getLocalizedChar,
   ) async {
     try {
@@ -73,35 +73,7 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
       if (char == null) {
         final charData = getLocalizedChar(Consts.defaultChar);
         if (charData != null) {
-          final avatar = await rootBundle.load(charData.avatar);
-          final ext = charData.avatar.split('.').last;
-          final avatarPath = await FileTool.saveAvatarBytes(avatar.buffer.asUint8List(), ext);
-          final bg = await rootBundle.load(charData.background);
-          final extBg = charData.background.split('.').last;
-          final backgroundPath = await FileTool.saveBackgroundBytes(bg.buffer.asUint8List(), extBg);
-          var hiddenPrompt = '';
-          try {
-            String hiddenData = charData.extensions[Consts.hiddenPromptName] ?? '';
-            if (hiddenData.isNotEmpty) {
-              hiddenPrompt = CharacterCardTool.fromBase64(hiddenData);
-            }
-          } catch (_) {}
-          final char = await _charsRepository.saveCharacter(
-            name: charData.name,
-            title: charData.title,
-            appearance: charData.description,
-            personality: charData.personality,
-            scenario: charData.scenario,
-            greeting: charData.greeting,
-            prompt: charData.instructions,
-            notes: charData.notes,
-            hiddenPrompt: hiddenPrompt,
-            lorebookIds: [],
-            type: CharType.system,
-            avatarPath: avatarPath,
-            backgroundPath: backgroundPath,
-          );
-
+          final char = await _addCharacter(charData, CharType.system);
           await _chatsRepository.createNewChat(
             char.id,
             null,
@@ -112,8 +84,46 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
           );
         }
       }
+      final narrator = await _charsRepository.getNovelNarrator();
+      if (narrator == null) {
+        final charData = getLocalizedChar(Consts.novelNarrator);
+        if (charData != null) {
+          await _addCharacter(charData, CharType.novelNarrator);
+        }
+      }
     } catch (e, st) {
       AppLogger.error('Create default character error', error: e, stackTrace: st);
     }
+  }
+
+  Future<Char> _addCharacter(ImportedFromAssetsCardData charData, CharType type) async {
+    final avatar = await rootBundle.load(charData.avatar);
+    final ext = charData.avatar.split('.').last;
+    final avatarPath = await FileTool.saveAvatarBytes(avatar.buffer.asUint8List(), ext);
+    final bg = await rootBundle.load(charData.background);
+    final extBg = charData.background.split('.').last;
+    final backgroundPath = await FileTool.saveBackgroundBytes(bg.buffer.asUint8List(), extBg);
+    var hiddenPrompt = '';
+    try {
+      String hiddenData = charData.extensions[Consts.hiddenPromptName] ?? '';
+      if (hiddenData.isNotEmpty) {
+        hiddenPrompt = CharacterCardTool.fromBase64(hiddenData);
+      }
+    } catch (_) {}
+    return _charsRepository.saveCharacter(
+      name: charData.name,
+      title: charData.title,
+      appearance: charData.description,
+      personality: charData.personality,
+      scenario: charData.scenario,
+      greeting: charData.greeting,
+      prompt: charData.instructions,
+      notes: charData.notes,
+      hiddenPrompt: hiddenPrompt,
+      lorebookIds: [],
+      type: type,
+      avatarPath: avatarPath,
+      backgroundPath: backgroundPath,
+    );
   }
 }
