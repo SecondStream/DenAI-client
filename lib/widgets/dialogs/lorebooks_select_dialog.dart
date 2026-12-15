@@ -1,4 +1,5 @@
 import 'package:den_ai/extensions/responsive_context.dart';
+import 'package:den_ai/widgets/placeholder.dart';
 import 'package:flutter/material.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:den_ai/application/l10n.dart';
@@ -27,9 +28,9 @@ class LorebooksSelectDialog extends StatefulWidget {
               child: ConstrainedBox(
                 constraints: BoxConstraints(maxHeight: 450, maxWidth: 500),
                 child: LorebooksSelectDialog(
-                    allLorebooks: allLorebooks,
-                    initialSelectedIds: initialSelectedIds,
-                  ),
+                  allLorebooks: allLorebooks,
+                  initialSelectedIds: initialSelectedIds,
+                ),
               ),
             ),
           )
@@ -94,11 +95,10 @@ class _LorebooksSelectDialogState extends State<LorebooksSelectDialog> {
             ),
             const SizedBox(height: 12),
             if (widget.allLorebooks.isEmpty)
-              Center(
-                child: Text(
-                  loc.noLorebooksWarning,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: theme.hintColor, fontSize: 13, height: 1.4),
+              Flexible(
+                child: EmptyPlaceholder(
+                  icon: Icons.menu_book_outlined,
+                  label: loc.noLorebooksWarning,
                 ),
               )
             else
