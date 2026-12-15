@@ -367,63 +367,71 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
     );
   }
 
-  Widget _buildStartButton(BuildContext context, ThemeData theme, AppLocalization loc, StartNovelLoadSuccessState state) {
+  Widget _buildStartButton(
+    BuildContext context,
+    ThemeData theme,
+    AppLocalization loc,
+    StartNovelLoadSuccessState state,
+  ) {
     return Container(
       height: 60,
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: theme.cardColor,
-        border: BoxBorder.all(
-          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
-        ),
+        border: BoxBorder.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.max,
         children: [
-          InkWell(
-            onTap: () async {
-              final res = await ChangeCardDialog.open(
-                context,
-                state.allUserCards,
-                state.userCard,
-              );
-              if (res != null && context.mounted) {
-                context.read<StartNovelBloc>().add(
-                  ChangeUserCardNovelSessionEvent(res),
+          Flexible(
+            child: InkWell(
+              onTap: () async {
+                final res = await ChangeCardDialog.open(
+                  context,
+                  state.allUserCards,
+                  state.userCard,
                 );
-              }
-            },
-            child: state.userCard != null
-                ? Row(
-              children: [
-                PersonaAvatar(state.userCard!, size: 40),
-                SizedBox(width: 8),
-                Text(
-                  state.userCard!.titleName,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ],
-            )
-                : Row(
-              children: [
-                CircleAvatar(
-                  radius: 20,
-                  backgroundColor: theme.colorScheme.primary.withValues(
-                    alpha: .15,
-                  ),
-                  child: Icon(Icons.person_off_outlined, color: theme.hintColor),
-                ),
-                SizedBox(width: 8),
-                Text(
-                  loc.selectProfileLabel,
-                  style: TextStyle(fontWeight: FontWeight.bold),
-                ),
-              ],
+                if (res != null && context.mounted) {
+                  context.read<StartNovelBloc>().add(ChangeUserCardNovelSessionEvent(res));
+                }
+              },
+              child: state.userCard != null
+                  ? Row(
+                      children: [
+                        PersonaAvatar(state.userCard!, size: 40),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            state.userCard!.titleName,
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    )
+                  : Row(
+                      children: [
+                        CircleAvatar(
+                          radius: 20,
+                          backgroundColor: theme.colorScheme.primary.withValues(alpha: .15),
+                          child: Icon(Icons.person_off_outlined, color: theme.hintColor),
+                        ),
+                        SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            loc.selectProfileLabel,
+                            style: TextStyle(fontWeight: FontWeight.bold),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      ],
+                    ),
             ),
           ),
           SizedBox(width: 20),
           Expanded(
+            flex: context.isDesktop ? 2 : 1,
             child: ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: theme.colorScheme.primary,
@@ -432,9 +440,7 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
               ),
               child: Text(loc.startNewNovel),
               onPressed: () {
-                context.read<StartNovelBloc>().add(
-                  StartNovelCreateSessionEvent(state.novel.id),
-                );
+                context.read<StartNovelBloc>().add(StartNovelCreateSessionEvent(state.novel.id));
               },
             ),
           ),

@@ -65,16 +65,22 @@ class NovelSessionsList extends StatelessWidget {
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            Text(
-                              _formatDate(session.createdAt),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
+                            Flexible(
+                              child: Text(
+                                _formatDate(session.createdAt),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
                               ),
                             ),
-                            Text(
-                              _formatDate(session.createdAt),
-                              style: theme.textTheme.bodySmall?.copyWith(
-                                color: colorScheme.onSurfaceVariant,
+                            Flexible(
+                              child: Text(
+                                _formatDate(session.createdAt),
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
                           ],
