@@ -203,6 +203,7 @@ class AppLocalization {
       'change': 'Change',
       'char_create_button': 'Create Character',
       'validation_сhar_name': 'Enter a name',
+      'validation_title': 'Enter a title',
       'avatar_label': 'Avatar',
       'background_label': 'Background image',
       'select_background': 'Select a background image',
@@ -563,6 +564,7 @@ class AppLocalization {
       'save_button': 'Сохранить изменения',
       'char_create_button': 'Создать персонажа',
       'validation_сhar_name': 'Введите имя',
+      'validation_title': 'Введите название',
       'avatar_label': 'Аватар',
       'background_label': 'Фоновое изображение',
       'select_background': 'Выбрать фоновое изображение',
@@ -925,6 +927,7 @@ class AppLocalization {
   String get defaultSwitchSubtitle => _get('default_switch_subtitle');
   String get cardCreateButton => _get('card_create_button');
   String get validationCharName => _get('validation_сhar_name');
+  String get validationTitle => _get('validation_title');
   String get charactersTitle => _get('characters_title');
   String get addCharacterButton => _get('add_character_button');
   String get noCharactersMessage => _get('no_characters_message');

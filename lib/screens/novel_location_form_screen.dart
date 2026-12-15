@@ -266,6 +266,7 @@ class _NovelLocationFormScreenState extends PersonaFormScreenState<NovelLocation
               label: loc.locationTitleLabel,
               hint: loc.locationTitleHint,
               maxLines: 1,
+              validator: (v) => v == null || v.trim().isEmpty ? loc.validationTitle : null,
             ),
             _buildTextField(
               controller: _greetingController,
