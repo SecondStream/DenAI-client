@@ -64,7 +64,7 @@ class ChatApp extends StatelessWidget {
         dialogTheme: DialogThemeData(
           backgroundColor: const Color(0xFF161622),
           surfaceTintColor: Colors.transparent,
-          insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
             side: BorderSide(color: Color(0xFF5C62A3).withValues(alpha: 0.15)),
