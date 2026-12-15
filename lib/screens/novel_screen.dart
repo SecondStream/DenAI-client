@@ -70,6 +70,7 @@ class _NovelScreenState extends State<NovelScreen> {
             );
           } else if (state is NovelLoadSuccessState) {
             final location = state.location;
+            final char = state.char;
             final background = location.getBackground(AppEnv.baseUrl);
             final locationBg = background != null ? FileImage(File(background)) : null;
 
@@ -119,9 +120,10 @@ class _NovelScreenState extends State<NovelScreen> {
               ),
               body: LayoutBuilder(
                 builder: (context, constraints) {
+                  final isShowAvatar = characterSprite == null && char != null && char.type != CharType.novelNarrator;
                   final hudHeight = isDesktop
-                      ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0) + (characterSprite == null ? 290 : 0)
-                      : (constraints.maxHeight * 0.5).clamp(300.0, 500.0) + (characterSprite == null ? 140 : 0);
+                      ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0) + (isShowAvatar ? 290 : 0)
+                      : (constraints.maxHeight * 0.5).clamp(300.0, 500.0) + (isShowAvatar ? 140 : 0);
 
                   return Stack(
                     fit: StackFit.expand,
@@ -177,7 +179,7 @@ class _NovelScreenState extends State<NovelScreen> {
                               textController: _messageController,
                               isGenerating: state.isAiTyping,
                               isShowInput: state.chatId != null,
-                              isShowAvatar: characterSprite == null,
+                              isShowAvatar: isShowAvatar,
                               onSend: () {},
                             ),
                           ),
