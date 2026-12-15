@@ -6,6 +6,7 @@ class Consts {
   static const notFoundCode = 404;
   static const unknownCode = 520;
   static const defaultChar = 'Lynx';
+  static const novelNarrator = 'NovelNarrator';
   static const extensionName = 'den_ai_extensions';
   static const hiddenPromptName = 'hidden_prompt';
 

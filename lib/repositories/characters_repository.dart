@@ -10,9 +10,6 @@ import 'package:den_ai/repositories/base_repository.dart';
 class CharactersRepository extends BaseRepository {
   CharactersRepository(super.db);
 
-  bool _defaultCreated = false;
-  bool get defaultCreated => _defaultCreated;
-
   Future<List<CharPreview>> getCharacters() async {
     final rows = await db.select(db.chars).get();
     return rows.map((row) => CharPreview.fromDb(row)).toList();
@@ -22,6 +19,13 @@ class CharactersRepository extends BaseRepository {
     final row = await (db.select(
       db.chars,
     )..where((t) => t.type.equals(CharType.system.name))).getSingleOrNull();
+    return row != null ? Char.fromDb(row, lorebooks: []) : null;
+  }
+
+  Future<Char?> getNovelNarrator() async {
+    final row = await (db.select(
+      db.chars,
+    )..where((t) => t.type.equals(CharType.novelNarrator.name))).getSingleOrNull();
     return row != null ? Char.fromDb(row, lorebooks: []) : null;
   }
 
@@ -96,7 +100,7 @@ class CharactersRepository extends BaseRepository {
     CropData? cropData,
     String? avatarPath,
     String? backgroundPath,
-    bool isDefault = false,
+    CharType type = CharType.user,
   }) async {
     return await db.transaction(() async {
       int finalId;
@@ -117,7 +121,7 @@ class CharactersRepository extends BaseRepository {
           crop: crop != null || avatarPath != null ? Value(crop) : const Value.absent(),
           avatar: avatarPath != null ? Value(avatarPath) : const Value.absent(),
           background: backgroundPath != null ? Value(backgroundPath) : const Value.absent(),
-          type: Value(isDefault ? CharType.system : CharType.user),
+          type: Value(type),
         );
 
         await (db.update(db.chars)..where((tbl) => tbl.id.equals(id))).write(companion);
@@ -137,12 +141,10 @@ class CharactersRepository extends BaseRepository {
           crop: Value(crop),
           avatar: Value(finalAvatar),
           background: Value(backgroundPath),
-          type: isDefault ? CharType.system : CharType.user,
+          type: type,
         );
 
         finalId = await db.into(db.chars).insert(companion);
-
-        if (isDefault) _defaultCreated = true;
       }
 
       for (final bookId in lorebookIds) {

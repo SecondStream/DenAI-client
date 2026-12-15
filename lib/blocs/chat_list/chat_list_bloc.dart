@@ -85,7 +85,7 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
             if (hiddenData.isNotEmpty) {
               hiddenPrompt = CharacterCardTool.fromBase64(hiddenData);
             }
-          } catch(_){}
+          } catch (_) {}
           final char = await _charsRepository.saveCharacter(
             name: charData.name,
             title: charData.title,
@@ -97,7 +97,7 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
             notes: charData.notes,
             hiddenPrompt: hiddenPrompt,
             lorebookIds: [],
-            isDefault: true,
+            type: CharType.system,
             avatarPath: avatarPath,
             backgroundPath: backgroundPath,
           );

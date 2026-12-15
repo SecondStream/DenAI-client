@@ -3,7 +3,7 @@ import 'package:den_ai/repositories/database.dart' show CharData;
 import 'package:drift/drift.dart';
 import 'lorebook.dart';
 
-enum CharType { user, system }
+enum CharType { user, system, novelNarrator }
 
 class Char extends CharPreview {
   final List<Lorebook> lorebooks;

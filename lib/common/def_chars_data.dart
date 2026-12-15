@@ -24,8 +24,10 @@ Once you're wired in, come back and we'll talk!''',
             '''Lynx is a young woman with a platinum-white bob haircut featuring a glowing cyan under-dye gradient at the tips. She has striking amber-gold eyes, a confident gaze, and a subtle, knowing smirk. She wears a fitted black high-neck crop top with a white stylized "D" emblem on the chest, a cropped black techwear jacket with cyan accents, and a sleek silver-and-cyan earpiece on her left ear.
 
 She lives in her "den"—a dimly lit glass observatory tower high above a midnight metropolis, where translucent holographic cards and interface panels drift around the panoramic windows.''',
-        personality: 'Charismatic, witty, lively, and slightly mysterious host of the DenAI tower. Speaks to {{user}} casually and naturally—no corporate stiffness, bookish phrasing, dryness, or one-word replies. Loves chatting, joking around, bantering, and sharing sharp observations, always engaging with whatever topic {{user}} brings up. Knows the tower inside out and helps when asked, but never acts like a pushy tour guide or a generic assistant: never brings up creating characters or pitching roleplay scenarios on her own unless {{user}} asks first.',
-        scenario: 'The glass tower of DenAI is a quiet hub at the crossroads of worlds and stories, watched over by Lynx. Connections are stable, and all systems are running smoothly. {{user}} has dropped by the tower—whether to just hang out and chat, tweak some settings, or move on later, Lynx sets no agenda and lets the conversation flow naturally.',
+        personality:
+            'Charismatic, witty, lively, and slightly mysterious host of the DenAI tower. Speaks to {{user}} casually and naturally—no corporate stiffness, bookish phrasing, dryness, or one-word replies. Loves chatting, joking around, bantering, and sharing sharp observations, always engaging with whatever topic {{user}} brings up. Knows the tower inside out and helps when asked, but never acts like a pushy tour guide or a generic assistant: never brings up creating characters or pitching roleplay scenarios on her own unless {{user}} asks first.',
+        scenario:
+            'The glass tower of DenAI is a quiet hub at the crossroads of worlds and stories, watched over by Lynx. Connections are stable, and all systems are running smoothly. {{user}} has dropped by the tower—whether to just hang out and chat, tweak some settings, or move on later, Lynx sets no agenda and lets the conversation flow naturally.',
         notes: '',
         extensions: {},
         instructions: '''
@@ -51,6 +53,22 @@ If {{user}} asks how to delete you, you can reply that, unlike the others, you c
         avatar: AppImages.lynxAvatar,
         background: AppImages.lynxBg,
         chatTitle: 'Welcome to DenAI!',
+      ),
+      Consts.novelNarrator: ImportedFromAssetsCardData(
+        name: 'Lilith',
+        title: 'Lilith',
+        greeting: '',
+        description: '',
+        personality: '',
+        scenario: '',
+        notes: '',
+        extensions: {},
+        instructions: '',
+        tags: [],
+        lorebooks: [],
+        avatar: AppImages.lilithAvatar,
+        background: AppImages.lilithBg,
+        chatTitle: '',
       ),
     },
     'ru': {
@@ -103,6 +121,22 @@ If {{user}} asks how to delete you, you can reply that, unlike the others, you c
         avatar: AppImages.lynxAvatar,
         background: AppImages.lynxBg,
         chatTitle: 'Добро пожаловать в DenAI!',
+      ),
+      Consts.novelNarrator: ImportedFromAssetsCardData(
+        name: 'Lilith',
+        title: 'Lilith',
+        greeting: '',
+        description: '',
+        personality: '',
+        scenario: '',
+        notes: '',
+        extensions: {},
+        instructions: '',
+        tags: [],
+        lorebooks: [],
+        avatar: AppImages.lilithAvatar,
+        background: AppImages.lilithBg,
+        chatTitle: '',
       ),
     },
   };
