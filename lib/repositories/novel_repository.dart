@@ -280,13 +280,23 @@ class NovelRepository extends BaseRepository {
     return NovelSession.fromDb(sessionRow, novel: novel, userCard: userCard);
   }
 
+  Future<void> updateSessionRumors(int id, String cleaned) async {
+    await (db.update(
+      db.novelSessions,
+    )..where((t) => t.id.equals(id))).write(NovelSessionsCompanion(rumors: Value(cleaned)));
+  }
+
   Future<NovelSessionNode> enterLocation({
     required NovelSession session,
     required NovelLocation location,
+    required int? invitedCharacter,
   }) async {
     return await db.transaction(() async {
       await (db.update(db.novelSessions)..where((t) => t.id.equals(session.id))).write(
-        NovelSessionsCompanion(currentLocationId: Value(location.id)),
+        NovelSessionsCompanion(
+          currentLocationId: Value(location.id),
+          invitedCharId: Value(invitedCharacter),
+        ),
       );
 
       var nodeRow =
@@ -311,6 +321,17 @@ class NovelRepository extends BaseRepository {
       }
 
       return NovelSessionNode.fromDb(nodeRow, session: session, location: location);
+    });
+  }
+
+  Future<NovelSessionNodePreview?> getSessionNode(int sessionId, int locationId) async {
+    return await db.transaction(() async {
+      var nodeRow =
+          await (db.select(
+                db.novelSessionNodes,
+              )..where((t) => t.novelSessionId.equals(sessionId) & t.locationId.equals(locationId)))
+              .getSingleOrNull();
+      return nodeRow != null ? NovelSessionNodePreview.fromDb(nodeRow) : null;
     });
   }
 

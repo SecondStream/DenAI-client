@@ -13,6 +13,7 @@ class ChatRecordSuccessState extends NovelState {
 }
 
 class NovelLoadSuccessState extends NovelState {
+  final int sessionId;
   final int? chatId;
   final CharPreview? char;
   final UserCard? userCard;
@@ -26,6 +27,7 @@ class NovelLoadSuccessState extends NovelState {
   final int? lockMessageId;
 
   NovelLoadSuccessState({
+    required this.sessionId,
     required this.chatId,
     required this.char,
     required this.userCard,
@@ -40,6 +42,7 @@ class NovelLoadSuccessState extends NovelState {
   });
 
   NovelLoadSuccessState copyWith({
+    int? sessionId,
     int? chatId,
     CharPreview? char,
     UserCard? userCard,
@@ -54,6 +57,7 @@ class NovelLoadSuccessState extends NovelState {
     bool isResetImage = false,
   }) {
     return NovelLoadSuccessState(
+      sessionId: sessionId ?? this.sessionId,
       chatId: chatId ?? this.chatId,
       char: char ?? this.char,
       userCard: userCard ?? this.userCard,

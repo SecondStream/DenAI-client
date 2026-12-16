@@ -3,7 +3,7 @@ import 'package:den_ai/repositories/database.dart' show MessageData;
 import 'package:den_ai/tools/prompt_renderer.dart';
 import 'package:drift/drift.dart';
 
-enum MessageRole { assistant, user }
+enum MessageRole { assistant, user, application }
 
 enum MessageDirection { left, right }
 

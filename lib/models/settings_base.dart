@@ -51,14 +51,14 @@ class SettingsBase {
     );
   }
 
-  SettingsBase copy() {
+  SettingsBase copyWith({double? temperature}) {
     return SettingsBase(
       modelName: modelName,
       visionModelName: visionModelName,
       embeddingModelName: embeddingModelName,
       tokenizerPath: tokenizerPath,
       maxContextTokens: maxContextTokens,
-      temperature: temperature,
+      temperature: temperature ?? this.temperature,
       minP: minP,
       topP: topP,
       repeatPenalty: repeatPenalty,

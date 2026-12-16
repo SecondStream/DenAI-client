@@ -65,7 +65,7 @@ class SettingsLoadedState extends SettingsState {
       visionModels: visionModels ?? this.visionModels.toList(),
       embeddingModels: embeddingModels ?? this.embeddingModels.toList(),
       tokenizers: tokenizers ?? this.tokenizers.toList(),
-      settings: settings ?? this.settings.copy(),
+      settings: settings ?? this.settings.copyWith(),
       providers: providers ?? this.providers.toList(),
       activeModels: activeModels ?? this.activeModels.copyWith(),
       fileModelsAvailable: fileModelsAvailable ?? this.fileModelsAvailable,

@@ -33,6 +33,20 @@ class NovelSession extends NovelSessionPreview {
       userCard: userCard,
     );
   }
+
+  @override
+  NovelSession copyWith({String? rumors}) {
+    return NovelSession._(
+      id: id,
+      title: title,
+      rumors: rumors ?? this.rumors,
+      currentLocationId: currentLocationId,
+      invitedCharId: invitedCharId,
+      createdAt: createdAt,
+      novel: novel,
+      userCard: userCard
+    );
+  }
 }
 
 class NovelSessionPreview {
@@ -60,6 +74,17 @@ class NovelSessionPreview {
       invitedCharId: data.invitedCharId,
       currentLocationId: data.currentLocationId,
       createdAt: data.createdAt,
+    );
+  }
+
+  NovelSessionPreview copyWith({String? rumors}) {
+    return NovelSessionPreview(
+      id: id,
+      title: title,
+      rumors: rumors ?? this.rumors,
+      currentLocationId: currentLocationId,
+      invitedCharId: invitedCharId,
+      createdAt: createdAt,
     );
   }
 }

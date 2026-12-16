@@ -170,7 +170,10 @@ class AppLocalization {
       'move_location_choice_label': 'Choose how you want to move to the location.',
       'move_solo': 'Move alone',
       'move_with_character': 'With character',
-
+      'get_move_to_message':
+          '[System note: {user} and {char} have moved to the location {location}.]',
+      'get_return_to_message':
+          '[System note: {user} and {char} have returned to the location {location}.]',
 
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Create Character',
@@ -530,7 +533,8 @@ class AppLocalization {
       'move_location_choice_label': 'Выберите как вы хотите перейти в локацию.',
       'move_solo': 'Перейти одному',
       'move_with_character': 'Вместе с персонажем',
-
+      'get_move_to_message': '[System note: {user} и {char} перешли в локацию {location}.]',
+      'get_return_to_message': '[System note: {user} и {char} вернулись в локацию {location}.]',
 
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Создать Персонажа',
@@ -788,6 +792,22 @@ class AppLocalization {
   String moveLocationChoiceTitle(String location) {
     final template = _get('move_location_choice_title');
     return template.replaceFirst('{title}', location);
+  }
+
+  String getMoveToMessage(String user, String char, String location) {
+    final template = _get('get_move_to_message');
+    return template
+        .replaceFirst('{user}', user)
+        .replaceFirst('{char}', char)
+        .replaceFirst('{location}', location);
+  }
+
+  String getReturnToMessage(String user, String char, String location) {
+    final template = _get('get_return_to_message');
+    return template
+        .replaceFirst('{user}', user)
+        .replaceFirst('{char}', char)
+        .replaceFirst('{location}', location);
   }
 
   ImportedFromAssetsCardData? getCharacter(String name) {

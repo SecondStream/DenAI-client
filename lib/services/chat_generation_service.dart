@@ -265,7 +265,7 @@ class ChatGenerationService {
             .replaceFirst('{{new_messages}}', "New lines to summarize:\n$historyForSummary\n");
 
         final Stream<String> summaryStream = _client.sendMessage(
-          settings: settings,
+          settings: settings.copyWith(temperature: .2),
           model: model,
           messages: [
             {"role": "system", "content": summarizePrompt},

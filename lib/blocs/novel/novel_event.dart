@@ -97,3 +97,19 @@ class SelectImageEvent extends NovelEvent {
   final File? fileImage;
   SelectImageEvent(this.fileImage);
 }
+
+class MoveToLocationEvent extends NovelEvent {
+  final int targetLocationId;
+  final bool isInviteChar;
+  final String lang;
+  final String Function(String, String, String) getMoveToMessage;
+  final String Function(String, String, String) getReturnToMessage;
+
+  MoveToLocationEvent({
+    required this.targetLocationId,
+    required this.isInviteChar,
+    required this.lang,
+    required this.getMoveToMessage,
+    required this.getReturnToMessage,
+  });
+}

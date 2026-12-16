@@ -86,7 +86,7 @@ class _NovelScreenState extends State<NovelScreen> {
 
             ImageProvider? characterSprite;
             if (state.char != null) {
-              final sprite = 'assets/images/lynx_sprite.webp'; // tmp
+              final sprite = null;//'assets/images/lynx_sprite.webp'; // tmp
               if (sprite != null) characterSprite = AssetImage(sprite);
             }
 
@@ -289,17 +289,26 @@ class _NovelScreenState extends State<NovelScreen> {
   void _gotoLocation(
     BuildContext context,
     AppLocalization loc,
-    NovelLocation to,
+    NovelLocation target,
     NovelLocation current,
   ) async {
-    final res = await ChoiceDialog.open(
-      context,
-      loc.moveLocationChoiceTitle(to.title),
-      loc.moveLocationChoiceLabel,
-      [loc.moveSolo, loc.moveWithCharacter],
-    );
+    bool inviteChar = false;
+    if (target.isSocial &&
+        current.character != null &&
+        current.character!.type != CharType.novelNarrator) {
+      final res = await ChoiceDialog.open(
+        context,
+        loc.moveLocationChoiceTitle(target.title),
+        loc.moveLocationChoiceLabel,
+        [loc.moveSolo, loc.moveWithCharacter],
+      );
+      if (res == null) return;
+      inviteChar = res == 1;
+    }
 
-    if (res != null) {}
+    if (context.mounted) {
+      context.read<NovelBloc>().add(MoveToLocationEvent(targetLocationId: target.id, isInviteChar:  inviteChar, lang: loc.locale.languageCode, getMoveToMessage: loc.getMoveToMessage, getReturnToMessage: loc.getReturnToMessage));
+    }
   }
 
   void _openHistorySheet(BuildContext context) {}

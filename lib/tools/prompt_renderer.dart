@@ -108,6 +108,7 @@ class PromptRenderer {
     required NovelLocation currentLocation,
     required String? summary,
     required String lang,
+    required String rumors,
   }) {
     final char = chat.char;
     final bool isNarrator = char.type == CharType.novelNarrator;
@@ -182,6 +183,12 @@ class PromptRenderer {
           sb.writeln('- ${loc.title}');
         }
       }
+      sb.write(']');
+    }
+
+    if (rumors.isNotEmpty) {
+      sb.writeln('\n\n[CURRENT WORLD RUMORS & PUBLIC NEWS:');
+      sb.writeln(renderPromptW(rumors));
       sb.write(']');
     }
 
