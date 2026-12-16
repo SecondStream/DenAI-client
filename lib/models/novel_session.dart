@@ -1,3 +1,4 @@
+import 'package:den_ai/models/char.dart';
 import 'package:den_ai/models/novel.dart';
 import 'package:den_ai/models/user_card.dart';
 import 'package:den_ai/repositories/database.dart';
@@ -11,7 +12,9 @@ class NovelSession extends NovelSessionPreview {
 
   NovelSession._({
     required super.id,
+    required super.invitedCharId,
     required super.title,
+    required super.rumors,
     required super.currentLocationId,
     required super.createdAt,
     required this.novel,
@@ -21,7 +24,9 @@ class NovelSession extends NovelSessionPreview {
   factory NovelSession.fromDb(NovelSessionData data, {required Novel novel, UserCard? userCard}) {
     return NovelSession._(
       id: data.id,
+      invitedCharId: data.invitedCharId,
       title: data.title,
+      rumors: data.rumors,
       currentLocationId: data.currentLocationId,
       createdAt: data.createdAt,
       novel: novel,
@@ -33,13 +38,17 @@ class NovelSession extends NovelSessionPreview {
 class NovelSessionPreview {
   final int id;
   final String title;
+  final String rumors;
   final int? currentLocationId;
+  final int? invitedCharId;
   final DateTime createdAt;
 
   NovelSessionPreview({
     required this.id,
     required this.title,
+    required this.rumors,
     required this.currentLocationId,
+    required this.invitedCharId,
     required this.createdAt,
   });
 
@@ -47,6 +56,8 @@ class NovelSessionPreview {
     return NovelSessionPreview(
       id: data.id,
       title: data.title,
+      rumors: data.rumors,
+      invitedCharId: data.invitedCharId,
       currentLocationId: data.currentLocationId,
       createdAt: data.createdAt,
     );
@@ -58,9 +69,12 @@ class NovelSessions extends Table {
   IntColumn get id => integer().autoIncrement()();
   IntColumn get novelId => integer().references(Novels, #id, onDelete: KeyAction.cascade)();
   TextColumn get title => text().withDefault(const Constant(''))();
+  TextColumn get rumors => text().withDefault(const Constant(''))();
   IntColumn get userCardId =>
       integer().nullable().references(UserCards, #id, onDelete: KeyAction.setNull)();
   IntColumn get currentLocationId =>
       integer().nullable().references(NovelLocations, #id, onDelete: KeyAction.setNull)();
+  IntColumn get invitedCharId =>
+      integer().nullable().references(Chars, #id, onDelete: KeyAction.setNull)();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
 }

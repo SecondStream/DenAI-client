@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:den_ai/application/env.dart';
+import 'package:den_ai/models/char_media.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
@@ -28,6 +29,7 @@ part 'database.g.dart';
     NovelSessions,
     NovelSessionNodes,
     NovelLorebooks,
+    CharMedias,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -39,6 +41,9 @@ class AppDatabase extends _$AppDatabase {
   @override
   MigrationStrategy get migration {
     return MigrationStrategy(
+      // beforeOpen: (details) async {
+      //   await customStatement('PRAGMA user_version = 9;');
+      // },
       onCreate: (m) async {
         await m.createAll();
       },
@@ -90,6 +95,7 @@ class AppDatabase extends _$AppDatabase {
                 await m.createTable(schema.novelSessions);
                 await m.createTable(schema.novelSessionNodes);
                 await m.createTable(schema.novelLorebooks);
+                await m.createTable(schema.charMedias);
                 await m.addColumn(schema.chats, schema.chats.novelSessionNodeId);
               },
             ),

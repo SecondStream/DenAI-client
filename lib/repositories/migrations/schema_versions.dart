@@ -2240,6 +2240,7 @@ final class Schema9 extends i0.VersionedSchema {
     models,
     statistics,
     novelLorebooks,
+    charMedias,
   ];
   late final Shape17 chars = Shape17(
     source: i0.VersionedTable(
@@ -2380,8 +2381,10 @@ final class Schema9 extends i0.VersionedSchema {
         _column_0,
         _column_56,
         _column_53,
-        _column_21,
         _column_63,
+        _column_21,
+        _column_64,
+        _column_65,
         _column_30,
       ],
       attachedDatabase: database,
@@ -2394,7 +2397,7 @@ final class Schema9 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [],
-      columns: [_column_0, _column_64, _column_65],
+      columns: [_column_0, _column_66, _column_67],
       attachedDatabase: database,
     ),
     alias: null,
@@ -2413,7 +2416,7 @@ final class Schema9 extends i0.VersionedSchema {
         _column_21,
         _column_4,
         _column_45,
-        _column_66,
+        _column_68,
       ],
       attachedDatabase: database,
     ),
@@ -2517,6 +2520,17 @@ final class Schema9 extends i0.VersionedSchema {
       isStrict: false,
       tableConstraints: ['PRIMARY KEY(novel_id, lorebook_id)'],
       columns: [_column_56, _column_14],
+      attachedDatabase: database,
+    ),
+    alias: null,
+  );
+  late final Shape24 charMedias = Shape24(
+    source: i0.VersionedTable(
+      entityName: 'char_medias',
+      withoutRowId: false,
+      isStrict: false,
+      tableConstraints: [],
+      columns: [_column_0, _column_13, _column_47, _column_1, _column_69],
       attachedDatabase: database,
     ),
     alias: null,
@@ -2663,15 +2677,28 @@ class Shape20 extends i0.VersionedTable {
       columnsByName['novel_id']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<String> get title =>
       columnsByName['title']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get rumors =>
+      columnsByName['rumors']! as i1.GeneratedColumn<String>;
   i1.GeneratedColumn<int> get userCardId =>
       columnsByName['user_card_id']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get currentLocationId =>
       columnsByName['current_location_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get invitedCharId =>
+      columnsByName['invited_char_id']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get createdAt =>
       columnsByName['created_at']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_63(String aliasedName) =>
+i1.GeneratedColumn<String> _column_63(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'rumors',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL DEFAULT \'\'',
+      defaultValue: const i1.CustomExpression('\'\''),
+    );
+i1.GeneratedColumn<int> _column_64(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'current_location_id',
       aliasedName,
@@ -2679,6 +2706,14 @@ i1.GeneratedColumn<int> _column_63(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints:
           'NULL REFERENCES novel_locations(id)ON DELETE SET NULL',
+    );
+i1.GeneratedColumn<int> _column_65(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'invited_char_id',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL REFERENCES chars(id)ON DELETE SET NULL',
     );
 
 class Shape21 extends i0.VersionedTable {
@@ -2691,7 +2726,7 @@ class Shape21 extends i0.VersionedTable {
       columnsByName['location_id']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_64(String aliasedName) =>
+i1.GeneratedColumn<int> _column_66(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'novel_session_id',
       aliasedName,
@@ -2700,7 +2735,7 @@ i1.GeneratedColumn<int> _column_64(String aliasedName) =>
       $customConstraints:
           'NOT NULL REFERENCES novel_sessions(id)ON DELETE CASCADE',
     );
-i1.GeneratedColumn<int> _column_65(String aliasedName) =>
+i1.GeneratedColumn<int> _column_67(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'location_id',
       aliasedName,
@@ -2730,7 +2765,7 @@ class Shape22 extends i0.VersionedTable {
       columnsByName['novel_session_node_id']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_66(String aliasedName) =>
+i1.GeneratedColumn<int> _column_68(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'novel_session_node_id',
       aliasedName,
@@ -2748,6 +2783,28 @@ class Shape23 extends i0.VersionedTable {
       columnsByName['lorebook_id']! as i1.GeneratedColumn<int>;
 }
 
+class Shape24 extends i0.VersionedTable {
+  Shape24({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get charId =>
+      columnsByName['char_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get type =>
+      columnsByName['type']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get name =>
+      columnsByName['name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get path =>
+      columnsByName['path']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_69(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'path',
+      aliasedName,
+      false,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NOT NULL',
+    );
 i0.MigrationStepWithVersion migrationSteps({
   required Future<void> Function(i1.Migrator m, Schema2 schema) from1To2,
   required Future<void> Function(i1.Migrator m, Schema3 schema) from2To3,

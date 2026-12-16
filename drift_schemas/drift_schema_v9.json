@@ -896,7 +896,8 @@
       "references": [
         5,
         4,
-        6
+        6,
+        0
       ],
       "type": "table",
       "data": {
@@ -956,6 +957,16 @@
             "dsl_features": []
           },
           {
+            "name": "rumors",
+            "getter_name": "rumors",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": "const CustomExpression('\\'\\'')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
             "name": "user_card_id",
             "getter_name": "userCardId",
             "moor_type": "int",
@@ -998,6 +1009,32 @@
                 "foreign_key": {
                   "to": {
                     "table": "novel_locations",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "setNull"
+                }
+              }
+            ]
+          },
+          {
+            "name": "invited_char_id",
+            "getter_name": "invitedCharId",
+            "moor_type": "int",
+            "nullable": true,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES chars (id) ON DELETE SET NULL",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES chars (id) ON DELETE SET NULL"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "chars",
                     "column": "id"
                   },
                   "initially_deferred": false,
@@ -1939,6 +1976,98 @@
           "lorebook_id"
         ]
       }
+    },
+    {
+      "id": 17,
+      "references": [
+        0
+      ],
+      "type": "table",
+      "data": {
+        "name": "char_medias",
+        "was_declared_in_moor": false,
+        "columns": [
+          {
+            "name": "id",
+            "getter_name": "id",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "PRIMARY KEY AUTOINCREMENT",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "PRIMARY KEY AUTOINCREMENT"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              "auto-increment"
+            ]
+          },
+          {
+            "name": "char_id",
+            "getter_name": "charId",
+            "moor_type": "int",
+            "nullable": false,
+            "customConstraints": null,
+            "defaultConstraints": "REFERENCES chars (id) ON DELETE CASCADE",
+            "dialectAwareDefaultConstraints": {
+              "sqlite": "REFERENCES chars (id) ON DELETE CASCADE"
+            },
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [
+              {
+                "foreign_key": {
+                  "to": {
+                    "table": "chars",
+                    "column": "id"
+                  },
+                  "initially_deferred": false,
+                  "on_update": null,
+                  "on_delete": "cascade"
+                }
+              }
+            ]
+          },
+          {
+            "name": "type",
+            "getter_name": "type",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": [],
+            "type_converter": {
+              "dart_expr": "const EnumNameConverter<MediaType>(MediaType.values)",
+              "dart_type_name": "MediaType"
+            }
+          },
+          {
+            "name": "name",
+            "getter_name": "name",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "path",
+            "getter_name": "path",
+            "moor_type": "string",
+            "nullable": false,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
+          }
+        ],
+        "is_virtual": false,
+        "without_rowid": false,
+        "constraints": []
+      }
     }
   ],
   "fixed_sql": [
@@ -2010,7 +2139,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"novel_sessions\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"novel_id\" INTEGER NOT NULL REFERENCES novels (id) ON DELETE CASCADE, \"title\" TEXT NOT NULL DEFAULT '', \"user_card_id\" INTEGER NULL REFERENCES user_cards (id) ON DELETE SET NULL, \"current_location_id\" INTEGER NULL REFERENCES novel_locations (id) ON DELETE SET NULL, \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"novel_sessions\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"novel_id\" INTEGER NOT NULL REFERENCES novels (id) ON DELETE CASCADE, \"title\" TEXT NOT NULL DEFAULT '', \"rumors\" TEXT NOT NULL DEFAULT '', \"user_card_id\" INTEGER NULL REFERENCES user_cards (id) ON DELETE SET NULL, \"current_location_id\" INTEGER NULL REFERENCES novel_locations (id) ON DELETE SET NULL, \"invited_char_id\" INTEGER NULL REFERENCES chars (id) ON DELETE SET NULL, \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)));"
         }
       ]
     },
@@ -2092,6 +2221,15 @@
         {
           "dialect": "sqlite",
           "sql": "CREATE TABLE IF NOT EXISTS \"novel_lorebooks\" (\"novel_id\" INTEGER NOT NULL REFERENCES novels (id) ON DELETE CASCADE, \"lorebook_id\" INTEGER NOT NULL REFERENCES lorebooks (id) ON DELETE CASCADE, PRIMARY KEY (\"novel_id\", \"lorebook_id\"));"
+        }
+      ]
+    },
+    {
+      "name": "char_medias",
+      "sql": [
+        {
+          "dialect": "sqlite",
+          "sql": "CREATE TABLE IF NOT EXISTS \"char_medias\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"char_id\" INTEGER NOT NULL REFERENCES chars (id) ON DELETE CASCADE, \"type\" TEXT NOT NULL, \"name\" TEXT NOT NULL, \"path\" TEXT NOT NULL);"
         }
       ]
     }

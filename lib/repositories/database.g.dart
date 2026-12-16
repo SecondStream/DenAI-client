@@ -3706,6 +3706,16 @@ class $NovelSessionsTable extends NovelSessions
     requiredDuringInsert: false,
     defaultValue: const Constant(''),
   );
+  static const VerificationMeta _rumorsMeta = const VerificationMeta('rumors');
+  @override
+  late final GeneratedColumn<String> rumors = GeneratedColumn<String>(
+    'rumors',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
   static const VerificationMeta _userCardIdMeta = const VerificationMeta(
     'userCardId',
   );
@@ -3734,6 +3744,20 @@ class $NovelSessionsTable extends NovelSessions
       'REFERENCES novel_locations (id) ON DELETE SET NULL',
     ),
   );
+  static const VerificationMeta _invitedCharIdMeta = const VerificationMeta(
+    'invitedCharId',
+  );
+  @override
+  late final GeneratedColumn<int> invitedCharId = GeneratedColumn<int>(
+    'invited_char_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES chars (id) ON DELETE SET NULL',
+    ),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -3751,8 +3775,10 @@ class $NovelSessionsTable extends NovelSessions
     id,
     novelId,
     title,
+    rumors,
     userCardId,
     currentLocationId,
+    invitedCharId,
     createdAt,
   ];
   @override
@@ -3784,6 +3810,12 @@ class $NovelSessionsTable extends NovelSessions
         title.isAcceptableOrUnknown(data['title']!, _titleMeta),
       );
     }
+    if (data.containsKey('rumors')) {
+      context.handle(
+        _rumorsMeta,
+        rumors.isAcceptableOrUnknown(data['rumors']!, _rumorsMeta),
+      );
+    }
     if (data.containsKey('user_card_id')) {
       context.handle(
         _userCardIdMeta,
@@ -3799,6 +3831,15 @@ class $NovelSessionsTable extends NovelSessions
         currentLocationId.isAcceptableOrUnknown(
           data['current_location_id']!,
           _currentLocationIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('invited_char_id')) {
+      context.handle(
+        _invitedCharIdMeta,
+        invitedCharId.isAcceptableOrUnknown(
+          data['invited_char_id']!,
+          _invitedCharIdMeta,
         ),
       );
     }
@@ -3829,6 +3870,10 @@ class $NovelSessionsTable extends NovelSessions
         DriftSqlType.string,
         data['${effectivePrefix}title'],
       )!,
+      rumors: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rumors'],
+      )!,
       userCardId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}user_card_id'],
@@ -3836,6 +3881,10 @@ class $NovelSessionsTable extends NovelSessions
       currentLocationId: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}current_location_id'],
+      ),
+      invitedCharId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}invited_char_id'],
       ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -3855,15 +3904,19 @@ class NovelSessionData extends DataClass
   final int id;
   final int novelId;
   final String title;
+  final String rumors;
   final int? userCardId;
   final int? currentLocationId;
+  final int? invitedCharId;
   final DateTime createdAt;
   const NovelSessionData({
     required this.id,
     required this.novelId,
     required this.title,
+    required this.rumors,
     this.userCardId,
     this.currentLocationId,
+    this.invitedCharId,
     required this.createdAt,
   });
   @override
@@ -3872,11 +3925,15 @@ class NovelSessionData extends DataClass
     map['id'] = Variable<int>(id);
     map['novel_id'] = Variable<int>(novelId);
     map['title'] = Variable<String>(title);
+    map['rumors'] = Variable<String>(rumors);
     if (!nullToAbsent || userCardId != null) {
       map['user_card_id'] = Variable<int>(userCardId);
     }
     if (!nullToAbsent || currentLocationId != null) {
       map['current_location_id'] = Variable<int>(currentLocationId);
+    }
+    if (!nullToAbsent || invitedCharId != null) {
+      map['invited_char_id'] = Variable<int>(invitedCharId);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
@@ -3887,12 +3944,16 @@ class NovelSessionData extends DataClass
       id: Value(id),
       novelId: Value(novelId),
       title: Value(title),
+      rumors: Value(rumors),
       userCardId: userCardId == null && nullToAbsent
           ? const Value.absent()
           : Value(userCardId),
       currentLocationId: currentLocationId == null && nullToAbsent
           ? const Value.absent()
           : Value(currentLocationId),
+      invitedCharId: invitedCharId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(invitedCharId),
       createdAt: Value(createdAt),
     );
   }
@@ -3906,8 +3967,10 @@ class NovelSessionData extends DataClass
       id: serializer.fromJson<int>(json['id']),
       novelId: serializer.fromJson<int>(json['novelId']),
       title: serializer.fromJson<String>(json['title']),
+      rumors: serializer.fromJson<String>(json['rumors']),
       userCardId: serializer.fromJson<int?>(json['userCardId']),
       currentLocationId: serializer.fromJson<int?>(json['currentLocationId']),
+      invitedCharId: serializer.fromJson<int?>(json['invitedCharId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -3918,8 +3981,10 @@ class NovelSessionData extends DataClass
       'id': serializer.toJson<int>(id),
       'novelId': serializer.toJson<int>(novelId),
       'title': serializer.toJson<String>(title),
+      'rumors': serializer.toJson<String>(rumors),
       'userCardId': serializer.toJson<int?>(userCardId),
       'currentLocationId': serializer.toJson<int?>(currentLocationId),
+      'invitedCharId': serializer.toJson<int?>(invitedCharId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -3928,17 +3993,23 @@ class NovelSessionData extends DataClass
     int? id,
     int? novelId,
     String? title,
+    String? rumors,
     Value<int?> userCardId = const Value.absent(),
     Value<int?> currentLocationId = const Value.absent(),
+    Value<int?> invitedCharId = const Value.absent(),
     DateTime? createdAt,
   }) => NovelSessionData(
     id: id ?? this.id,
     novelId: novelId ?? this.novelId,
     title: title ?? this.title,
+    rumors: rumors ?? this.rumors,
     userCardId: userCardId.present ? userCardId.value : this.userCardId,
     currentLocationId: currentLocationId.present
         ? currentLocationId.value
         : this.currentLocationId,
+    invitedCharId: invitedCharId.present
+        ? invitedCharId.value
+        : this.invitedCharId,
     createdAt: createdAt ?? this.createdAt,
   );
   NovelSessionData copyWithCompanion(NovelSessionsCompanion data) {
@@ -3946,12 +4017,16 @@ class NovelSessionData extends DataClass
       id: data.id.present ? data.id.value : this.id,
       novelId: data.novelId.present ? data.novelId.value : this.novelId,
       title: data.title.present ? data.title.value : this.title,
+      rumors: data.rumors.present ? data.rumors.value : this.rumors,
       userCardId: data.userCardId.present
           ? data.userCardId.value
           : this.userCardId,
       currentLocationId: data.currentLocationId.present
           ? data.currentLocationId.value
           : this.currentLocationId,
+      invitedCharId: data.invitedCharId.present
+          ? data.invitedCharId.value
+          : this.invitedCharId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -3962,16 +4037,26 @@ class NovelSessionData extends DataClass
           ..write('id: $id, ')
           ..write('novelId: $novelId, ')
           ..write('title: $title, ')
+          ..write('rumors: $rumors, ')
           ..write('userCardId: $userCardId, ')
           ..write('currentLocationId: $currentLocationId, ')
+          ..write('invitedCharId: $invitedCharId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, novelId, title, userCardId, currentLocationId, createdAt);
+  int get hashCode => Object.hash(
+    id,
+    novelId,
+    title,
+    rumors,
+    userCardId,
+    currentLocationId,
+    invitedCharId,
+    createdAt,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3979,8 +4064,10 @@ class NovelSessionData extends DataClass
           other.id == this.id &&
           other.novelId == this.novelId &&
           other.title == this.title &&
+          other.rumors == this.rumors &&
           other.userCardId == this.userCardId &&
           other.currentLocationId == this.currentLocationId &&
+          other.invitedCharId == this.invitedCharId &&
           other.createdAt == this.createdAt);
 }
 
@@ -3988,39 +4075,49 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
   final Value<int> id;
   final Value<int> novelId;
   final Value<String> title;
+  final Value<String> rumors;
   final Value<int?> userCardId;
   final Value<int?> currentLocationId;
+  final Value<int?> invitedCharId;
   final Value<DateTime> createdAt;
   const NovelSessionsCompanion({
     this.id = const Value.absent(),
     this.novelId = const Value.absent(),
     this.title = const Value.absent(),
+    this.rumors = const Value.absent(),
     this.userCardId = const Value.absent(),
     this.currentLocationId = const Value.absent(),
+    this.invitedCharId = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   NovelSessionsCompanion.insert({
     this.id = const Value.absent(),
     required int novelId,
     this.title = const Value.absent(),
+    this.rumors = const Value.absent(),
     this.userCardId = const Value.absent(),
     this.currentLocationId = const Value.absent(),
+    this.invitedCharId = const Value.absent(),
     this.createdAt = const Value.absent(),
   }) : novelId = Value(novelId);
   static Insertable<NovelSessionData> custom({
     Expression<int>? id,
     Expression<int>? novelId,
     Expression<String>? title,
+    Expression<String>? rumors,
     Expression<int>? userCardId,
     Expression<int>? currentLocationId,
+    Expression<int>? invitedCharId,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
       if (novelId != null) 'novel_id': novelId,
       if (title != null) 'title': title,
+      if (rumors != null) 'rumors': rumors,
       if (userCardId != null) 'user_card_id': userCardId,
       if (currentLocationId != null) 'current_location_id': currentLocationId,
+      if (invitedCharId != null) 'invited_char_id': invitedCharId,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -4029,16 +4126,20 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
     Value<int>? id,
     Value<int>? novelId,
     Value<String>? title,
+    Value<String>? rumors,
     Value<int?>? userCardId,
     Value<int?>? currentLocationId,
+    Value<int?>? invitedCharId,
     Value<DateTime>? createdAt,
   }) {
     return NovelSessionsCompanion(
       id: id ?? this.id,
       novelId: novelId ?? this.novelId,
       title: title ?? this.title,
+      rumors: rumors ?? this.rumors,
       userCardId: userCardId ?? this.userCardId,
       currentLocationId: currentLocationId ?? this.currentLocationId,
+      invitedCharId: invitedCharId ?? this.invitedCharId,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -4055,11 +4156,17 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
     if (title.present) {
       map['title'] = Variable<String>(title.value);
     }
+    if (rumors.present) {
+      map['rumors'] = Variable<String>(rumors.value);
+    }
     if (userCardId.present) {
       map['user_card_id'] = Variable<int>(userCardId.value);
     }
     if (currentLocationId.present) {
       map['current_location_id'] = Variable<int>(currentLocationId.value);
+    }
+    if (invitedCharId.present) {
+      map['invited_char_id'] = Variable<int>(invitedCharId.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -4073,8 +4180,10 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
           ..write('id: $id, ')
           ..write('novelId: $novelId, ')
           ..write('title: $title, ')
+          ..write('rumors: $rumors, ')
           ..write('userCardId: $userCardId, ')
           ..write('currentLocationId: $currentLocationId, ')
+          ..write('invitedCharId: $invitedCharId, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -7755,6 +7864,354 @@ class NovelLorebooksCompanion extends UpdateCompanion<NovelLorebook> {
   }
 }
 
+class $CharMediasTable extends CharMedias
+    with TableInfo<$CharMediasTable, CharMediaData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CharMediasTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _charIdMeta = const VerificationMeta('charId');
+  @override
+  late final GeneratedColumn<int> charId = GeneratedColumn<int>(
+    'char_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES chars (id) ON DELETE CASCADE',
+    ),
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<MediaType, String> type =
+      GeneratedColumn<String>(
+        'type',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<MediaType>($CharMediasTable.$convertertype);
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _pathMeta = const VerificationMeta('path');
+  @override
+  late final GeneratedColumn<String> path = GeneratedColumn<String>(
+    'path',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, charId, type, name, path];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'char_medias';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CharMediaData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('char_id')) {
+      context.handle(
+        _charIdMeta,
+        charId.isAcceptableOrUnknown(data['char_id']!, _charIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_charIdMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('path')) {
+      context.handle(
+        _pathMeta,
+        path.isAcceptableOrUnknown(data['path']!, _pathMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_pathMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CharMediaData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CharMediaData(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      charId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}char_id'],
+      )!,
+      type: $CharMediasTable.$convertertype.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}type'],
+        )!,
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      path: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}path'],
+      )!,
+    );
+  }
+
+  @override
+  $CharMediasTable createAlias(String alias) {
+    return $CharMediasTable(attachedDatabase, alias);
+  }
+
+  static JsonTypeConverter2<MediaType, String, String> $convertertype =
+      const EnumNameConverter<MediaType>(MediaType.values);
+}
+
+class CharMediaData extends DataClass implements Insertable<CharMediaData> {
+  final int id;
+  final int charId;
+  final MediaType type;
+  final String name;
+  final String path;
+  const CharMediaData({
+    required this.id,
+    required this.charId,
+    required this.type,
+    required this.name,
+    required this.path,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['char_id'] = Variable<int>(charId);
+    {
+      map['type'] = Variable<String>(
+        $CharMediasTable.$convertertype.toSql(type),
+      );
+    }
+    map['name'] = Variable<String>(name);
+    map['path'] = Variable<String>(path);
+    return map;
+  }
+
+  CharMediasCompanion toCompanion(bool nullToAbsent) {
+    return CharMediasCompanion(
+      id: Value(id),
+      charId: Value(charId),
+      type: Value(type),
+      name: Value(name),
+      path: Value(path),
+    );
+  }
+
+  factory CharMediaData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CharMediaData(
+      id: serializer.fromJson<int>(json['id']),
+      charId: serializer.fromJson<int>(json['charId']),
+      type: $CharMediasTable.$convertertype.fromJson(
+        serializer.fromJson<String>(json['type']),
+      ),
+      name: serializer.fromJson<String>(json['name']),
+      path: serializer.fromJson<String>(json['path']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'charId': serializer.toJson<int>(charId),
+      'type': serializer.toJson<String>(
+        $CharMediasTable.$convertertype.toJson(type),
+      ),
+      'name': serializer.toJson<String>(name),
+      'path': serializer.toJson<String>(path),
+    };
+  }
+
+  CharMediaData copyWith({
+    int? id,
+    int? charId,
+    MediaType? type,
+    String? name,
+    String? path,
+  }) => CharMediaData(
+    id: id ?? this.id,
+    charId: charId ?? this.charId,
+    type: type ?? this.type,
+    name: name ?? this.name,
+    path: path ?? this.path,
+  );
+  CharMediaData copyWithCompanion(CharMediasCompanion data) {
+    return CharMediaData(
+      id: data.id.present ? data.id.value : this.id,
+      charId: data.charId.present ? data.charId.value : this.charId,
+      type: data.type.present ? data.type.value : this.type,
+      name: data.name.present ? data.name.value : this.name,
+      path: data.path.present ? data.path.value : this.path,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CharMediaData(')
+          ..write('id: $id, ')
+          ..write('charId: $charId, ')
+          ..write('type: $type, ')
+          ..write('name: $name, ')
+          ..write('path: $path')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, charId, type, name, path);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CharMediaData &&
+          other.id == this.id &&
+          other.charId == this.charId &&
+          other.type == this.type &&
+          other.name == this.name &&
+          other.path == this.path);
+}
+
+class CharMediasCompanion extends UpdateCompanion<CharMediaData> {
+  final Value<int> id;
+  final Value<int> charId;
+  final Value<MediaType> type;
+  final Value<String> name;
+  final Value<String> path;
+  const CharMediasCompanion({
+    this.id = const Value.absent(),
+    this.charId = const Value.absent(),
+    this.type = const Value.absent(),
+    this.name = const Value.absent(),
+    this.path = const Value.absent(),
+  });
+  CharMediasCompanion.insert({
+    this.id = const Value.absent(),
+    required int charId,
+    required MediaType type,
+    required String name,
+    required String path,
+  }) : charId = Value(charId),
+       type = Value(type),
+       name = Value(name),
+       path = Value(path);
+  static Insertable<CharMediaData> custom({
+    Expression<int>? id,
+    Expression<int>? charId,
+    Expression<String>? type,
+    Expression<String>? name,
+    Expression<String>? path,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (charId != null) 'char_id': charId,
+      if (type != null) 'type': type,
+      if (name != null) 'name': name,
+      if (path != null) 'path': path,
+    });
+  }
+
+  CharMediasCompanion copyWith({
+    Value<int>? id,
+    Value<int>? charId,
+    Value<MediaType>? type,
+    Value<String>? name,
+    Value<String>? path,
+  }) {
+    return CharMediasCompanion(
+      id: id ?? this.id,
+      charId: charId ?? this.charId,
+      type: type ?? this.type,
+      name: name ?? this.name,
+      path: path ?? this.path,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (charId.present) {
+      map['char_id'] = Variable<int>(charId.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(
+        $CharMediasTable.$convertertype.toSql(type.value),
+      );
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (path.present) {
+      map['path'] = Variable<String>(path.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CharMediasCompanion(')
+          ..write('id: $id, ')
+          ..write('charId: $charId, ')
+          ..write('type: $type, ')
+          ..write('name: $name, ')
+          ..write('path: $path')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -7776,6 +8233,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ModelsTable models = $ModelsTable(this);
   late final $StatisticsTable statistics = $StatisticsTable(this);
   late final $NovelLorebooksTable novelLorebooks = $NovelLorebooksTable(this);
+  late final $CharMediasTable charMedias = $CharMediasTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -7798,6 +8256,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     models,
     statistics,
     novelLorebooks,
+    charMedias,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -7860,6 +8319,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     WritePropagation(
       on: TableUpdateQuery.onTableName(
         'novel_locations',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('novel_sessions', kind: UpdateKind.update)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'chars',
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('novel_sessions', kind: UpdateKind.update)],
@@ -7933,6 +8399,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('novel_lorebooks', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'chars',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('char_medias', kind: UpdateKind.delete)],
     ),
   ]);
 }
@@ -8012,6 +8485,24 @@ final class $$CharsTableReferences
     );
   }
 
+  static MultiTypedResultKey<$NovelSessionsTable, List<NovelSessionData>>
+  _novelSessionsRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.novelSessions,
+    aliasName: 'chars__id__novel_sessions__invited_char_id',
+  );
+
+  $$NovelSessionsTableProcessedTableManager get novelSessionsRefs {
+    final manager = $$NovelSessionsTableTableManager(
+      $_db,
+      $_db.novelSessions,
+    ).filter((f) => f.invitedCharId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_novelSessionsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
   static MultiTypedResultKey<$ChatsTable, List<ChatData>> _chatsRefsTable(
     _$AppDatabase db,
   ) => MultiTypedResultKey.fromTable(
@@ -8026,6 +8517,24 @@ final class $$CharsTableReferences
     ).filter((f) => f.charId.id.sqlEquals($_itemColumn<int>('id')!));
 
     final cache = $_typedResult.readTableOrNull(_chatsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$CharMediasTable, List<CharMediaData>>
+  _charMediasRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.charMedias,
+    aliasName: 'chars__id__char_medias__char_id',
+  );
+
+  $$CharMediasTableProcessedTableManager get charMediasRefs {
+    final manager = $$CharMediasTableTableManager(
+      $_db,
+      $_db.charMedias,
+    ).filter((f) => f.charId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_charMediasRefsTable($_db));
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
     );
@@ -8161,6 +8670,31 @@ class $$CharsTableFilterComposer extends Composer<_$AppDatabase, $CharsTable> {
     return f(composer);
   }
 
+  Expression<bool> novelSessionsRefs(
+    Expression<bool> Function($$NovelSessionsTableFilterComposer f) f,
+  ) {
+    final $$NovelSessionsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.novelSessions,
+      getReferencedColumn: (t) => t.invitedCharId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NovelSessionsTableFilterComposer(
+            $db: $db,
+            $table: $db.novelSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<bool> chatsRefs(
     Expression<bool> Function($$ChatsTableFilterComposer f) f,
   ) {
@@ -8177,6 +8711,31 @@ class $$CharsTableFilterComposer extends Composer<_$AppDatabase, $CharsTable> {
           }) => $$ChatsTableFilterComposer(
             $db: $db,
             $table: $db.chats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> charMediasRefs(
+    Expression<bool> Function($$CharMediasTableFilterComposer f) f,
+  ) {
+    final $$CharMediasTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.charMedias,
+      getReferencedColumn: (t) => t.charId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CharMediasTableFilterComposer(
+            $db: $db,
+            $table: $db.charMedias,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8376,6 +8935,31 @@ class $$CharsTableAnnotationComposer
     return f(composer);
   }
 
+  Expression<T> novelSessionsRefs<T extends Object>(
+    Expression<T> Function($$NovelSessionsTableAnnotationComposer a) f,
+  ) {
+    final $$NovelSessionsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.novelSessions,
+      getReferencedColumn: (t) => t.invitedCharId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$NovelSessionsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.novelSessions,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
   Expression<T> chatsRefs<T extends Object>(
     Expression<T> Function($$ChatsTableAnnotationComposer a) f,
   ) {
@@ -8392,6 +8976,31 @@ class $$CharsTableAnnotationComposer
           }) => $$ChatsTableAnnotationComposer(
             $db: $db,
             $table: $db.chats,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<T> charMediasRefs<T extends Object>(
+    Expression<T> Function($$CharMediasTableAnnotationComposer a) f,
+  ) {
+    final $$CharMediasTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.charMedias,
+      getReferencedColumn: (t) => t.charId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CharMediasTableAnnotationComposer(
+            $db: $db,
+            $table: $db.charMedias,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -8418,7 +9027,9 @@ class $$CharsTableTableManager
           PrefetchHooks Function({
             bool charLorebooksRefs,
             bool novelLocationsRefs,
+            bool novelSessionsRefs,
             bool chatsRefs,
+            bool charMediasRefs,
           })
         > {
   $$CharsTableTableManager(_$AppDatabase db, $CharsTable table)
@@ -8508,14 +9119,18 @@ class $$CharsTableTableManager
               ({
                 charLorebooksRefs = false,
                 novelLocationsRefs = false,
+                novelSessionsRefs = false,
                 chatsRefs = false,
+                charMediasRefs = false,
               }) {
                 return PrefetchHooks(
                   db: db,
                   explicitlyWatchedTables: [
                     if (charLorebooksRefs) db.charLorebooks,
                     if (novelLocationsRefs) db.novelLocations,
+                    if (novelSessionsRefs) db.novelSessions,
                     if (chatsRefs) db.chats,
+                    if (charMediasRefs) db.charMedias,
                   ],
                   addJoins: null,
                   getPrefetchedDataCallback: (items) async {
@@ -8560,6 +9175,26 @@ class $$CharsTableTableManager
                           referencedColumn: 'character_id',
                           typedResults: items,
                         ),
+                      if (novelSessionsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CharData,
+                          $CharsTable,
+                          NovelSessionData,
+                          $NovelSessionsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CharsTableReferences
+                              ._novelSessionsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CharsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).novelSessionsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'invited_char_id',
+                          typedResults: items,
+                        ),
                       if (chatsRefs)
                         await $_getPrefetchedDataByColumns<
                           CharData,
@@ -8572,6 +9207,26 @@ class $$CharsTableTableManager
                               ._chatsRefsTable(db),
                           managerFromTypedResult: (p0) =>
                               $$CharsTableReferences(db, table, p0).chatsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'char_id',
+                          typedResults: items,
+                        ),
+                      if (charMediasRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CharData,
+                          $CharsTable,
+                          CharMediaData,
+                          $CharMediasTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CharsTableReferences
+                              ._charMediasRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CharsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).charMediasRefs,
                           currentColumn: 'id',
                           referencedColumn: 'char_id',
                           typedResults: items,
@@ -8599,7 +9254,9 @@ typedef $$CharsTableProcessedTableManager =
       PrefetchHooks Function({
         bool charLorebooksRefs,
         bool novelLocationsRefs,
+        bool novelSessionsRefs,
         bool chatsRefs,
+        bool charMediasRefs,
       })
     >;
 typedef $$LorebooksTableCreateCompanionBuilder =
@@ -11700,8 +12357,10 @@ typedef $$NovelSessionsTableCreateCompanionBuilder =
       Value<int> id,
       required int novelId,
       Value<String> title,
+      Value<String> rumors,
       Value<int?> userCardId,
       Value<int?> currentLocationId,
+      Value<int?> invitedCharId,
       Value<DateTime> createdAt,
     });
 typedef $$NovelSessionsTableUpdateCompanionBuilder =
@@ -11709,8 +12368,10 @@ typedef $$NovelSessionsTableUpdateCompanionBuilder =
       Value<int> id,
       Value<int> novelId,
       Value<String> title,
+      Value<String> rumors,
       Value<int?> userCardId,
       Value<int?> currentLocationId,
+      Value<int?> invitedCharId,
       Value<DateTime> createdAt,
     });
 
@@ -11775,6 +12436,23 @@ final class $$NovelSessionsTableReferences
     );
   }
 
+  static $CharsTable _invitedCharIdTable(_$AppDatabase db) =>
+      db.chars.createAlias('novel_sessions__invited_char_id__chars__id');
+
+  $$CharsTableProcessedTableManager? get invitedCharId {
+    final $_column = $_itemColumn<int>('invited_char_id');
+    if ($_column == null) return null;
+    final manager = $$CharsTableTableManager(
+      $_db,
+      $_db.chars,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_invitedCharIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
   static MultiTypedResultKey<
     $NovelSessionNodesTable,
     List<NovelSessionNodeData>
@@ -11816,6 +12494,11 @@ class $$NovelSessionsTableFilterComposer
 
   ColumnFilters<String> get title => $composableBuilder(
     column: $table.title,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rumors => $composableBuilder(
+    column: $table.rumors,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -11893,6 +12576,29 @@ class $$NovelSessionsTableFilterComposer
     return composer;
   }
 
+  $$CharsTableFilterComposer get invitedCharId {
+    final $$CharsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.invitedCharId,
+      referencedTable: $db.chars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CharsTableFilterComposer(
+            $db: $db,
+            $table: $db.chars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<bool> novelSessionNodesRefs(
     Expression<bool> Function($$NovelSessionNodesTableFilterComposer f) f,
   ) {
@@ -11935,6 +12641,11 @@ class $$NovelSessionsTableOrderingComposer
 
   ColumnOrderings<String> get title => $composableBuilder(
     column: $table.title,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rumors => $composableBuilder(
+    column: $table.rumors,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -12011,6 +12722,29 @@ class $$NovelSessionsTableOrderingComposer
     );
     return composer;
   }
+
+  $$CharsTableOrderingComposer get invitedCharId {
+    final $$CharsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.invitedCharId,
+      referencedTable: $db.chars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CharsTableOrderingComposer(
+            $db: $db,
+            $table: $db.chars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
 }
 
 class $$NovelSessionsTableAnnotationComposer
@@ -12027,6 +12761,9 @@ class $$NovelSessionsTableAnnotationComposer
 
   GeneratedColumn<String> get title =>
       $composableBuilder(column: $table.title, builder: (column) => column);
+
+  GeneratedColumn<String> get rumors =>
+      $composableBuilder(column: $table.rumors, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -12100,6 +12837,29 @@ class $$NovelSessionsTableAnnotationComposer
     return composer;
   }
 
+  $$CharsTableAnnotationComposer get invitedCharId {
+    final $$CharsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.invitedCharId,
+      referencedTable: $db.chars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CharsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.chars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
   Expression<T> novelSessionNodesRefs<T extends Object>(
     Expression<T> Function($$NovelSessionNodesTableAnnotationComposer a) f,
   ) {
@@ -12144,6 +12904,7 @@ class $$NovelSessionsTableTableManager
             bool novelId,
             bool userCardId,
             bool currentLocationId,
+            bool invitedCharId,
             bool novelSessionNodesRefs,
           })
         > {
@@ -12163,15 +12924,19 @@ class $$NovelSessionsTableTableManager
                 Value<int> id = const Value.absent(),
                 Value<int> novelId = const Value.absent(),
                 Value<String> title = const Value.absent(),
+                Value<String> rumors = const Value.absent(),
                 Value<int?> userCardId = const Value.absent(),
                 Value<int?> currentLocationId = const Value.absent(),
+                Value<int?> invitedCharId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => NovelSessionsCompanion(
                 id: id,
                 novelId: novelId,
                 title: title,
+                rumors: rumors,
                 userCardId: userCardId,
                 currentLocationId: currentLocationId,
+                invitedCharId: invitedCharId,
                 createdAt: createdAt,
               ),
           createCompanionCallback:
@@ -12179,15 +12944,19 @@ class $$NovelSessionsTableTableManager
                 Value<int> id = const Value.absent(),
                 required int novelId,
                 Value<String> title = const Value.absent(),
+                Value<String> rumors = const Value.absent(),
                 Value<int?> userCardId = const Value.absent(),
                 Value<int?> currentLocationId = const Value.absent(),
+                Value<int?> invitedCharId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
               }) => NovelSessionsCompanion.insert(
                 id: id,
                 novelId: novelId,
                 title: title,
+                rumors: rumors,
                 userCardId: userCardId,
                 currentLocationId: currentLocationId,
+                invitedCharId: invitedCharId,
                 createdAt: createdAt,
               ),
           withReferenceMapper: (p0) => p0
@@ -12203,6 +12972,7 @@ class $$NovelSessionsTableTableManager
                 novelId = false,
                 userCardId = false,
                 currentLocationId = false,
+                invitedCharId = false,
                 novelSessionNodesRefs = false,
               }) {
                 return PrefetchHooks(
@@ -12271,6 +13041,21 @@ class $$NovelSessionsTableTableManager
                                   )
                                   as T;
                         }
+                        if (invitedCharId) {
+                          state =
+                              state.withJoin(
+                                    currentTable: table,
+                                    currentColumn: table.invitedCharId,
+                                    referencedTable:
+                                        $$NovelSessionsTableReferences
+                                            ._invitedCharIdTable(db),
+                                    referencedColumn:
+                                        $$NovelSessionsTableReferences
+                                            ._invitedCharIdTable(db)
+                                            .id,
+                                  )
+                                  as T;
+                        }
 
                         return state;
                       },
@@ -12320,6 +13105,7 @@ typedef $$NovelSessionsTableProcessedTableManager =
         bool novelId,
         bool userCardId,
         bool currentLocationId,
+        bool invitedCharId,
         bool novelSessionNodesRefs,
       })
     >;
@@ -15951,6 +16737,318 @@ typedef $$NovelLorebooksTableProcessedTableManager =
       NovelLorebook,
       PrefetchHooks Function({bool novelId, bool lorebookId})
     >;
+typedef $$CharMediasTableCreateCompanionBuilder =
+    CharMediasCompanion Function({
+      Value<int> id,
+      required int charId,
+      required MediaType type,
+      required String name,
+      required String path,
+    });
+typedef $$CharMediasTableUpdateCompanionBuilder =
+    CharMediasCompanion Function({
+      Value<int> id,
+      Value<int> charId,
+      Value<MediaType> type,
+      Value<String> name,
+      Value<String> path,
+    });
+
+final class $$CharMediasTableReferences
+    extends BaseReferences<_$AppDatabase, $CharMediasTable, CharMediaData> {
+  $$CharMediasTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CharsTable _charIdTable(_$AppDatabase db) =>
+      db.chars.createAlias('char_medias__char_id__chars__id');
+
+  $$CharsTableProcessedTableManager get charId {
+    final $_column = $_itemColumn<int>('char_id')!;
+
+    final manager = $$CharsTableTableManager(
+      $_db,
+      $_db.chars,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_charIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CharMediasTableFilterComposer
+    extends Composer<_$AppDatabase, $CharMediasTable> {
+  $$CharMediasTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<MediaType, MediaType, String> get type =>
+      $composableBuilder(
+        column: $table.type,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CharsTableFilterComposer get charId {
+    final $$CharsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.charId,
+      referencedTable: $db.chars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CharsTableFilterComposer(
+            $db: $db,
+            $table: $db.chars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CharMediasTableOrderingComposer
+    extends Composer<_$AppDatabase, $CharMediasTable> {
+  $$CharMediasTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get path => $composableBuilder(
+    column: $table.path,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CharsTableOrderingComposer get charId {
+    final $$CharsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.charId,
+      referencedTable: $db.chars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CharsTableOrderingComposer(
+            $db: $db,
+            $table: $db.chars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CharMediasTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CharMediasTable> {
+  $$CharMediasTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumnWithTypeConverter<MediaType, String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get path =>
+      $composableBuilder(column: $table.path, builder: (column) => column);
+
+  $$CharsTableAnnotationComposer get charId {
+    final $$CharsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.charId,
+      referencedTable: $db.chars,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CharsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.chars,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CharMediasTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CharMediasTable,
+          CharMediaData,
+          $$CharMediasTableFilterComposer,
+          $$CharMediasTableOrderingComposer,
+          $$CharMediasTableAnnotationComposer,
+          $$CharMediasTableCreateCompanionBuilder,
+          $$CharMediasTableUpdateCompanionBuilder,
+          (CharMediaData, $$CharMediasTableReferences),
+          CharMediaData,
+          PrefetchHooks Function({bool charId})
+        > {
+  $$CharMediasTableTableManager(_$AppDatabase db, $CharMediasTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CharMediasTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CharMediasTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CharMediasTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<int> charId = const Value.absent(),
+                Value<MediaType> type = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> path = const Value.absent(),
+              }) => CharMediasCompanion(
+                id: id,
+                charId: charId,
+                type: type,
+                name: name,
+                path: path,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required int charId,
+                required MediaType type,
+                required String name,
+                required String path,
+              }) => CharMediasCompanion.insert(
+                id: id,
+                charId: charId,
+                type: type,
+                name: name,
+                path: path,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CharMediasTable, CharMediaData>(table),
+                  $$CharMediasTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({charId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (charId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.charId,
+                                referencedTable: $$CharMediasTableReferences
+                                    ._charIdTable(db),
+                                referencedColumn: $$CharMediasTableReferences
+                                    ._charIdTable(db)
+                                    .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CharMediasTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CharMediasTable,
+      CharMediaData,
+      $$CharMediasTableFilterComposer,
+      $$CharMediasTableOrderingComposer,
+      $$CharMediasTableAnnotationComposer,
+      $$CharMediasTableCreateCompanionBuilder,
+      $$CharMediasTableUpdateCompanionBuilder,
+      (CharMediaData, $$CharMediasTableReferences),
+      CharMediaData,
+      PrefetchHooks Function({bool charId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -15989,4 +17087,6 @@ class $AppDatabaseManager {
       $$StatisticsTableTableManager(_db, _db.statistics);
   $$NovelLorebooksTableTableManager get novelLorebooks =>
       $$NovelLorebooksTableTableManager(_db, _db.novelLorebooks);
+  $$CharMediasTableTableManager get charMedias =>
+      $$CharMediasTableTableManager(_db, _db.charMedias);
 }
