@@ -1,5 +1,6 @@
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
+import 'package:den_ai/blocs/novel/novel_bloc.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/models/char.dart';
 import 'package:den_ai/models/message.dart';
@@ -8,6 +9,7 @@ import 'package:den_ai/widgets/local_r_image.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
@@ -117,15 +119,15 @@ class NovelBottomHud extends StatelessWidget {
               if (showPortrait)
                 Positioned(
                   top: isDesktop ? 5 : 9,
-                  left: 16,
+                  left: 14,
                   child: _CharacterPortraitCard(character: char, size: portraitSize),
                 ),
 
               if (name != null && name.isNotEmpty)
                 Positioned(
                   top: showPortrait ? (bubbleTopOffset - badgeHeight / 2) : (isDesktop ? 0 : -5),
-                  left: showPortrait ? (portraitSize + 24) : 14,
-                  right: 14,
+                  left: showPortrait ? (portraitSize + 20) : 14,
+                  right: isDesktop ? 80 : 76,
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: Container(
@@ -157,6 +159,45 @@ class NovelBottomHud extends StatelessWidget {
                     ),
                   ),
                 ),
+
+              Positioned(
+                top: showPortrait ? bubbleTopOffset - 15 : 0,
+                right: 14,
+                child: ValueListenableBuilder<int>(
+                  valueListenable: context.read<NovelBloc>().backgroundTasksCount,
+                  builder: (context, count, _) {
+                    if (count <= 0) return const SizedBox.shrink();
+                    return Container(
+                      height: 30,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.9),
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SizedBox(
+                            width: 10,
+                            height: 10,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(Icons.save_outlined, size: isDesktop ? 22 : 18),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
 
               if (message != null)
                 Positioned(

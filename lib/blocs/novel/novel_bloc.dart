@@ -20,6 +20,7 @@ import 'package:den_ai/services/token_counter_service.dart';
 import 'package:den_ai/tools/file_tool.dart';
 import 'package:den_ai/tools/prompt_renderer.dart';
 import 'package:den_ai/tools/stt_tool.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 part 'novel_event.dart';
@@ -63,6 +64,8 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
   ChatGenerationService get generationService => _generationService;
   @override
   NotifyBloc get notification => _notification;
+
+  final ValueNotifier<int> backgroundTasksCount = ValueNotifier<int>(0);
 
   NovelBloc(
     this._novelRepository,
