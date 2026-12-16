@@ -1,8 +1,16 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:den_ai/application/l10n.dart';
+import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/clients/openai_client.dart';
 import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/managers/lore_vector_storage.dart';
 import 'package:den_ai/repositories/chats_repository.dart';
 import 'package:den_ai/repositories/settings_repository.dart';
+import 'package:den_ai/services/chat_generation_service.dart';
 import 'package:den_ai/services/lore_search_service.dart';
 import 'package:den_ai/services/token_counter_service.dart';
 import 'package:den_ai/models/models.dart';
@@ -15,6 +23,8 @@ mixin ChatHelper {
   LoreSearchService get loreSearchService;
   LoreVectorStorage get loreVectorStorage;
   OpenAIClient get client;
+  ChatGenerationService get generationService;
+  NotifyBloc get notification;
 
   final Map<int, List<List<double>>> _loreVectors = {};
 
@@ -38,7 +48,7 @@ mixin ChatHelper {
           await _calculateTokens(loreMessage['content'] ?? '', settings) +
           TokenLimits.templateTokens;
 
-      systemContent += "\n$loreMessage";
+      systemContent += "\n${loreMessage['content'] ?? ''}";
     }
 
     final messages = <Map<String, String>>[
@@ -145,5 +155,118 @@ mixin ChatHelper {
       tokenizerPath: settings.tokenizerPath,
     );
     return tokens;
+  }
+
+  Future<void> sendMessage(
+    int chatId,
+    String text,
+    SettingsBase settings,
+    String lang,
+    String Function(Chat chat, String? latestSummary) buildSystemContent,
+    List<Lorebook> Function() resolveLorebooks,
+    File? imageFile,
+    String? imagePath,
+  ) async {
+    var imageError = false;
+    try {
+      if (imageFile != null && imagePath != null) {
+        final model = await settingsRepository.getActiveModel(ModelType.vision, settings);
+        final Uint8List imageBytes = await imageFile.readAsBytes();
+        final String base64Image = base64Encode(imageBytes);
+        final description = await client.describeImage(
+          base64Image: base64Image,
+          prompt: DefaultSettings.describeImagePrompt,
+          model: model,
+        );
+
+        final imageDescription = '${MessageTags.imgXmlStart}$description${MessageTags.imgXmlEnd}';
+        if (text.contains(MessageTags.img)) {
+          text = text.replaceAll(MessageTags.img, imageDescription);
+        } else {
+          text += '\n$imageDescription';
+        }
+      }
+    } catch (e, st) {
+      notification.add(ErrorOccurredEvent(type: ErrType.image, error: e, stackTrace: st));
+      imageError = true;
+    }
+
+    final userMessageId = await chatRepository.insertMessage(
+      chatId: chatId,
+      role: MessageRole.user,
+      content: text,
+      imagePath: imageError ? null : imagePath,
+    );
+
+    final chat = await chatRepository.getChatById(chatId);
+    final String? latestSummaryContent =
+        chat.summaries.isNotEmpty && chat.summaries.last.content.trim().isNotEmpty
+        ? chat.summaries.last.content.trim()
+        : null;
+
+    final systemContent = buildSystemContent(chat, latestSummaryContent);
+    final lorebooks = resolveLorebooks();
+
+    final messages = await getMessages(chat, systemContent, settings, text, lorebooks);
+    final model = await settingsRepository.getActiveModel(ModelType.chat, settings);
+
+    unawaited(
+      generationService.requestAiResponse(
+        chatId: chat.id,
+        charId: chat.char.id,
+        settings: settings,
+        model: model,
+        formattedMessages: messages,
+        isNew: true,
+        parentId: userMessageId,
+        lastActiveMsgId: null,
+        lastUserTextForError: text,
+        lastUserImageForError: imageError ? null : imageFile,
+        lang: lang,
+      ),
+    );
+  }
+
+  Future<void> regenerateMessage(
+      int chatId,
+      int messageId,
+      SettingsBase settings,
+      String lang,
+      String Function(Chat chat, String? latestSummary) buildSystemContent,
+      List<Lorebook> Function() resolveLorebooks,
+      ) async {
+    await chatRepository.updateMessageActivity(messageId, false);
+    final chat = await chatRepository.getChatById(chatId);
+    final message = chat.messages.firstWhere((e) => e.id == messageId);
+    final String? latestSummaryContent =
+    chat.summaries.isNotEmpty && chat.summaries.last.content.trim().isNotEmpty
+        ? chat.summaries.last.content.trim()
+        : null;
+    final systemContent = buildSystemContent(chat, latestSummaryContent);
+
+    final userMessageText = message.parentId != null
+        ? chat.messages.firstWhere((e) => e.id == message.parentId!).content
+        : '';
+    final messages = await getMessages(
+      chat,
+      systemContent,
+      settings,
+      userMessageText,
+      resolveLorebooks()
+    );
+    final model = await settingsRepository.getActiveModel(ModelType.chat, settings);
+    unawaited(
+      generationService.requestAiResponse(
+        chatId: chat.id,
+        charId: chat.char.id,
+        settings: settings,
+        model: model,
+        formattedMessages: messages,
+        isNew: false,
+        parentId: message.parentId,
+        lastActiveMsgId: message.id,
+        lang: lang,
+      ),
+    );
   }
 }

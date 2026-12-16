@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -62,6 +61,10 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
   LoreVectorStorage get loreVectorStorage => _loreVectorStorage;
   @override
   OpenAIClient get client => _client;
+  @override
+  ChatGenerationService get generationService => _generationService;
+  @override
+  NotifyBloc get notification => _notification;
 
   ChatBloc(
     this._client,
@@ -336,6 +339,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
     if (currentState.chatId <= 0 || currentState.messages.isEmpty) return;
 
     try {
+      final settings = await _settingsRepository.getSettings();
       final updatedMessages = List<Message>.from(currentState.messages);
 
       updatedMessages.removeWhere((e) => e.id == event.messageId);
@@ -357,12 +361,18 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
         ),
       );
 
-      await _regenerateMessage(
+      await regenerateMessage(
         currentState.chatId,
         event.messageId,
-        await _settingsRepository.getSettings(),
+        settings,
         event.lang,
-        event.loreActive,
+        (chat, summary) => PromptRenderer.getSystemContent(
+          settings: settings,
+          chat: chat,
+          summary: summary,
+          lang: event.lang,
+        ),
+        () => event.loreActive ? currentState.char.lorebooks : [],
       );
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.regenerate, error: e, stackTrace: st));
@@ -465,132 +475,26 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
         emit(updatedState);
       }
 
-      await _sendMessage(
+      await sendMessage(
         activeChatId,
         event.text,
         settings,
         event.lang,
-        event.loreActive,
+        (chat, summary) => PromptRenderer.getSystemContent(
+          settings: settings,
+          chat: chat,
+          summary: summary,
+          lang: event.lang,
+        ),
+        () => event.loreActive ? currentState.char.lorebooks : [],
         imageFile,
-        imagePath: imagePath,
+        imagePath,
       );
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.sendMessage, error: e, stackTrace: st));
       emit(ChatErrorState(ErrType.sendMessage, '', lastUserMessage: event.text));
       emit(currentState.copyWith(isAiTyping: false, selectedImageFile: imageFile));
     }
-  }
-
-  Future<void> _sendMessage(
-    int chatId,
-    String text,
-    SettingsBase settings,
-    String lang,
-    bool loreActive,
-    File? imageFile, {
-    String? imagePath,
-  }) async {
-    var imageError = false;
-    try {
-      if (imageFile != null && imagePath != null) {
-        final model = await _settingsRepository.getActiveModel(ModelType.vision, settings);
-        final Uint8List imageBytes = await imageFile.readAsBytes();
-        final String base64Image = base64Encode(imageBytes);
-        final description = await _client.describeImage(
-          base64Image: base64Image,
-          prompt: DefaultSettings.describeImagePrompt,
-          model: model,
-        );
-
-        final imageDescription = '${MessageTags.imgXmlStart}$description${MessageTags.imgXmlEnd}';
-        if (text.contains(MessageTags.img)) {
-          text = text.replaceAll(MessageTags.img, imageDescription);
-        } else {
-          text += '\n$imageDescription';
-        }
-      }
-    } catch (e, st) {
-      _notification.add(ErrorOccurredEvent(type: ErrType.image, error: e, stackTrace: st));
-      imageError = true;
-    }
-
-    final userMessageId = await _repository.insertMessage(
-      chatId: chatId,
-      role: MessageRole.user,
-      content: text,
-      imagePath: imageError ? null : imagePath,
-    );
-    final chat = await _repository.getChatById(chatId);
-    final String? latestSummaryContent =
-        chat.summaries.isNotEmpty && chat.summaries.last.content.trim().isNotEmpty
-        ? chat.summaries.last.content.trim()
-        : null;
-    final systemContent = PromptRenderer.getSystemContent(
-      settings: settings,
-      chat: chat,
-      summary: latestSummaryContent,
-      lang: lang,
-    );
-
-    final messages = await getMessages(chat, systemContent, settings, text, loreActive ? chat.char.lorebooks : []);
-    final model = await _settingsRepository.getActiveModel(ModelType.chat, settings);
-
-    unawaited(
-      _generationService.requestAiResponse(
-        chatId: chat.id,
-        charId: chat.char.id,
-        settings: settings,
-        model: model,
-        formattedMessages: messages,
-        isNew: true,
-        parentId: userMessageId,
-        lastActiveMsgId: null,
-        lastUserTextForError: text,
-        lastUserImageForError: imageError ? null : imageFile,
-        lang: lang,
-      ),
-    );
-  }
-
-  Future<void> _regenerateMessage(
-    int chatId,
-    int messageId,
-    SettingsBase settings,
-    String lang,
-    bool loreActive,
-  ) async {
-    await _repository.updateMessageActivity(messageId, false);
-    final chat = await _repository.getChatById(chatId);
-    final message = chat.messages.firstWhere((e) => e.id == messageId);
-    final String? latestSummaryContent =
-        chat.summaries.isNotEmpty && chat.summaries.last.content.trim().isNotEmpty
-        ? chat.summaries.last.content.trim()
-        : null;
-    final systemContent = PromptRenderer.getSystemContent(
-      settings: settings,
-      chat: chat,
-      summary: latestSummaryContent,
-      lang: lang,
-    );
-
-    final userMessageText = message.parentId != null
-        ? chat.messages.firstWhere((e) => e.id == message.parentId!).content
-        : '';
-    final messages = await getMessages(chat, systemContent, settings, userMessageText, loreActive ? chat.char.lorebooks : []);
-    final model = await _settingsRepository.getActiveModel(ModelType.chat, settings);
-    unawaited(
-      _generationService.requestAiResponse(
-        chatId: chat.id,
-        charId: chat.char.id,
-        settings: settings,
-        model: model,
-        formattedMessages: messages,
-        isNew: false,
-        parentId: message.parentId,
-        lastActiveMsgId: message.id,
-        lang: lang,
-      ),
-    );
   }
 
   void _onReceivedAiToken(ReceivedAiTokenEvent event, Emitter<ChatState> emit) async {

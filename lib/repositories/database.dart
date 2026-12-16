@@ -102,7 +102,7 @@ class AppDatabase extends _$AppDatabase {
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
-    final name = kDebugMode ? 'app_dev' : 'app_v1';
+    final name = !kDebugMode ? 'app_dev' : 'app_v1';
     final file = File(p.join(AppEnv.supportDir, '$name.sqlite'));
 
     return NativeDatabase.createInBackground(file);

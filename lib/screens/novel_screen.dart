@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/blocs/novel/novel_bloc.dart';
+import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
@@ -11,8 +12,10 @@ import 'package:den_ai/models/models.dart';
 import 'package:den_ai/widgets/app_scaffold.dart';
 import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/dialogs/choice_dialog.dart';
+import 'package:den_ai/widgets/dialogs/text_edit_dialog.dart';
 import 'package:den_ai/widgets/locations_menu_button.dart';
 import 'package:den_ai/widgets/novel_bottom_hud.dart';
+import 'package:den_ai/widgets/status.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
@@ -44,10 +47,10 @@ class _NovelScreenState extends State<NovelScreen> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalization.of(context);
-    final theme = Theme.of(context);
     final isDesktop = context.isDesktop;
     return BlocProvider(
       create: (context) => NovelBloc(
+        GetIt.instance.get(),
         GetIt.instance.get(),
         GetIt.instance.get(),
         GetIt.instance.get(),
@@ -69,16 +72,21 @@ class _NovelScreenState extends State<NovelScreen> {
               body: Center(child: Text(loc.getError(state.errType))),
             );
           } else if (state is NovelLoadSuccessState) {
+            final status = AppStatus.of(context);
             final location = state.location;
             final char = state.char;
             final background = location.getBackground(AppEnv.baseUrl);
             final locationBg = background != null ? FileImage(File(background)) : null;
+            final message = state.messages.isNotEmpty ? state.messages.last : null;
+            final isRegenerationActive =
+                status.chatAvailable &&
+                message != null &&
+                message.parentId != null &&
+                message.parentId! > 0;
 
             ImageProvider? characterSprite;
-            String? avatar;
             if (state.char != null) {
-              avatar = state.char?.getAvatar(AppEnv.baseUrl);
-              final sprite = null; //'assets/images/char.png'; // tmp
+              final sprite = 'assets/images/lynx_sprite.webp'; // tmp
               if (sprite != null) characterSprite = AssetImage(sprite);
             }
 
@@ -118,76 +126,103 @@ class _NovelScreenState extends State<NovelScreen> {
                   ),
                 ],
               ),
-              body: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isShowAvatar = characterSprite == null && char != null && char.type != CharType.novelNarrator;
-                  final hudHeight = isDesktop
-                      ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0) + (isShowAvatar ? 290 : 0)
-                      : (constraints.maxHeight * 0.5).clamp(300.0, 500.0) + (isShowAvatar ? 140 : 0);
+              body: SafeArea(
+                top: false,
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final isShowAvatar =
+                        characterSprite == null &&
+                        char != null &&
+                        char.type != CharType.novelNarrator;
+                    final hudHeight = isDesktop
+                        ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0) +
+                              (isShowAvatar ? 290 : 0)
+                        : (constraints.maxHeight * 0.5).clamp(300.0, 500.0) +
+                              (isShowAvatar ? 140 : 0);
 
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // if (locationBg != null)
-                      //   Image(image: locationBg, fit: BoxFit.cover, gaplessPlayback: true),
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        // if (locationBg != null)
+                        //   Image(image: locationBg, fit: BoxFit.cover, gaplessPlayback: true),
 
-                      if (characterSprite != null)
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: math.min(constraints.maxHeight * 0.9, 1040.0),
-                          child: ClipRect(
-                            child: OverflowBox(
-                              maxWidth: double.infinity,
-                              alignment: Alignment.bottomCenter,
-                              child: Image(
-                                image: characterSprite,
-                                fit: BoxFit.fitHeight,
+                        if (characterSprite != null)
+                          Positioned(
+                            left: 0,
+                            right: 0,
+                            bottom: 0,
+                            height: math.min(constraints.maxHeight * 0.9, 1040.0),
+                            child: ClipRect(
+                              child: OverflowBox(
+                                maxWidth: double.infinity,
                                 alignment: Alignment.bottomCenter,
-                                gaplessPlayback: true,
+                                child: Image(
+                                  image: characterSprite,
+                                  fit: BoxFit.fitHeight,
+                                  alignment: Alignment.bottomCenter,
+                                  gaplessPlayback: true,
+                                ),
+                              ),
+                            ),
+                          ),
+                        Align(
+                          alignment: Alignment.bottomCenter,
+                          child: SizedBox(
+                            height: hudHeight,
+                            child: Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              child: NovelBottomHud(
+                                message: message,
+                                character: state.char,
+                                lockMessageId: state.lockMessageId,
+                                textController: _messageController,
+                                isGenerating: state.isAiTyping,
+                                isShowInput: state.chatId != null,
+                                isShowAvatar: isShowAvatar,
+                                chatAvailable: status.chatAvailable,
+                                onSend: () => _sendMessage(context),
+                                onEditMessage: message != null
+                                    ? () => _showEditMessageDialog(context, loc, message, isDesktop)
+                                    : null,
+                                onPrevSwipe: isRegenerationActive
+                                    ? (messageId) {
+                                        context.read<NovelBloc>().add(
+                                          SwitchMessageBranchEvent(
+                                            messageId: messageId,
+                                            direction: MessageDirection.left,
+                                          ),
+                                        );
+                                      }
+                                    : null,
+                                onNextSwipe: isRegenerationActive
+                                    ? (messageId) {
+                                        context.read<NovelBloc>().add(
+                                          SwitchMessageBranchEvent(
+                                            messageId: messageId,
+                                            direction: MessageDirection.right,
+                                          ),
+                                        );
+                                      }
+                                    : null,
+                                onRegenerate: isRegenerationActive
+                                    ? (messageId) {
+                                        context.read<NovelBloc>().add(
+                                          RegenerateLastAiMessageEvent(
+                                            messageId,
+                                            loc.locale.languageCode,
+                                            AppStatus.of(context).embeddingsAvailable,
+                                          ),
+                                        );
+                                      }
+                                    : null,
                               ),
                             ),
                           ),
                         ),
-                      // IgnorePointer(
-                      //   child: DecoratedBox(
-                      //     decoration: BoxDecoration(
-                      //       gradient: LinearGradient(
-                      //         begin: Alignment.topCenter,
-                      //         end: Alignment.bottomCenter,
-                      //         stops: const [0.0, 0.14, 0.65, 1.0],
-                      //         colors: [
-                      //           Colors.black.withValues(alpha: 0.45),
-                      //           Colors.transparent,
-                      //           Colors.transparent,
-                      //           Colors.black.withValues(alpha: 0.75),
-                      //         ],
-                      //       ),
-                      //     ),
-                      //   ),
-                      // ),
-                      Align(
-                        alignment: Alignment.bottomCenter,
-                        child: SizedBox(
-                          height: hudHeight,
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                            child: NovelBottomHud(
-                              message: state.messages.isNotEmpty ? state.messages.last : null,
-                              character: state.char,
-                              textController: _messageController,
-                              isGenerating: state.isAiTyping,
-                              isShowInput: state.chatId != null,
-                              isShowAvatar: isShowAvatar,
-                              onSend: () {},
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             );
           }
@@ -199,6 +234,56 @@ class _NovelScreenState extends State<NovelScreen> {
         },
       ),
     );
+  }
+
+  void _sendMessage(BuildContext context) {
+    final message = _messageController.text.trim();
+    if (message.isEmpty) return;
+    context.read<NovelBloc>().add(
+      SendUserMessageEvent(
+        _messageController.text,
+        AppStatus.of(context).embeddingsAvailable,
+        AppLocalization.of(context).locale.languageCode,
+      ),
+    );
+    _messageController.clear();
+  }
+
+  void _showEditMessageDialog(
+    BuildContext context,
+    AppLocalization loc,
+    Message message,
+    bool isDesktop,
+  ) async {
+    final chatBloc = context.read<NovelBloc>();
+
+    String editableContent = message.content;
+    if (message.imagePath != null && message.imagePath!.isNotEmpty) {
+      final regExp = RegExp(r'!\[.*?\]\((.*?)\)');
+      final matches = regExp.allMatches(editableContent);
+
+      for (final match in matches) {
+        final String extractedUrl = match.group(1) ?? '';
+        if (extractedUrl.contains(message.imagePath!)) {
+          editableContent = editableContent
+              .replaceRange(match.start, match.end, MessageTags.img)
+              .trim();
+          break;
+        }
+      }
+    }
+
+    final newText = await TextEditDialog.open(
+      context,
+      editableContent,
+      title: loc.editText,
+      icon: Icons.edit_note,
+      isDesktop: isDesktop,
+    );
+
+    if (newText != null && newText.isNotEmpty && newText != editableContent) {
+      chatBloc.add(EditMessageEvent(messageId: message.id, newContent: newText));
+    }
   }
 
   void _gotoLocation(

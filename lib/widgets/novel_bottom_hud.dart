@@ -18,16 +18,18 @@ class NovelBottomHud extends StatelessWidget {
   final CharPreview? character;
   final MessageView? message;
   final int currentSwipeIndex;
+  final int? lockMessageId;
   final int totalSwipes;
   final bool isGenerating;
   final bool isAutoPlay;
   final bool isShowInput;
   final bool isShowAvatar;
+  final bool chatAvailable;
   final TextEditingController textController;
 
-  final VoidCallback? onPrevSwipe;
-  final VoidCallback? onNextSwipe;
-  final VoidCallback? onRegenerate;
+  final ValueChanged<int>? onPrevSwipe;
+  final ValueChanged<int>? onNextSwipe;
+  final ValueChanged<int>? onRegenerate;
   final VoidCallback? onEditMessage;
   final VoidCallback? onToggleAutoPlay;
   final VoidCallback? onContinue;
@@ -37,12 +39,14 @@ class NovelBottomHud extends StatelessWidget {
     super.key,
     this.character,
     required this.message,
+    required this.lockMessageId,
     this.currentSwipeIndex = 0,
     this.totalSwipes = 1,
     this.isGenerating = false,
     this.isAutoPlay = false,
     this.isShowInput = true,
     this.isShowAvatar = false,
+    this.chatAvailable = false,
     required this.textController,
     this.onPrevSwipe,
     this.onNextSwipe,
@@ -90,40 +94,36 @@ class NovelBottomHud extends StatelessWidget {
                     ),
                   ),
                   child: SingleChildScrollView(
-                    child: GptMarkdown(
-                      message?.content ?? '',
-                      useDollarSignsForLatex: true,
-                      style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
-                      inlinePatterns: [ItalicPattern()],
-                      imageBuilder: (context, imageUrl, width, height) => LocalRoundedImage(
-                        imagePath: imageUrl.startsWith('http')
-                            ? imageUrl
-                            : p.join(AppEnv.baseUrl, imageUrl),
-                        width: width,
-                        height: height,
+                    child: SelectionArea(
+                      child: GptMarkdown(
+                        message?.content ?? '',
+                        useDollarSignsForLatex: true,
+                        style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+                        inlinePatterns: [ItalicPattern()],
+                        imageBuilder: (context, imageUrl, width, height) => LocalRoundedImage(
+                          imagePath: imageUrl.startsWith('http')
+                              ? imageUrl
+                              : p.join(AppEnv.baseUrl, imageUrl),
+                          width: width,
+                          height: height,
+                        ),
+                        onLinkTap: (url, title) => launchUrl(Uri.parse(url)),
                       ),
-                      onLinkTap: (url, title) => launchUrl(Uri.parse(url)),
                     ),
                   ),
                 ),
               ),
 
-              // 2. Крупный портрет персонажа на верхней левой грани бабла (и ПК, и мобилка)
               if (showPortrait)
                 Positioned(
                   top: isDesktop ? 5 : 9,
                   left: 16,
-                  child: _CharacterPortraitCard(
-                    character: char,
-                    size: portraitSize,
-                  ),
+                  child: _CharacterPortraitCard(character: char, size: portraitSize),
                 ),
 
               if (name != null && name.isNotEmpty)
                 Positioned(
-                  top: showPortrait
-                      ? (bubbleTopOffset - badgeHeight / 2)
-                      : (isDesktop ? 0 : -5),
+                  top: showPortrait ? (bubbleTopOffset - badgeHeight / 2) : (isDesktop ? 0 : -5),
                   left: showPortrait ? (portraitSize + 24) : 14,
                   right: 14,
                   child: Align(
@@ -158,33 +158,34 @@ class NovelBottomHud extends StatelessWidget {
                   ),
                 ),
 
-              // 4. Нижний ряд кнопок управления свайпами
-              Positioned(
-                bottom: isDesktop ? 0 : -5,
-                right: 14,
-                left: 14,
-                child: _SwipeControlsRow(
-                  isDesktop: isDesktop,
-                  current: currentSwipeIndex + 1,
-                  total: totalSwipes,
-                  isGenerating: isGenerating,
-                  isAutoPlay: isAutoPlay,
-                  btnBgColor: btnBgColor,
-                  onPrev: onPrevSwipe,
-                  onNext: onNextSwipe,
-                  onRegenerate: onRegenerate,
-                  onEdit: onEditMessage,
-                  onToggleAuto: onToggleAutoPlay,
-                  onContinue: onContinue,
+              if (message != null)
+                Positioned(
+                  bottom: isDesktop ? 0 : -5,
+                  right: 14,
+                  left: 14,
+                  child: _SwipeControlsRow(
+                    isDesktop: isDesktop,
+                    current: message?.currentIndex ?? 1,
+                    total: message?.totalVariants ?? 1,
+                    isGenerating: isGenerating,
+                    showControlButtons:
+                        !isGenerating && (lockMessageId == null || lockMessageId! < message!.id),
+                    isAutoPlay: isAutoPlay,
+                    btnBgColor: btnBgColor,
+                    onPrev: onPrevSwipe != null ? () => onPrevSwipe!(message!.id) : null,
+                    onNext: onNextSwipe != null ? () => onNextSwipe!(message!.id) : null,
+                    onRegenerate: onRegenerate != null ? () => onRegenerate!(message!.id) : null,
+                    onEdit: onEditMessage,
+                    onToggleAuto: onToggleAutoPlay,
+                    onContinue: onContinue,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
 
         const SizedBox(height: 8),
 
-        // 5. Поле ввода
         if (isShowInput)
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -215,12 +216,15 @@ class NovelBottomHud extends StatelessWidget {
                         ),
                       },
                       child: TextField(
+                        enabled: chatAvailable && !isGenerating,
                         keyboardType: TextInputType.multiline,
                         controller: textController,
                         minLines: 1,
                         maxLines: 3,
                         decoration: InputDecoration(
-                          hintText: isGenerating ? loc.characterTyping : loc.writeSomething,
+                          hintText: !chatAvailable
+                              ? loc.chatUnavailable
+                              : (isGenerating ? loc.characterTyping : loc.writeSomething),
                           fillColor: theme.cardColor,
                           filled: true,
                           border: OutlineInputBorder(
@@ -240,10 +244,10 @@ class NovelBottomHud extends StatelessWidget {
                   onPressed: isGenerating ? null : onSend,
                   icon: isGenerating
                       ? const SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  )
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
                       : const Icon(Icons.send_rounded, size: 18),
                 ),
               ],
@@ -258,10 +262,7 @@ class _CharacterPortraitCard extends StatelessWidget {
   final CharPreview character;
   final double size;
 
-  const _CharacterPortraitCard({
-    required this.character,
-    required this.size,
-  });
+  const _CharacterPortraitCard({required this.character, required this.size});
 
   @override
   Widget build(BuildContext context) {
@@ -273,26 +274,19 @@ class _CharacterPortraitCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-        color: theme.colorScheme.primary.withValues(alpha: 0.45),
-        width: 1.5,
+        border: Border.all(color: theme.colorScheme.primary.withValues(alpha: 0.45), width: 1.5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.45),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
-      boxShadow: [
-        BoxShadow(
-          color: Colors.black.withValues(alpha: 0.45),
-          blurRadius: 10,
-          offset: const Offset(0, 3),
-        ),
-      ],
-    ),
-    child: ClipRRect(
-    borderRadius: BorderRadius.circular(12.5),
-    child: PersonaAvatar(
-    character,
-    size: size,
-    isCircle: false,
-    ),
-    ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12.5),
+        child: PersonaAvatar(character, size: size, isCircle: false),
+      ),
     );
   }
 }
@@ -301,6 +295,7 @@ class _SwipeControlsRow extends StatelessWidget {
   final int current;
   final int total;
   final bool isGenerating;
+  final bool showControlButtons;
   final bool isAutoPlay;
   final bool isDesktop;
   final Color btnBgColor;
@@ -318,6 +313,7 @@ class _SwipeControlsRow extends StatelessWidget {
     required this.isAutoPlay,
     required this.isDesktop,
     required this.btnBgColor,
+    required this.showControlButtons,
     this.onPrev,
     this.onNext,
     this.onRegenerate,
@@ -340,70 +336,75 @@ class _SwipeControlsRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.max,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              height: btnSize,
-              decoration: BoxDecoration(
-                color: btnBgColor,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  _miniBtn(
-                    Icons.arrow_left_rounded,
-                    isGenerating || current <= 1 ? null : onPrev,
-                    iconColor,
-                    width: arrowWidth,
-                    height: btnSize,
-                    iconSize: iconSize + 2,
+        if (showControlButtons)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                height: btnSize,
+                decoration: BoxDecoration(
+                  color: btnBgColor,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
                   ),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Text(
-                      '$current / $total',
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: iconColor,
-                        fontWeight: FontWeight.w600,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    _miniBtn(
+                      Icons.arrow_left_rounded,
+                      onPrev,
+                      iconColor,
+                      width: arrowWidth,
+                      height: btnSize,
+                      iconSize: iconSize + 2,
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      child: Text(
+                        '$current / $total',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: iconColor,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                  ),
-                  _miniBtn(
-                    Icons.arrow_right_rounded,
-                    isGenerating || current >= total ? null : onNext,
-                    iconColor,
-                    width: arrowWidth,
-                    height: btnSize,
-                    iconSize: iconSize + 2,
-                  ),
-                ],
+                    _miniBtn(
+                      Icons.arrow_right_rounded,
+                      onNext,
+                      iconColor,
+                      width: arrowWidth,
+                      height: btnSize,
+                      iconSize: iconSize + 2,
+                    ),
+                  ],
+                ),
               ),
-            ),
-            SizedBox(width: gap),
-            _squareAction(
-              Icons.refresh_rounded,
-              isGenerating ? null : onRegenerate,
-              btnBgColor,
-              iconColor,
-              size: btnSize,
-              iconSize: iconSize,
-              borderColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
-            ),
-            SizedBox(width: gap),
-            _squareAction(
-              Icons.edit_outlined,
-              isGenerating ? null : onEdit,
-              btnBgColor,
-              iconColor,
-              size: btnSize,
-              iconSize: iconSize,
-              borderColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
-            ),
-          ],
-        ),
+              SizedBox(width: gap),
+              _squareAction(
+                Icons.refresh_rounded,
+                isGenerating ? null : onRegenerate,
+                btnBgColor,
+                iconColor,
+                size: btnSize,
+                iconSize: iconSize,
+                borderColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
+              ),
+              SizedBox(width: gap),
+              _squareAction(
+                Icons.edit_outlined,
+                isGenerating ? null : onEdit,
+                btnBgColor,
+                iconColor,
+                size: btnSize,
+                iconSize: iconSize,
+                borderColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
+              ),
+            ],
+          )
+        else
+          SizedBox.shrink(),
         Row(
           mainAxisSize: MainAxisSize.min,
           children: [

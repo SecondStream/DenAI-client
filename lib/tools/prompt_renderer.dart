@@ -101,6 +101,138 @@ class PromptRenderer {
     return cleanWhitespace(sb.toString());
   }
 
+  static String getNovelSystemContent({
+    required SettingsBase settings,
+    required Chat chat,
+    required Novel novel,
+    required NovelLocation currentLocation,
+    required String? summary,
+    required String lang,
+  }) {
+    final char = chat.char;
+    final bool isNarrator = char.type == CharType.novelNarrator;
+    final String charName = isNarrator ? 'Narrator' : char.name;
+    final String userName = chat.userCard?.name ?? 'User';
+
+    final sysData = char.type == CharType.system
+        ? (DefCharsData().data[lang]?[Consts.defaultChar])
+        : null;
+
+    String renderPromptW(String text) {
+      return renderPrompt(text, charName: charName, userName: userName);
+    }
+
+    final sb = StringBuffer();
+
+    sb.writeln('[YOUR ROLES & IDENTITY:');
+    if (isNarrator) {
+      sb.writeln(
+        'Role: Narrator & Game Master of the visual novel "${novel.title}". '
+        'Describe the environment, atmosphere, events, and reactions of the world to $userName\'s actions.',
+      );
+    } else {
+      final String trimmedAppearance = (sysData?.description ?? char.appearance).trim();
+      final String trimmedPersonality = (sysData?.personality ?? char.personality).trim();
+
+      sb.writeln('Name: $charName');
+      if (trimmedAppearance.isNotEmpty) {
+        sb.writeln('Description: ${renderPromptW(trimmedAppearance)}');
+      }
+      if (trimmedPersonality.isNotEmpty) {
+        sb.writeln('Personality: ${renderPromptW(trimmedPersonality)}');
+      }
+    }
+    sb.write(']');
+
+    if (chat.userCard != null) {
+      final String trimmedUserDesc = chat.userCard!.description.trim();
+      sb.writeln('\n\n[THE USER / YOUR INTERACTION PARTNER:');
+      sb.writeln('Name: $userName');
+      if (trimmedUserDesc.isNotEmpty) {
+        sb.writeln('Description/Bio: ${renderPromptW(trimmedUserDesc)}');
+      }
+      sb.write(']');
+    }
+
+    final String novelScenario = novel.scenario.trim();
+    if (novelScenario.isNotEmpty) {
+      sb.writeln('\n\n[WORLD / NOVEL SCENARIO (${novel.title}):');
+      sb.writeln(renderPromptW(novelScenario));
+      sb.write(']');
+    }
+
+    final String locDesc = currentLocation.description.trim();
+    final String locScenario = currentLocation.scenario.trim();
+    sb.writeln('\n\n[CURRENT LOCATION: ${currentLocation.title}');
+    if (locDesc.isNotEmpty) {
+      sb.writeln('Description: ${renderPromptW(locDesc)}');
+    }
+    if (locScenario.isNotEmpty) {
+      sb.writeln('Location Scenario/Context: ${renderPromptW(locScenario)}');
+    }
+    sb.write(']');
+
+    if (novel.locations.isNotEmpty) {
+      sb.writeln('\n\n[WORLD LOCATIONS & PUBLIC KNOWLEDGE:');
+      for (final loc in novel.locations) {
+        final pk = loc.publicKnowledge.trim();
+        if (pk.isNotEmpty) {
+          sb.writeln('- ${loc.title}: ${renderPromptW(pk)}');
+        } else {
+          sb.writeln('- ${loc.title}');
+        }
+      }
+      sb.write(']');
+    }
+
+    final String novelHidden = novel.hiddenPrompt.trim();
+    final String locHidden = currentLocation.hiddenPrompt.trim();
+    if (novelHidden.isNotEmpty || locHidden.isNotEmpty) {
+      sb.writeln('\n\n[SECRET INFO:');
+      sb.writeln(
+        '$charName must under no circumstances reveal this to $userName directly, '
+        'except under the conditions described below or if it becomes undeniable.',
+      );
+      if (novelHidden.isNotEmpty) {
+        sb.writeln(renderPromptW(novelHidden));
+      }
+      if (locHidden.isNotEmpty) {
+        sb.writeln(renderPromptW(locHidden));
+      }
+      sb.write(']');
+    }
+
+    final String trimmedSummary = summary?.trim() ?? '';
+    if (trimmedSummary.isNotEmpty) {
+      sb.writeln('\n\n[Context from past events (Memory):');
+      sb.writeln(trimmedSummary);
+      sb.write(']');
+    }
+
+    final instructionsParts = <String>[
+      if (novel.instructions.trim().isNotEmpty) renderPromptW(novel.instructions.trim()),
+      if (currentLocation.instructions.trim().isNotEmpty)
+        renderPromptW(currentLocation.instructions.trim()),
+      if (settings.globalSystemPrompt.trim().isNotEmpty)
+        renderPromptW(settings.globalSystemPrompt.trim()),
+    ];
+
+    if (instructionsParts.isNotEmpty) {
+      sb.writeln('\n\n[IMPORTANT SYSTEM INSTRUCTIONS & BEHAVIOR RULES:');
+      if (isNarrator) {
+        sb.writeln(
+          'Never speak directly to {{user}}. You may introduce and speak through minor NPCs '
+          '(e.g., staff, passersby) to liven up the scene, but keep them strictly bound to the current '
+          'location without turning them into main characters.',
+        );
+      }
+      sb.writeln(instructionsParts.join('\n'));
+      sb.write(']');
+    }
+
+    return cleanWhitespace(sb.toString());
+  }
+
   static String renderNames(String text, {required String charName, required String userName}) {
     return text
         .replaceAll("{{char}}", charName)

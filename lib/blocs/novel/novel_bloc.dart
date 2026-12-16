@@ -6,6 +6,7 @@ import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/blocs/model_download/model_download_cubit.dart';
 import 'package:den_ai/blocs/notify/notify_bloc.dart';
 import 'package:den_ai/clients/openai_client.dart';
+import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/extensions/chat_helper.dart';
 import 'package:den_ai/managers/lore_vector_storage.dart';
 import 'package:den_ai/models/models.dart';
@@ -13,8 +14,11 @@ import 'package:den_ai/repositories/characters_repository.dart';
 import 'package:den_ai/repositories/chats_repository.dart';
 import 'package:den_ai/repositories/novel_repository.dart';
 import 'package:den_ai/repositories/settings_repository.dart';
+import 'package:den_ai/services/chat_generation_service.dart';
 import 'package:den_ai/services/lore_search_service.dart';
 import 'package:den_ai/services/token_counter_service.dart';
+import 'package:den_ai/tools/file_tool.dart';
+import 'package:den_ai/tools/prompt_renderer.dart';
 import 'package:den_ai/tools/stt_tool.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -25,7 +29,7 @@ part 'novel_state.dart';
 class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
   static const String defUser = 'User';
   final NovelRepository _novelRepository;
-  // final ChatGenerationService _generationService;
+  final ChatGenerationService _generationService;
   final TokenCounterService _tokenCounterService;
   final LoreSearchService _loreSearchService;
   final LoreVectorStorage _loreVectorStorage;
@@ -55,11 +59,15 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
   LoreVectorStorage get loreVectorStorage => _loreVectorStorage;
   @override
   OpenAIClient get client => _client;
+  @override
+  ChatGenerationService get generationService => _generationService;
+  @override
+  NotifyBloc get notification => _notification;
 
   NovelBloc(
     this._novelRepository,
     this._client,
-    // this._generationService,
+    this._generationService,
     this._tokenCounterService,
     this._loreSearchService,
     this._loreVectorStorage,
@@ -71,15 +79,14 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     // this._download,
   ) : super(NovelInitialState()) {
     on<ShownNovelEvent>(_onShown);
-    // on<SendUserMessageEvent>(_onSendUserMessage);
-    // on<ReceivedAiTokenEvent>(_onReceivedAiToken);
-    // on<ReceivedAiTokenErrorEvent>(_onReceivedAiTokenError);
-    // on<RequestUserCardsForDialogEvent>(_onRequestUserCardsForDialog);
+    on<SendUserMessageEvent>(_onSendUserMessage);
+    on<ReceivedAiTokenEvent>(_onReceivedAiToken);
+    on<ReceivedAiTokenErrorEvent>(_onReceivedAiTokenError);
     // on<ChangeUserCardEvent>(_onChangeUserCard);
     // on<StartNewChatSessionEvent>(_onStartNewChatSession);
-    // on<SwitchMessageBranchEvent>(_onSwitchMessageBranch);
-    // on<RegenerateLastAiMessageEvent>(_onRegenerateMessage);
-    // on<EditMessageEvent>(_onEditMessage);
+    on<SwitchMessageBranchEvent>(_onSwitchMessageBranch);
+    on<RegenerateLastAiMessageEvent>(_onRegenerateMessage);
+    on<EditMessageEvent>(_onEditMessage);
     // on<DeleteMessageEvent>(_onDeleteMessage);
     // on<UpdateChatSummaryEvent>(_onUpdateChatSummary);
     // on<SelectImageEvent>(_onSelectImage);
@@ -89,13 +96,13 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     // on<ModelsDownloadedEvent>(_onModelsDownloadedEvent);
     // on<ChatTitleChangedEvent>(_onChatTitleChanged);
 
-    // _messageSubscription = _generationService.allMessagesStream.listen(
-    //   (message) => add(ReceivedAiTokenEvent(message)),
-    //   onError: (e, _) {
-    //     if (e is StreamMessageError) add(ReceivedAiTokenErrorEvent(e));
-    //   },
-    //   cancelOnError: false,
-    // );
+    _messageSubscription = _generationService.allMessagesStream.listen(
+      (message) => add(ReceivedAiTokenEvent(message)),
+      onError: (e, _) {
+        if (e is StreamMessageError) add(ReceivedAiTokenErrorEvent(e));
+      },
+      cancelOnError: false,
+    );
     //
     // _downloadSub = _download.stream.listen((downloadState) {
     //   if (downloadState is ModelDownloadLoadingState &&
@@ -175,16 +182,20 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
         ? getActiveMessages(chat.messages, char, session.userCard)
         : <MessageView>[];
 
+    final lockMessageId = messages.isNotEmpty ? messages.last.id : null;
+
     emit(
       NovelLoadSuccessState(
         chatId: chatId,
         char: char,
+        userCard: session.userCard,
         messages: messages,
         location: location,
         allLocations: session.novel.locations,
         voice: chat?.voice,
         soundFeatureAvailable: false,
         isAiTyping: false,
+        lockMessageId: lockMessageId
       ),
     );
   }
@@ -305,24 +316,24 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
   //   }
   // }
   //
-  // void _onEditMessage(EditMessageEvent event, Emitter<NovelState> emit) async {
-  //   if (state is! ChatLoadedState) return;
-  //   final currentState = state as ChatLoadedState;
-  //
-  //   try {
-  //     final updatedChat = await _repository.editMessage(event.messageId, event.newContent);
-  //     _stopIsEqualTTS(event.messageId);
-  //     emit(
-  //       currentState.copyWith(
-  //         messages: _getChatActiveMV(updatedChat.messages, updatedChat.char, updatedChat.userCard),
-  //       ),
-  //     );
-  //   } catch (e, st) {
-  //     _notification.add(ErrorOccurredEvent(type: ErrType.editMessage, error: e, stackTrace: st));
-  //     emit(currentState.copyWith());
-  //   }
-  // }
-  //
+  void _onEditMessage(EditMessageEvent event, Emitter<NovelState> emit) async {
+    if (state is! NovelLoadSuccessState) return;
+    final currentState = state as NovelLoadSuccessState;
+
+    try {
+      final updatedChat = await chatRepository.editMessage(event.messageId, event.newContent);
+      // _stopIsEqualTTS(event.messageId);
+      emit(
+        currentState.copyWith(
+          messages: getActiveMessages(updatedChat.messages, updatedChat.char, updatedChat.userCard),
+        ),
+      );
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.editMessage, error: e, stackTrace: st));
+      emit(currentState.copyWith());
+    }
+  }
+
   // void _onDeleteMessage(DeleteMessageEvent event, Emitter<NovelState> emit) async {
   //   if (state is! ChatLoadedState) return;
   //   final currentState = state as ChatLoadedState;
@@ -350,243 +361,171 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
   //   }
   // }
   //
-  // void _onRegenerateMessage(RegenerateLastAiMessageEvent event, Emitter<NovelState> emit) async {
-  //   if (state is! ChatLoadedState) return;
-  //   var currentState = state as ChatLoadedState;
-  //
-  //   if (currentState.chatId <= 0 || currentState.messages.isEmpty) return;
-  //
-  //   try {
-  //     final updatedMessages = List<Message>.from(currentState.messages);
-  //
-  //     updatedMessages.removeWhere((e) => e.id == event.messageId);
-  //     updatedMessages.add(
-  //       Message(
-  //         id: Consts.messageTmp,
-  //         role: MessageRole.assistant,
-  //         content: "",
-  //         createdAt: DateTime.now(),
-  //       ),
-  //     );
-  //
-  //     _stopIsEqualTTS(event.messageId);
-  //
-  //     emit(
-  //       currentState.copyWith(
-  //         messages: _getChatActiveMV(updatedMessages, currentState.char, currentState.userCard),
-  //         isAiTyping: true,
-  //       ),
-  //     );
-  //
-  //     await _regenerateMessage(
-  //       currentState.chatId,
-  //       event.messageId,
-  //       await _settingsRepository.getSettings(),
-  //       event.lang,
-  //       event.loreActive,
-  //     );
-  //   } catch (e, st) {
-  //     _notification.add(ErrorOccurredEvent(type: ErrType.regenerate, error: e, stackTrace: st));
-  //     emit(currentState.copyWith());
-  //   }
-  // }
-  //
-  // void _onSwitchMessageBranch(SwitchMessageBranchEvent event, Emitter<NovelState> emit) async {
-  //   if (state is! ChatLoadedState) return;
-  //   final currentState = state as ChatLoadedState;
-  //   try {
-  //     final Chat updatedChat = await _repository.switchMessageBranch(
-  //       event.messageId,
-  //       event.direction,
-  //     );
-  //
-  //     final messages = _getChatActiveMV(
-  //       updatedChat.messages,
-  //       updatedChat.char,
-  //       updatedChat.userCard,
-  //     );
-  //
-  //     _stopNotExitedTTS(messages);
-  //
-  //     emit(currentState.copyWith(messages: messages));
-  //   } catch (e, st) {
-  //     _notification.add(ErrorOccurredEvent(type: ErrType.switchMessage, error: e, stackTrace: st));
-  //     emit(currentState.copyWith());
-  //   }
-  // }
-  //
-  // void _onRequestUserCardsForDialog(
-  //   RequestUserCardsForDialogEvent event,
-  //   Emitter<NovelState> emit,
-  // ) async {
-  //   if (state is! ChatLoadedState) return;
-  //   final currentState = state as ChatLoadedState;
-  //   try {
-  //     var cards = await _userCardsRepository.getUserCards();
-  //     emit(currentState.copyWith(availableCards: cards));
-  //   } catch (e, st) {
-  //     _notification.add(ErrorOccurredEvent(type: ErrType.load, error: e, stackTrace: st));
-  //     emit(currentState.copyWith());
-  //   }
-  // }
-  //
-  // void _onSendUserMessage(SendUserMessageEvent event, Emitter<NovelState> emit) async {
-  //   if (state is! ChatLoadedState) return;
-  //   final currentState = state as ChatLoadedState;
-  //
-  //   final imageFile = currentState.selectedImageFile;
-  //   final updatedMessages = List<Message>.from(currentState.messages);
-  //   String localDisplayContent = event.text;
-  //   String? imagePath;
-  //   try {
-  //     if (imageFile != null) {
-  //       imagePath = await FileTool.saveAttachment(imageFile);
-  //
-  //       final String markdownTag = MessageTags.imgTemplate.replaceFirst(
-  //         MessageTags.urlMarker,
-  //         imagePath,
-  //       );
-  //
-  //       if (localDisplayContent.contains(MessageTags.img)) {
-  //         localDisplayContent = localDisplayContent.replaceFirst(MessageTags.img, markdownTag);
-  //       } else {
-  //         localDisplayContent = "$localDisplayContent\n$markdownTag";
-  //       }
-  //     }
-  //   } catch (e, st) {
-  //     _notification.add(ErrorOccurredEvent(type: ErrType.image, error: e, stackTrace: st));
-  //   }
-  //   try {
-  //     final userMessage = Message(
-  //       id: -1,
-  //       role: MessageRole.user,
-  //       content: localDisplayContent,
-  //       createdAt: DateTime.now(),
-  //       imagePath: imagePath,
-  //     );
-  //     updatedMessages.add(userMessage);
-  //
-  //     updatedMessages.add(
-  //       Message(
-  //         id: Consts.messageTmp,
-  //         role: MessageRole.assistant,
-  //         content: "",
-  //         createdAt: DateTime.now(),
-  //       ),
-  //     );
-  //
-  //     var updatedState = currentState.copyWith(
-  //       messages: _getChatActiveMV(updatedMessages, currentState.char, currentState.userCard),
-  //       isAiTyping: true,
-  //       selectedImageFile: null,
-  //       isResetImage: true,
-  //     );
-  //     emit(updatedState);
-  //
-  //     final settings = await _settingsRepository.getSettings();
-  //     var activeChatId = currentState.chatId;
-  //     if (activeChatId <= 0) {
-  //       final char = updatedState.char;
-  //       activeChatId = await _repository.createNewChat(
-  //         char.id,
-  //         updatedState.userCard?.id,
-  //         title: updatedState.title,
-  //         voice: updatedState.voice,
-  //         greeting: char.greeting.trim().isNotEmpty
-  //             ? _getTempGreeting(char, lang: event.lang).content
-  //             : '',
-  //         background: char.background,
-  //       );
-  //       updatedState = updatedState.copyWith(chatId: activeChatId);
-  //       emit(updatedState);
-  //     }
-  //
-  //     await _sendMessage(
-  //       activeChatId,
-  //       event.text,
-  //       settings,
-  //       event.lang,
-  //       event.loreActive,
-  //       imageFile,
-  //       imagePath: imagePath,
-  //     );
-  //   } catch (e, st) {
-  //     _notification.add(ErrorOccurredEvent(type: ErrType.sendMessage, error: e, stackTrace: st));
-  //     emit(NovelErrorState(ErrType.sendMessage, '', lastUserMessage: event.text));
-  //     emit(currentState.copyWith(isAiTyping: false, selectedImageFile: imageFile));
-  //   }
-  // }
-  //
-  // Future<void> _sendMessage(
-  //   int chatId,
-  //   String text,
-  //   SettingsBase settings,
-  //   String lang,
-  //   bool loreActive,
-  //   File? imageFile, {
-  //   String? imagePath,
-  // }) async {
-  //   var imageError = false;
-  //   try {
-  //     if (imageFile != null && imagePath != null) {
-  //       final model = await _settingsRepository.getActiveModel(ModelType.vision, settings);
-  //       final Uint8List imageBytes = await imageFile.readAsBytes();
-  //       final String base64Image = base64Encode(imageBytes);
-  //       final description = await _client.describeImage(
-  //         base64Image: base64Image,
-  //         prompt: DefaultSettings.describeImagePrompt,
-  //         model: model,
-  //       );
-  //
-  //       final imageDescription = '${MessageTags.imgXmlStart}$description${MessageTags.imgXmlEnd}';
-  //       if (text.contains(MessageTags.img)) {
-  //         text = text.replaceAll(MessageTags.img, imageDescription);
-  //       } else {
-  //         text += '\n$imageDescription';
-  //       }
-  //     }
-  //   } catch (e, st) {
-  //     _notification.add(ErrorOccurredEvent(type: ErrType.image, error: e, stackTrace: st));
-  //     imageError = true;
-  //   }
-  //
-  //   final userMessageId = await _repository.insertMessage(
-  //     chatId: chatId,
-  //     role: MessageRole.user,
-  //     content: text,
-  //     imagePath: imageError ? null : imagePath,
-  //   );
-  //   final chat = await _repository.getChatById(chatId);
-  //   final String? latestSummaryContent =
-  //       chat.summaries.isNotEmpty && chat.summaries.last.content.trim().isNotEmpty
-  //       ? chat.summaries.last.content.trim()
-  //       : null;
-  //   final systemContent = PromptRenderer.getSystemContent(
-  //     settings: settings,
-  //     chat: chat,
-  //     summary: latestSummaryContent,
-  //     lang: lang,
-  //   );
-  //
-  //   final messages = await _getMessages(chat, systemContent, settings, text, loreActive);
-  //   final model = await _settingsRepository.getActiveModel(ModelType.chat, settings);
-  //
-  //   unawaited(
-  //     _generationService.requestAiResponse(
-  //       chatId: chat.id,
-  //       charId: chat.char.id,
-  //       settings: settings,
-  //       model: model,
-  //       formattedMessages: messages,
-  //       isNew: true,
-  //       parentId: userMessageId,
-  //       lastActiveMsgId: null,
-  //       lastUserTextForError: text,
-  //       lastUserImageForError: imageError ? null : imageFile,
-  //       lang: lang,
-  //     ),
-  //   );
-  // }
+  void _onRegenerateMessage(RegenerateLastAiMessageEvent event, Emitter<NovelState> emit) async {
+    if (state is! NovelLoadSuccessState) return;
+    var currentState = state as NovelLoadSuccessState;
+
+    final chatId = currentState.chatId;
+    final char = currentState.char;
+    if (chatId == null || char == null || currentState.messages.isEmpty) {
+      return;
+    }
+
+    try {
+      final updatedMessages = List<Message>.from(currentState.messages);
+      final index = updatedMessages.indexWhere((e) => e.id == event.messageId);
+      final parentId = updatedMessages[index].parentId;
+      updatedMessages.removeAt(index);
+
+      updatedMessages.add(
+        Message(
+          id: Consts.messageTmp,
+          role: MessageRole.assistant,
+          content: "",
+          createdAt: DateTime.now(),
+          parentId: parentId,
+        ),
+      );
+
+      //_stopIsEqualTTS(event.messageId);
+
+      emit(
+        currentState.copyWith(
+          messages: getActiveMessages(updatedMessages, char, currentState.userCard),
+          isAiTyping: true,
+        ),
+      );
+
+      final settings = await settingsRepository.getSettings();
+      final novel = await _novelRepository.getNovelById(currentState.location.novelId);
+      if (novel == null) throw Exception('Novel not found');
+
+      await regenerateMessage(
+        chatId,
+        event.messageId,
+        settings,
+        event.lang,
+        (chat, summary) => PromptRenderer.getNovelSystemContent(
+          settings: settings,
+          chat: chat,
+          novel: novel,
+          currentLocation: currentState.location,
+          summary: summary,
+          lang: event.lang,
+        ),
+        () => event.loreActive ? [] : [],
+      );
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.regenerate, error: e, stackTrace: st));
+      emit(currentState.copyWith());
+    }
+  }
+
+  void _onSwitchMessageBranch(SwitchMessageBranchEvent event, Emitter<NovelState> emit) async {
+    if (state is! NovelLoadSuccessState) return;
+    final currentState = state as NovelLoadSuccessState;
+    try {
+      final Chat updatedChat = await chatRepository.switchMessageBranch(
+        event.messageId,
+        event.direction,
+      );
+
+      final messages = getActiveMessages(
+        updatedChat.messages,
+        updatedChat.char,
+        updatedChat.userCard,
+      );
+
+      //_stopNotExitedTTS(messages);
+
+      emit(currentState.copyWith(messages: messages));
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.switchMessage, error: e, stackTrace: st));
+      emit(currentState.copyWith());
+    }
+  }
+
+  void _onSendUserMessage(SendUserMessageEvent event, Emitter<NovelState> emit) async {
+    if (state is! NovelLoadSuccessState) return;
+    final currentState = state as NovelLoadSuccessState;
+    var activeChatId = currentState.chatId;
+    if (activeChatId == null) return;
+
+    final imageFile = currentState.selectedImageFile;
+    String localDisplayContent = event.text;
+    String? imagePath;
+    try {
+      if (imageFile != null) {
+        imagePath = await FileTool.saveAttachment(imageFile);
+
+        final String markdownTag = MessageTags.imgTemplate.replaceFirst(
+          MessageTags.urlMarker,
+          imagePath,
+        );
+
+        if (localDisplayContent.contains(MessageTags.img)) {
+          localDisplayContent = localDisplayContent.replaceFirst(MessageTags.img, markdownTag);
+        } else {
+          localDisplayContent = "$localDisplayContent\n$markdownTag";
+        }
+      }
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.image, error: e, stackTrace: st));
+    }
+    try {
+      final updatedMessages = currentState.messages;
+
+      updatedMessages.add(
+        MessageView.fromMessage(
+          Message(
+            id: Consts.messageTmp,
+            role: MessageRole.assistant,
+            content: "",
+            createdAt: DateTime.now(),
+          ),
+          currentState.char?.titleName ?? 'Narrator',
+          currentState.userCard?.titleName ?? 'User',
+          1,
+          1,
+        ),
+      );
+
+      var updatedState = currentState.copyWith(
+        messages: updatedMessages,
+        isAiTyping: true,
+        selectedImageFile: null,
+        isResetImage: true,
+      );
+      emit(updatedState);
+
+      final settings = await _settingsRepository.getSettings();
+
+      final novel = await _novelRepository.getNovelById(currentState.location.novelId);
+      if (novel == null) throw Exception('Novel not found');
+
+      await sendMessage(
+        activeChatId,
+        event.text,
+        settings,
+        event.lang,
+        (chat, summary) => PromptRenderer.getNovelSystemContent(
+          settings: settings,
+          chat: chat,
+          novel: novel,
+          currentLocation: currentState.location,
+          summary: summary,
+          lang: event.lang,
+        ),
+        () => event.loreActive ? [] : [],
+        imageFile,
+        imagePath,
+      );
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.sendMessage, error: e, stackTrace: st));
+      emit(NovelErrorState(ErrType.sendMessage, '', lastUserMessage: event.text));
+      emit(currentState.copyWith(isAiTyping: false, selectedImageFile: imageFile));
+    }
+  }
 
   // Future<Map<String, String>?> _getLoreMessage(
   //   Chat chat,
@@ -760,86 +699,84 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
   //
   //   return messageViews;
   // }
-  //
-  // void _onReceivedAiToken(ReceivedAiTokenEvent event, Emitter<NovelState> emit) async {
-  //   if (state is! ChatLoadedState) return;
-  //   final currentState = state as ChatLoadedState;
-  //   final message = event.message;
-  //
-  //   if (currentState.chatId != message.chatId) return;
-  //
-  //   if (message.status == MessageStatus.completed) {
-  //     try {
-  //       final chat = await _repository.getChatById(currentState.chatId);
-  //       _playTTS(message.messageId, message.token, chat.voice, true);
-  //       emit(
-  //         currentState.copyWith(
-  //           messages: _getChatActiveMV(chat.messages, chat.char, chat.userCard),
-  //           summary: chat.summaries.lastOrNull?.content ?? '',
-  //           isAiTyping: false,
-  //         ),
-  //       );
-  //     } catch (e, st) {
-  //       _notification.add(ErrorOccurredEvent(type: ErrType.loadChat, error: e, stackTrace: st));
-  //       emit(NovelErrorState(ErrType.loadChat, e));
-  //     }
-  //   } else {
-  //     final updatedMessages = List<Message>.from(currentState.messages);
-  //     final lastIndex = updatedMessages.length - 1;
-  //     final lastMessage = updatedMessages[lastIndex];
-  //     if (lastMessage.id == message.messageId) {
-  //       updatedMessages[lastIndex] = lastMessage.copyWith(
-  //         content: message.token,
-  //         modelName: message.model,
-  //       );
-  //     } else {
-  //       updatedMessages.add(
-  //         Message(
-  //           id: message.messageId,
-  //           role: MessageRole.assistant,
-  //           content: message.token,
-  //           createdAt: DateTime.now(),
-  //           modelName: message.model,
-  //         ),
-  //       );
-  //     }
-  //     _playTTS(message.messageId, message.token, currentState.voice, false);
-  //     emit(
-  //       currentState.copyWith(
-  //         messages: _getChatActiveMV(updatedMessages, currentState.char, currentState.userCard),
-  //         isAiTyping: true,
-  //       ),
-  //     );
-  //   }
-  // }
-  //
-  // void _onReceivedAiTokenError(ReceivedAiTokenErrorEvent event, Emitter<NovelState> emit) async {
-  //   if (state is! ChatLoadedState) return;
-  //   final currentState = state as ChatLoadedState;
-  //   final error = event.error;
-  //   if (currentState.chatId != error.chatId) return;
-  //
-  //   emit(NovelErrorState(ErrType.sendMessage, '', lastUserMessage: error.lastUserMessage));
-  //   _notification.add(ErrorOccurredEvent(type: ErrType.sendMessage, error: event.error));
-  //
-  //   final player = _ttsPlayerService;
-  //   if (player != null) player.stop(); //just in case)
-  //
-  //   try {
-  //     final chat = await _repository.getChatById(currentState.chatId);
-  //     emit(
-  //       currentState.copyWith(
-  //         messages: _getChatActiveMV(chat.messages, chat.char, chat.userCard),
-  //         isAiTyping: false,
-  //         selectedImageFile: error.imageFile,
-  //         summary: chat.summaries.lastOrNull?.content ?? '',
-  //       ),
-  //     );
-  //   } catch (e, st) {
-  //     _notification.add(ErrorOccurredEvent(type: ErrType.loadChat, error: e, stackTrace: st));
-  //     emit(NovelErrorState(ErrType.loadChat, e));
-  //   }
-  // }
+
+  void _onReceivedAiToken(ReceivedAiTokenEvent event, Emitter<NovelState> emit) async {
+    if (state is! NovelLoadSuccessState) return;
+    final currentState = state as NovelLoadSuccessState;
+    final message = event.message;
+
+    if (currentState.chatId != message.chatId || currentState.char == null) return;
+
+    if (message.status == MessageStatus.completed) {
+      try {
+        final chat = await _chatRepository.getChatById(currentState.chatId!);
+        //_playTTS(message.messageId, message.token, chat.voice, true);
+        emit(
+          currentState.copyWith(
+            messages: getActiveMessages(chat.messages, chat.char, chat.userCard),
+            isAiTyping: false,
+          ),
+        );
+      } catch (e, st) {
+        _notification.add(ErrorOccurredEvent(type: ErrType.loadChat, error: e, stackTrace: st));
+        emit(NovelErrorState(ErrType.loadChat, e));
+      }
+    } else {
+      final updatedMessages = List<Message>.from(currentState.messages);
+      final lastIndex = updatedMessages.length - 1;
+      final lastMessage = updatedMessages[lastIndex];
+      if (lastMessage.id == message.messageId) {
+        updatedMessages[lastIndex] = lastMessage.copyWith(
+          content: message.token,
+          modelName: message.model,
+        );
+      } else {
+        updatedMessages.add(
+          Message(
+            id: message.messageId,
+            role: MessageRole.assistant,
+            content: message.token,
+            createdAt: DateTime.now(),
+            modelName: message.model,
+          ),
+        );
+      }
+      //_playTTS(message.messageId, message.token, currentState.voice, false);
+      emit(
+        currentState.copyWith(
+          messages: getActiveMessages(updatedMessages, currentState.char!, currentState.userCard),
+          isAiTyping: true,
+        ),
+      );
+    }
+  }
+
+  void _onReceivedAiTokenError(ReceivedAiTokenErrorEvent event, Emitter<NovelState> emit) async {
+    if (state is! NovelLoadSuccessState) return;
+    final currentState = state as NovelLoadSuccessState;
+    final error = event.error;
+    if (currentState.chatId != error.chatId) return;
+
+    emit(NovelErrorState(ErrType.sendMessage, '', lastUserMessage: error.lastUserMessage));
+    _notification.add(ErrorOccurredEvent(type: ErrType.sendMessage, error: event.error));
+
+    //final player = _ttsPlayerService;
+    //if (player != null) player.stop(); //just in case)
+
+    try {
+      final chat = await chatRepository.getChatById(currentState.chatId!);
+      emit(
+        currentState.copyWith(
+          messages: getActiveMessages(chat.messages, chat.char, chat.userCard),
+          isAiTyping: false,
+          selectedImageFile: error.imageFile,
+        ),
+      );
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.loadChat, error: e, stackTrace: st));
+      emit(NovelErrorState(ErrType.loadChat, e));
+    }
+  }
   //
   // void _onChangeUserCard(ChangeUserCardEvent event, Emitter<NovelState> emit) async {
   //   if (state is! ChatLoadedState) return;

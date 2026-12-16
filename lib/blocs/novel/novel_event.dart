@@ -39,10 +39,6 @@ class ReceivedAiTokenErrorEvent extends NovelEvent {
   ReceivedAiTokenErrorEvent(this.error);
 }
 
-class RequestUserCardsForDialogEvent extends NovelEvent {
-  RequestUserCardsForDialogEvent();
-}
-
 class ChangeUserCardEvent extends NovelEvent {
   final int cardId;
   final String lang;

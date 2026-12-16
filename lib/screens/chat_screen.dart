@@ -400,7 +400,7 @@ class _ChatScreenState extends State<ChatScreen> {
     bool isDesktop = true,
   }) {
     late Widget messageWidget;
-    final isRegeneratinonActive =
+    final isRegenerationActive =
         status.chatAvailable &&
         !isTyping &&
         isLastMessage &&
@@ -426,14 +426,14 @@ class _ChatScreenState extends State<ChatScreen> {
             ? null
             : (_) => _showEditMessageDialog(context, loc, message, isDesktop),
 
-        onSwitchMessage: isRegeneratinonActive
+        onSwitchMessage: isRegenerationActive
             ? (messageId, direction) {
                 context.read<ChatBloc>().add(
                   SwitchMessageBranchEvent(messageId: messageId, direction: direction),
                 );
               }
             : null,
-        onRegenerateMessage: isRegeneratinonActive
+        onRegenerateMessage: isRegenerationActive
             ? (messageId) {
                 context.read<ChatBloc>().add(
                   RegenerateLastAiMessageEvent(
