@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:isolate';
 
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/logger.dart';
@@ -8,12 +9,12 @@ import 'package:den_ai/models/models.dart';
 import 'package:intl/intl.dart';
 
 class PromptRenderer {
-  static String getSystemContent({
+  static Future<String> getSystemContent({
     required SettingsBase settings,
     required Chat chat,
     required String? summary,
     required String lang,
-  }) {
+  }) async {
     final char = chat.char;
     final String charName = char.name;
     final String userName = chat.userCard?.name ?? "User";
@@ -22,7 +23,7 @@ class PromptRenderer {
         ? (DefCharsData().data[lang]?[Consts.defaultChar])
         : null;
 
-    String renderPromptW(String text) {
+    Future<String> renderPromptW(String text) async {
       return renderPrompt(text, charName: charName, userName: userName);
     }
 
@@ -33,10 +34,10 @@ class PromptRenderer {
     final String trimmedSummary = summary?.trim() ?? "";
 
     String instructions =
-        sysData?.instructions ?? (char.prompt.trim().isNotEmpty ? renderPromptW(char.prompt) : "");
+        sysData?.instructions ?? (char.prompt.trim().isNotEmpty ? await renderPromptW(char.prompt) : "");
     if (settings.globalSystemPrompt.trim().isNotEmpty) {
       if (instructions.isNotEmpty) instructions += "\n";
-      instructions += renderPromptW(settings.globalSystemPrompt);
+      instructions += await renderPromptW(settings.globalSystemPrompt);
     }
 
     StringBuffer sb = StringBuffer();
@@ -44,10 +45,10 @@ class PromptRenderer {
     sb.writeln('[YOUR ROLES & IDENTITY:');
     sb.writeln('Name: $charName');
     if (trimmedAppearance.isNotEmpty) {
-      sb.writeln('Description: ${renderPromptW(trimmedAppearance)}');
+      sb.writeln('Description: ${await renderPromptW(trimmedAppearance)}');
     }
     if (trimmedPersonality.isNotEmpty) {
-      sb.writeln('Personality: ${renderPromptW(trimmedPersonality)}');
+      sb.writeln('Personality: ${await renderPromptW(trimmedPersonality)}');
     }
     sb.write(']');
 
@@ -56,14 +57,14 @@ class PromptRenderer {
       sb.writeln('\n\n[THE USER / YOUR INTERACTION PARTNER:');
       sb.writeln('Name: $userName');
       if (trimmedUserDesc.isNotEmpty) {
-        sb.writeln('Description/Bio: ${renderPromptW(trimmedUserDesc)}');
+        sb.writeln('Description/Bio: ${await renderPromptW(trimmedUserDesc)}');
       }
       sb.write(']');
     }
 
     if (trimmedScenario.isNotEmpty) {
       sb.writeln('\n\n[Scenario/Context:');
-      sb.writeln(renderPromptW(trimmedScenario));
+      sb.writeln(await renderPromptW(trimmedScenario));
       sb.write(']');
     }
 
@@ -72,7 +73,7 @@ class PromptRenderer {
       sb.writeln(
         '$charName must under no circumstances tell $userName about this, except under the conditions described below or if it becomes undeniable.',
       );
-      sb.writeln(renderPromptW(trimmedHiddenPrompt));
+      sb.writeln(await renderPromptW(trimmedHiddenPrompt));
       sb.write(']');
     }
 
@@ -98,10 +99,10 @@ class PromptRenderer {
       sb.write(']');
     }
 
-    return cleanWhitespace(sb.toString());
+    return Isolate.run(() => cleanWhitespace(sb.toString()));
   }
 
-  static String getNovelSystemContent({
+  static Future<String> getNovelSystemContent({
     required SettingsBase settings,
     required Chat chat,
     required Novel novel,
@@ -109,7 +110,7 @@ class PromptRenderer {
     required String? summary,
     required String lang,
     required String rumors,
-  }) {
+  }) async {
     final char = chat.char;
     final bool isNarrator = char.type == CharType.novelNarrator;
     final String charName = isNarrator ? 'Narrator' : char.name;
@@ -119,7 +120,7 @@ class PromptRenderer {
         ? (DefCharsData().data[lang]?[Consts.defaultChar])
         : null;
 
-    String renderPromptW(String text) {
+    Future<String> renderPromptW(String text) async {
       return renderPrompt(text, charName: charName, userName: userName);
     }
 
@@ -137,10 +138,10 @@ class PromptRenderer {
 
       sb.writeln('Name: $charName');
       if (trimmedAppearance.isNotEmpty) {
-        sb.writeln('Description: ${renderPromptW(trimmedAppearance)}');
+        sb.writeln('Description: ${await renderPromptW(trimmedAppearance)}');
       }
       if (trimmedPersonality.isNotEmpty) {
-        sb.writeln('Personality: ${renderPromptW(trimmedPersonality)}');
+        sb.writeln('Personality: ${await renderPromptW(trimmedPersonality)}');
       }
     }
     sb.write(']');
@@ -150,7 +151,7 @@ class PromptRenderer {
       sb.writeln('\n\n[THE USER / YOUR INTERACTION PARTNER:');
       sb.writeln('Name: $userName');
       if (trimmedUserDesc.isNotEmpty) {
-        sb.writeln('Description/Bio: ${renderPromptW(trimmedUserDesc)}');
+        sb.writeln('Description/Bio: ${await renderPromptW(trimmedUserDesc)}');
       }
       sb.write(']');
     }
@@ -158,7 +159,7 @@ class PromptRenderer {
     final String novelScenario = novel.scenario.trim();
     if (novelScenario.isNotEmpty) {
       sb.writeln('\n\n[WORLD / NOVEL SCENARIO (${novel.title}):');
-      sb.writeln(renderPromptW(novelScenario));
+      sb.writeln(await renderPromptW(novelScenario));
       sb.write(']');
     }
 
@@ -166,10 +167,10 @@ class PromptRenderer {
     final String locScenario = currentLocation.scenario.trim();
     sb.writeln('\n\n[CURRENT LOCATION: ${currentLocation.title}');
     if (locDesc.isNotEmpty) {
-      sb.writeln('Description: ${renderPromptW(locDesc)}');
+      sb.writeln('Description: ${await renderPromptW(locDesc)}');
     }
     if (locScenario.isNotEmpty) {
-      sb.writeln('Location Scenario/Context: ${renderPromptW(locScenario)}');
+      sb.writeln('Location Scenario/Context: ${await renderPromptW(locScenario)}');
     }
     sb.write(']');
 
@@ -178,7 +179,7 @@ class PromptRenderer {
       for (final loc in novel.locations) {
         final pk = loc.publicKnowledge.trim();
         if (pk.isNotEmpty) {
-          sb.writeln('- ${loc.title}: ${renderPromptW(pk)}');
+          sb.writeln('- ${loc.title}: ${await renderPromptW(pk)}');
         } else {
           sb.writeln('- ${loc.title}');
         }
@@ -188,7 +189,7 @@ class PromptRenderer {
 
     if (rumors.isNotEmpty) {
       sb.writeln('\n\n[CURRENT WORLD RUMORS & PUBLIC NEWS:');
-      sb.writeln(renderPromptW(rumors));
+      sb.writeln(await renderPromptW(rumors));
       sb.write(']');
     }
 
@@ -201,10 +202,10 @@ class PromptRenderer {
         'except under the conditions described below or if it becomes undeniable.',
       );
       if (novelHidden.isNotEmpty) {
-        sb.writeln(renderPromptW(novelHidden));
+        sb.writeln(await renderPromptW(novelHidden));
       }
       if (locHidden.isNotEmpty) {
-        sb.writeln(renderPromptW(locHidden));
+        sb.writeln(await renderPromptW(locHidden));
       }
       sb.write(']');
     }
@@ -217,11 +218,11 @@ class PromptRenderer {
     }
 
     final instructionsParts = <String>[
-      if (novel.instructions.trim().isNotEmpty) renderPromptW(novel.instructions.trim()),
+      if (novel.instructions.trim().isNotEmpty) await renderPromptW(novel.instructions.trim()),
       if (currentLocation.instructions.trim().isNotEmpty)
-        renderPromptW(currentLocation.instructions.trim()),
+        await renderPromptW(currentLocation.instructions.trim()),
       if (settings.globalSystemPrompt.trim().isNotEmpty)
-        renderPromptW(settings.globalSystemPrompt.trim()),
+        await renderPromptW(settings.globalSystemPrompt.trim()),
     ];
 
     if (instructionsParts.isNotEmpty) {
@@ -237,7 +238,7 @@ class PromptRenderer {
       sb.write(']');
     }
 
-    return cleanWhitespace(sb.toString());
+    return Isolate.run(() => cleanWhitespace(sb.toString()));
   }
 
   static String renderNames(String text, {required String charName, required String userName}) {
@@ -274,10 +275,10 @@ class PromptRenderer {
     return renderNames(cleanText, charName: charName, userName: userName);
   }
 
-  static String renderPrompt(String text, {required String charName, required String userName}) {
+  static Future<String> renderPrompt(String text, {required String charName, required String userName}) async {
     if (text.isEmpty) return "";
-    final processedText = renderMessage(text, charName: charName, userName: userName);
-    return fixBrackets(processedText);
+    final processedText = await Isolate.run(() => renderMessage(text, charName: charName, userName: userName));
+    return Isolate.run(() => fixBrackets(processedText));
   }
 
   static String fixBrackets(String text) {

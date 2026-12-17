@@ -6,8 +6,9 @@ class ModelsDownloadedEvent extends NovelEvent {}
 
 class ShownNovelEvent extends NovelEvent {
   final int sessionId;
+  final String lang;
 
-  ShownNovelEvent(this.sessionId);
+  ShownNovelEvent(this.sessionId, this.lang);
 }
 
 class RecordedUserMessageEvent extends NovelEvent {

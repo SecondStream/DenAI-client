@@ -162,7 +162,7 @@ mixin ChatHelper {
     String text,
     SettingsBase settings,
     String lang,
-    String Function(Chat chat, String? latestSummary) buildSystemContent,
+      Future<String> Function(Chat chat, String? latestSummary) buildSystemContent,
     List<Lorebook> Function() resolveLorebooks,
     File? imageFile,
     String? imagePath,
@@ -204,7 +204,7 @@ mixin ChatHelper {
         ? chat.summaries.last.content.trim()
         : null;
 
-    final systemContent = buildSystemContent(chat, latestSummaryContent);
+    final systemContent = await buildSystemContent(chat, latestSummaryContent);
     final lorebooks = resolveLorebooks();
 
     final messages = await getMessages(chat, systemContent, settings, text, lorebooks);
@@ -232,7 +232,7 @@ mixin ChatHelper {
       int messageId,
       SettingsBase settings,
       String lang,
-      String Function(Chat chat, String? latestSummary) buildSystemContent,
+      Future<String> Function(Chat chat, String? latestSummary) buildSystemContent,
       List<Lorebook> Function() resolveLorebooks,
       ) async {
     await chatRepository.updateMessageActivity(messageId, false);
@@ -242,7 +242,7 @@ mixin ChatHelper {
     chat.summaries.isNotEmpty && chat.summaries.last.content.trim().isNotEmpty
         ? chat.summaries.last.content.trim()
         : null;
-    final systemContent = buildSystemContent(chat, latestSummaryContent);
+    final systemContent = await buildSystemContent(chat, latestSummaryContent);
 
     final userMessageText = message.parentId != null
         ? chat.messages.firstWhere((e) => e.id == message.parentId!).content

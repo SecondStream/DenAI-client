@@ -44,6 +44,8 @@ class _NovelScreenState extends State<NovelScreen> {
     super.dispose();
   }
 
+  String? sprite;
+
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalization.of(context);
@@ -60,7 +62,7 @@ class _NovelScreenState extends State<NovelScreen> {
         GetIt.instance.get(),
         GetIt.instance.get(),
         context.notifyBloc,
-      )..add(ShownNovelEvent(widget.sessionId)),
+      )..add(ShownNovelEvent(widget.sessionId, loc.locale.languageCode)),
       child: BlocConsumer<NovelBloc, NovelState>(
         listener: (context, state) {
           if (state is NovelErrorState) context.pop();
@@ -84,10 +86,8 @@ class _NovelScreenState extends State<NovelScreen> {
                 message.parentId != null &&
                 message.parentId! > 0;
 
-            ImageProvider? characterSprite;
             if (state.char != null) {
-              final sprite = null;//'assets/images/lynx_sprite.webp'; // tmp
-              if (sprite != null) characterSprite = AssetImage(sprite);
+              sprite = 'assets/images/lynx_sprite.webp'; // tmp
             }
 
             return AppScaffold(
@@ -131,7 +131,7 @@ class _NovelScreenState extends State<NovelScreen> {
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final isShowAvatar =
-                        characterSprite == null &&
+                        sprite == null &&
                         char != null &&
                         char.type != CharType.novelNarrator;
                     final hudHeight = isDesktop
@@ -146,7 +146,7 @@ class _NovelScreenState extends State<NovelScreen> {
                         // if (locationBg != null)
                         //   Image(image: locationBg, fit: BoxFit.cover, gaplessPlayback: true),
 
-                        if (characterSprite != null)
+                        if (sprite != null)
                           Positioned(
                             left: 0,
                             right: 0,
@@ -156,11 +156,29 @@ class _NovelScreenState extends State<NovelScreen> {
                               child: OverflowBox(
                                 maxWidth: double.infinity,
                                 alignment: Alignment.bottomCenter,
-                                child: Image(
-                                  image: characterSprite,
-                                  fit: BoxFit.fitHeight,
-                                  alignment: Alignment.bottomCenter,
-                                  gaplessPlayback: true,
+                                child: TweenAnimationBuilder<double>(
+                                  tween: Tween<double>(
+                                    end: message != null && message.role != MessageRole.assistant
+                                        ? 0.45
+                                        : 0.0,
+                                  ),
+                                  duration: const Duration(milliseconds: 250),
+                                  curve: Curves.easeInOut,
+                                  builder: (context, alpha, child) {
+                                    return ColorFiltered(
+                                      colorFilter: ColorFilter.mode(
+                                        Colors.black.withValues(alpha: alpha),
+                                        BlendMode.srcATop,
+                                      ),
+                                      child: child,
+                                    );
+                                  },
+                                  child: Image(
+                                    image: AssetImage(sprite!),
+                                    fit: BoxFit.fitHeight,
+                                    alignment: Alignment.bottomCenter,
+                                    gaplessPlayback: true,
+                                  ),
                                 ),
                               ),
                             ),
@@ -307,7 +325,15 @@ class _NovelScreenState extends State<NovelScreen> {
     }
 
     if (context.mounted) {
-      context.read<NovelBloc>().add(MoveToLocationEvent(targetLocationId: target.id, isInviteChar:  inviteChar, lang: loc.locale.languageCode, getMoveToMessage: loc.getMoveToMessage, getReturnToMessage: loc.getReturnToMessage));
+      context.read<NovelBloc>().add(
+        MoveToLocationEvent(
+          targetLocationId: target.id,
+          isInviteChar: inviteChar,
+          lang: loc.locale.languageCode,
+          getMoveToMessage: loc.getMoveToMessage,
+          getReturnToMessage: loc.getReturnToMessage,
+        ),
+      );
     }
   }
 

@@ -135,10 +135,10 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
       final locationId = session.currentLocationId ?? (session.novel.locations.firstOrNull?.id);
       if (locationId == null) throw Exception('Not locations');
 
-      await _enterLocation(session.invitedCharId, session, locationId, emit);
+      await _enterLocation(session.invitedCharId, session, locationId, event.lang, emit);
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.load, error: e, stackTrace: st));
-      emit(NovelErrorState(ErrType.load, 'Character not found'));
+      emit(NovelErrorState(ErrType.loadChat, e));
     }
   }
 
@@ -146,9 +146,8 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     int? invitedCharId,
     NovelSession session,
     int locationId,
+      String lang,
     Emitter<NovelState> emit, {
-    SettingsBase? settings,
-    String? lang,
     String? transitionNote,
     String? carriedSummary,
     String? lastAssistantText,
@@ -200,69 +199,78 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
 
     var lockMessageId = messages.isNotEmpty ? messages.last.id : null;
     var isAiTyping = false;
+    final settings = await _settingsRepository.getSettings();
 
-    if (transitionNote != null && settings != null && chat != null) {
-      final noteId = await _chatRepository.insertMessage(
-        chatId: chat.id,
-        role: MessageRole.application,
-        content: transitionNote,
-      );
-      lockMessageId = noteId;
+    if (messages.isNotEmpty && messages.last.role == MessageRole.application) {
+      transitionNote = messages.last.content;
+    }
 
-      messages.add(
-        Message(
-          id: Consts.messageTmp,
-          role: MessageRole.assistant,
-          content: "",
-          createdAt: DateTime.now(),
-          parentId: noteId,
-        ),
-      );
-
-      final summary = carriedSummary?.trim() ?? '';
-      final systemContent = PromptRenderer.getNovelSystemContent(
-        settings: settings,
-        chat: chat,
-        novel: session.novel,
-        currentLocation: location,
-        summary: summary.isNotEmpty ? summary : null,
-        lang: lang ?? 'en',
-        rumors: session.rumors.trim(),
-      );
-
-      final formattedMessages = <Map<String, String>>[
-        {'role': 'system', 'content': systemContent},
-        if (lastAssistantText != null && lastAssistantText.trim().isNotEmpty)
-          {
-            'role': 'assistant',
-            'content': PromptRenderer.renderMessage(
-              lastAssistantText,
-              charName: chat.char.name,
-              userName: session.userCard?.name ?? 'User',
-            ),
-          },
-        {'role': 'user', 'content': transitionNote},
-      ];
-
-      if (summary.isNotEmpty) {
-        await _chatRepository.addSummary(chat.id, noteId, summary);
-      }
-
-      isAiTyping = true;
-      final chatModel = await _settingsRepository.getActiveModel(ModelType.chat, settings);
-      unawaited(
-        _generationService.requestAiResponse(
+    if (transitionNote != null && chat != null) {
+      try {
+        final noteId = await _chatRepository.insertMessage(
           chatId: chat.id,
-          charId: chat.char.id,
+          role: MessageRole.application,
+          content: transitionNote,
+        );
+        lockMessageId = noteId;
+
+        messages.add(
+          Message(
+            id: Consts.messageTmp,
+            role: MessageRole.assistant,
+            content: "",
+            createdAt: DateTime.now(),
+            parentId: noteId,
+          ),
+        );
+
+        final summary = carriedSummary?.trim() ?? '';
+        final systemContent = await PromptRenderer.getNovelSystemContent(
           settings: settings,
-          model: chatModel,
-          formattedMessages: formattedMessages,
-          isNew: true,
-          parentId: noteId,
-          lastActiveMsgId: null,
-          lang: lang ?? 'en',
-        ),
-      );
+          chat: chat,
+          novel: session.novel,
+          currentLocation: location,
+          summary: summary.isNotEmpty ? summary : null,
+          lang: lang,
+          rumors: session.rumors.trim(),
+        );
+
+        final formattedMessages = <Map<String, String>>[
+          {'role': 'system', 'content': systemContent},
+          if (lastAssistantText != null && lastAssistantText.trim().isNotEmpty)
+            {
+              'role': 'assistant',
+              'content': PromptRenderer.renderMessage(
+                lastAssistantText,
+                charName: chat.char.name,
+                userName: session.userCard?.name ?? 'User',
+              ),
+            },
+          {'role': 'user', 'content': transitionNote},
+        ];
+
+        if (summary.isNotEmpty) {
+          await _chatRepository.addSummary(chat.id, noteId, summary);
+        }
+
+        isAiTyping = true;
+        final chatModel = await _settingsRepository.getActiveModel(ModelType.chat, settings);
+        unawaited(
+          _generationService.requestAiResponse(
+            chatId: chat.id,
+            charId: chat.char.id,
+            settings: settings,
+            model: chatModel,
+            formattedMessages: formattedMessages,
+            isNew: true,
+            parentId: noteId,
+            lastActiveMsgId: null,
+            lang: lang,
+          ),
+        );
+      } catch (e, st) {
+        AppLogger.error('Add char transition error', error: e, stackTrace: st);
+      }
     }
 
     emit(
@@ -289,138 +297,131 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     final currentState = state as NovelLoadSuccessState;
     if (currentState.isAiTyping) return;
 
-    final targetLocation = await _novelRepository.getLocationById(event.targetLocationId);
-    if (targetLocation == null) return;
+    try {
+      final targetLocation = await _novelRepository.getLocationById(event.targetLocationId);
+      if (targetLocation == null) throw Exception('Target location not found');
 
-    final currentChar = currentState.char;
-    final isNarrator = currentChar == null || currentChar.type == CharType.novelNarrator;
-    final isHomeLocation = !isNarrator && currentState.location.character?.id == currentChar.id;
+      final currentChar = currentState.char;
+      final isNarrator = currentChar == null || currentChar.type == CharType.novelNarrator;
+      final isHomeLocation = !isNarrator && currentState.location.character?.id == currentChar.id;
 
-    final isInvitedChar = !isNarrator && !isHomeLocation;
-    final bool takingCharAlong = event.isInviteChar && isHomeLocation;
+      final isInvitedChar = !isNarrator && !isHomeLocation;
+      final bool takingCharAlong = event.isInviteChar && isHomeLocation;
 
-    final settings = await _settingsRepository.getSettings();
-    final userName = currentState.userCard?.name ?? 'User';
+      final settings = await _settingsRepository.getSettings();
+      final userName = currentState.userCard?.name ?? 'User';
 
-    String? carriedSummary;
-    String? lastAssistantText;
-    String? transitionNote;
+      String? carriedSummary;
+      String? lastAssistantText;
+      String? transitionNote;
 
-    final session = await _novelRepository.getSessionById(currentState.sessionId);
-    if (session == null) throw Exception('Session not found');
+      final session = await _novelRepository.getSessionById(currentState.sessionId);
+      if (session == null) throw Exception('Session not found');
 
-    if (currentState.chatId != null) {
-      final oldChat = await _chatRepository.getChatById(currentState.chatId!);
-      final hasNewMessages =
-          (oldChat.messages.lastOrNull?.id ?? 0) > (currentState.lockMessageId ?? 0);
+      if (currentState.chatId != null) {
+        final oldChat = await _chatRepository.getChatById(currentState.chatId!);
+        final hasNewMessages =
+            (oldChat.messages.lastOrNull?.id ?? 0) > (currentState.lockMessageId ?? 0);
 
-      if (currentState.location.isPublic && hasNewMessages) {
-        _runBackgroundRumors(
-          session: session,
-          location: currentState.location,
-          allMessages: List.of(oldChat.messages),
-          afterMessageId: currentState.lockMessageId ?? 0,
-          charName: oldChat.char.name,
-          userName: oldChat.userCard?.name ?? 'User',
-          settings: settings,
-        );
-      }
-
-      if (takingCharAlong || isInvitedChar) {
-        lastAssistantText = oldChat.messages
-            .where((m) => m.isActive && m.role == MessageRole.assistant)
-            .lastOrNull
-            ?.content;
-
-        carriedSummary = await _summarizeChat(oldChat, settings);
-
-        if (takingCharAlong) {
-          transitionNote = event.getMoveToMessage(userName, currentChar.name, targetLocation.title);
-        } else if (isInvitedChar) {
-          final homeLocation = currentState.allLocations
-              .where((l) => l.character?.id == currentChar.id)
-              .firstOrNull;
-
-          final returnNote = event.getReturnToMessage(
-            userName,
-            currentChar.name,
-            homeLocation?.title ?? '',
+        if (currentState.location.isPublic && hasNewMessages) {
+          _runBackgroundRumors(
+            session: session,
+            location: currentState.location,
+            allMessages: List.of(oldChat.messages),
+            afterMessageId: currentState.lockMessageId ?? 0,
+            charName: oldChat.char.name,
+            userName: oldChat.userCard?.name ?? 'User',
+            settings: settings,
           );
+        }
 
-          if (targetLocation.id == homeLocation?.id) {
-            transitionNote = returnNote;
-          } else {
-            if (homeLocation != null) {
-              await _saveReturnToHomeChat(
-                sessionId: session.id,
-                homeLocationId: homeLocation.id,
-                charId: currentChar.id,
-                noteText: returnNote,
-                summary: carriedSummary,
-              );
+        if (takingCharAlong || isInvitedChar) {
+          lastAssistantText = oldChat.messages
+              .where((m) => m.isActive && m.role == MessageRole.assistant)
+              .lastOrNull
+              ?.content;
+
+          carriedSummary = await _summarizeChat(oldChat, settings);
+
+          if (takingCharAlong) {
+            transitionNote = event.getMoveToMessage(
+              userName,
+              currentChar.name,
+              targetLocation.title,
+            );
+          } else if (isInvitedChar) {
+            final homeLocation = currentState.allLocations
+                .where((l) => l.character?.id == currentChar.id)
+                .firstOrNull;
+
+            final returnNote = event.getReturnToMessage(
+              userName,
+              currentChar.name,
+              homeLocation?.title ?? '',
+            );
+
+            if (targetLocation.id == homeLocation?.id) {
+              transitionNote = returnNote;
+            } else {
+              if (homeLocation != null) {
+                await _saveReturnToHomeChat(
+                  sessionId: session.id,
+                  homeLocationId: homeLocation.id,
+                  charId: currentChar.id,
+                  noteText: returnNote,
+                  summary: carriedSummary,
+                );
+              }
+              transitionNote = null;
+              carriedSummary = null;
+              lastAssistantText = null;
             }
-            transitionNote = null;
-            carriedSummary = null;
-            lastAssistantText = null;
-          }
 
-          await _chatRepository.deleteChat(oldChat.id);
+            await _chatRepository.deleteChat(oldChat.id);
+          }
         }
       }
-    }
 
-    await _enterLocation(
-      takingCharAlong ? currentChar.id : null,
-      session,
-      targetLocation.id,
-      emit,
-      settings: settings,
-      lang: event.lang,
-      transitionNote: transitionNote,
-      carriedSummary: carriedSummary,
-      lastAssistantText: lastAssistantText,
-    );
+      await _enterLocation(
+        takingCharAlong ? currentChar.id : null,
+        session,
+        targetLocation.id,
+        event.lang,
+        emit,
+        transitionNote: transitionNote,
+        carriedSummary: carriedSummary,
+        lastAssistantText: lastAssistantText,
+      );
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.load, error: e, stackTrace: st));
+      emit(currentState.copyWith());
+    }
   }
 
   Future<String> _summarizeChat(Chat oldChat, SettingsBase settings) async {
-    final lastSummary = oldChat.summaries.isNotEmpty ? oldChat.summaries.last : null;
-    final List<Message> activeMessages = oldChat.messages.where((m) => m.isActive).toList();
-    final List<Message> messagesToSummary = <Message>[];
-    for (final msg in activeMessages.reversed) {
-      if (lastSummary == null || msg.id > lastSummary.id) {
-        messagesToSummary.insert(0, msg);
-      }
-    }
-
-    if (messagesToSummary.isNotEmpty) {
-      final String historyForSummary = messagesToSummary
-          .map(
-            (m) =>
-                "${m.role == MessageRole.user ? (oldChat.userCard?.name ?? 'User') : oldChat.char.name}: ${m.content}",
-          )
-          .join("\n");
-      String summarizePrompt = DefaultSettings.summarizePrompt
-          .replaceFirst(
-            '{{previous_summary}}',
-            lastSummary != null ? "Previous summary:\n${lastSummary.content}\n" : "",
-          )
-          .replaceFirst('{{new_messages}}', "New lines to summarize:\n$historyForSummary\n");
-
-      final model = await _settingsRepository.getActiveModel(ModelType.chat, settings);
-      final Stream<String> summaryStream = _client.sendMessage(
-        settings: settings.copyWith(temperature: 0.2),
-        model: model,
-        messages: [
-          {"role": "system", "content": summarizePrompt},
-        ],
-      );
-
-      String newSummaryContent = "";
-      await for (final token in summaryStream) {
-        newSummaryContent += token;
+    try {
+      final lastSummary = oldChat.summaries.isNotEmpty ? oldChat.summaries.last : null;
+      final List<Message> activeMessages = oldChat.messages.where((m) => m.isActive).toList();
+      final List<Message> messagesToSummary = <Message>[];
+      for (final msg in activeMessages.reversed) {
+        if (lastSummary == null || msg.id > lastSummary.id) {
+          messagesToSummary.insert(0, msg);
+        }
       }
 
-      return newSummaryContent;
+      if (messagesToSummary.isNotEmpty) {
+        final model = await _settingsRepository.getActiveModel(ModelType.chat, settings);
+        return await _generationService.getChatSummary(
+          messagesToSummary,
+          settings,
+          model,
+          userName: oldChat.userCard?.name ?? 'User',
+          charName: oldChat.char.name,
+          lastSummary: lastSummary?.content,
+        );
+      }
+    } catch (e, st) {
+      AppLogger.error('Failed _summarizeChat', error: e, stackTrace: st);
     }
 
     return '';
@@ -433,23 +434,31 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     required String noteText,
     required String summary,
   }) async {
-    final node = await _novelRepository.getSessionNode(sessionId, homeLocationId);
-    if (node == null) return;
+    try {
+      final node = await _novelRepository.getSessionNode(sessionId, homeLocationId);
+      if (node == null) return;
 
-    final chat = await _chatRepository.findChatByNovelNodeAndChar(
-      charId: charId,
-      novelSessionNodeId: node.id,
-    );
-    if (chat == null) return;
+      final chat = await _chatRepository.findChatByNovelNodeAndChar(
+        charId: charId,
+        novelSessionNodeId: node.id,
+      );
+      if (chat == null) return;
 
-    final noteId = await _chatRepository.insertMessage(
-      chatId: chat.id,
-      role: MessageRole.application,
-      content: noteText,
-    );
+      final noteId = await _chatRepository.insertMessage(
+        chatId: chat.id,
+        role: MessageRole.application,
+        content: noteText,
+      );
 
-    if (summary.trim().isNotEmpty) {
-      await _chatRepository.addSummary(chat.id, noteId, summary.trim());
+      if (summary.trim().isNotEmpty) {
+        await _chatRepository.addSummary(chat.id, noteId, summary.trim());
+      }
+    } catch (e, st) {
+      AppLogger.error(
+        'Failed _saveReturnToHomeChat $sessionId $homeLocationId $charId ${noteText.length} ${summary.length}',
+        error: e,
+        stackTrace: st,
+      );
     }
   }
 
@@ -696,18 +705,18 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     try {
       final updatedMessages = List<Message>.from(currentState.messages);
       final index = updatedMessages.indexWhere((e) => e.id == event.messageId);
-      final parentId = updatedMessages[index].parentId;
+      // final parentId = updatedMessages[index].parentId;
       updatedMessages.removeAt(index);
 
-      updatedMessages.add(
-        Message(
-          id: Consts.messageTmp,
-          role: MessageRole.assistant,
-          content: "",
-          createdAt: DateTime.now(),
-          parentId: parentId,
-        ),
-      );
+      // updatedMessages.add(
+      //   Message(
+      //     id: Consts.messageTmp,
+      //     role: MessageRole.assistant,
+      //     content: "",
+      //     createdAt: DateTime.now(),
+      //     parentId: parentId,
+      //   ),
+      // );
 
       //_stopIsEqualTTS(event.messageId);
 
@@ -798,20 +807,37 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     try {
       final updatedMessages = currentState.messages;
 
+      final userMessage = Message(
+        id: -1,
+        role: MessageRole.user,
+        content: localDisplayContent,
+        createdAt: DateTime.now(),
+        imagePath: imagePath,
+      );
       updatedMessages.add(
         MessageView.fromMessage(
-          Message(
-            id: Consts.messageTmp,
-            role: MessageRole.assistant,
-            content: "",
-            createdAt: DateTime.now(),
-          ),
-          currentState.char?.titleName ?? 'Narrator',
-          currentState.userCard?.titleName ?? 'User',
+          userMessage,
+          currentState.char?.name ?? 'Narrator',
+          currentState.userCard?.name ?? 'User',
           1,
           1,
         ),
       );
+
+      // updatedMessages.add(
+      //   MessageView.fromMessage(
+      //     Message(
+      //       id: Consts.messageTmp,
+      //       role: MessageRole.assistant,
+      //       content: "",
+      //       createdAt: DateTime.now(),
+      //     ),
+      //     currentState.char?.name ?? 'Narrator',
+      //     currentState.userCard?.name ?? 'User',
+      //     1,
+      //     1,
+      //   ),
+      // );
 
       var updatedState = currentState.copyWith(
         messages: updatedMessages,
@@ -924,23 +950,25 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
       final updatedMessages = List<Message>.from(currentState.messages);
       final lastIndex = updatedMessages.length - 1;
       final lastMessage = updatedMessages[lastIndex];
-      if (lastMessage.id == message.messageId) {
-        updatedMessages[lastIndex] = lastMessage.copyWith(
-          content: message.token,
-          modelName: message.model,
-        );
-      } else {
-        updatedMessages.add(
-          Message(
-            id: message.messageId,
-            role: MessageRole.assistant,
+      if (message.token.isNotEmpty) {
+        if (lastMessage.id == message.messageId) {
+          updatedMessages[lastIndex] = lastMessage.copyWith(
             content: message.token,
-            createdAt: DateTime.now(),
             modelName: message.model,
-          ),
-        );
+          );
+        } else {
+          updatedMessages.add(
+            Message(
+              id: message.messageId,
+              role: MessageRole.assistant,
+              content: message.token,
+              createdAt: DateTime.now(),
+              modelName: message.model,
+            ),
+          );
+        }
+        //_playTTS(message.messageId, message.token, currentState.voice, false);
       }
-      //_playTTS(message.messageId, message.token, currentState.voice, false);
       emit(
         currentState.copyWith(
           messages: getActiveMessages(updatedMessages, currentState.char!, currentState.userCard),

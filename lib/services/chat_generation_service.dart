@@ -174,6 +174,47 @@ class ChatGenerationService {
     }
   }
 
+  Future<String> getChatSummary(
+    List<Message> messagesToSummary,
+    SettingsBase settings,
+    Model model, {
+    required String userName,
+    required String charName,
+    String? lastSummary,
+  }) async {
+    if (messagesToSummary.isNotEmpty) {
+      final String historyForSummary = messagesToSummary
+          .map(
+            (m) =>
+                "${m.role == MessageRole.user ? userName : charName}: ${PromptRenderer.renderMessage(m.content, charName: charName, userName: userName)}",
+          )
+          .join("\n");
+      String summarizePrompt = DefaultSettings.summarizePrompt
+          .replaceFirst(
+            '{{previous_summary}}',
+            lastSummary != null ? "Previous summary:\n$lastSummary\n" : "",
+          )
+          .replaceFirst('{{new_messages}}', "New lines to summarize:\n$historyForSummary\n");
+
+      final Stream<String> summaryStream = _client.sendMessage(
+        settings: settings.copyWith(temperature: 0.2),
+        model: model,
+        messages: [
+          {"role": "system", "content": summarizePrompt},
+        ],
+      );
+
+      String newSummaryContent = "";
+      await for (final token in summaryStream) {
+        newSummaryContent += token;
+      }
+
+      return newSummaryContent;
+    }
+
+    return '';
+  }
+
   void _cleanup(int chatId) {
     if (_timers.containsKey(chatId)) {
       _timers[chatId]?.cancel();
@@ -191,7 +232,7 @@ class ChatGenerationService {
     try {
       final chat = await _repository.getChatById(chatId);
       final lastSummary = chat.summaries.isNotEmpty ? chat.summaries.last : null;
-      final systemContent = PromptRenderer.getSystemContent(
+      final systemContent = await PromptRenderer.getSystemContent(
         settings: settings,
         chat: chat,
         summary: null,
@@ -253,30 +294,14 @@ class ChatGenerationService {
       }
 
       if (archiveMessages.isNotEmpty) {
-        final String historyForSummary = (archiveMessages + liveMessages)
-            .map((m) => "${m.role == MessageRole.user ? 'User' : 'Assistant'}: ${m.content}")
-            .join("\n");
-
-        String summarizePrompt = DefaultSettings.summarizePrompt
-            .replaceFirst(
-              '{{previous_summary}}',
-              lastSummary != null ? "Previous summary:\n${lastSummary.content}\n" : "",
-            )
-            .replaceFirst('{{new_messages}}', "New lines to summarize:\n$historyForSummary\n");
-
-        final Stream<String> summaryStream = _client.sendMessage(
-          settings: settings.copyWith(temperature: .2),
-          model: model,
-          messages: [
-            {"role": "system", "content": summarizePrompt},
-          ],
+        final newSummaryContent = await getChatSummary(
+          activeMessages + liveMessages,
+          settings,
+          model,
+          userName: 'User',
+          charName: 'Assistant',
+          lastSummary: lastSummary?.content,
         );
-
-        String newSummaryContent = "";
-        await for (final token in summaryStream) {
-          newSummaryContent += token;
-        }
-
         if (newSummaryContent.trim().isNotEmpty) {
           final int anchorMessageId = liveMessages.isNotEmpty
               ? liveMessages.last.id

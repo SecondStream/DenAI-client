@@ -366,7 +366,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
         event.messageId,
         settings,
         event.lang,
-        (chat, summary) => PromptRenderer.getSystemContent(
+        (chat, summary) async => PromptRenderer.getSystemContent(
           settings: settings,
           chat: chat,
           summary: summary,

@@ -4,7 +4,6 @@ import 'package:den_ai/models/char_media.dart';
 import 'package:den_ai/models/models.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
-import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:den_ai/repositories/migrations/schema_versions.dart';
 
@@ -41,9 +40,6 @@ class AppDatabase extends _$AppDatabase {
   @override
   MigrationStrategy get migration {
     return MigrationStrategy(
-      // beforeOpen: (details) async {
-      //   await customStatement('PRAGMA user_version = 9;');
-      // },
       onCreate: (m) async {
         await m.createAll();
       },
@@ -108,7 +104,7 @@ class AppDatabase extends _$AppDatabase {
 
 LazyDatabase _openConnection() {
   return LazyDatabase(() async {
-    final name = !kDebugMode ? 'app_dev' : 'app_v1';
+    final name = 'app_v1';
     final file = File(p.join(AppEnv.supportDir, '$name.sqlite'));
 
     return NativeDatabase.createInBackground(file);
