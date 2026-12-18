@@ -2,6 +2,7 @@ import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/models/novel_session.dart';
 import 'package:den_ai/widgets/placeholder.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class NovelSessionsList extends StatelessWidget {
   final List<NovelSessionPreview> sessions;
@@ -74,15 +75,6 @@ class NovelSessionsList extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            Flexible(
-                              child: Text(
-                                _formatDate(session.createdAt),
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.bodySmall?.copyWith(
-                                  color: colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
                           ],
                         ),
                       ],
@@ -108,12 +100,6 @@ class NovelSessionsList extends StatelessWidget {
   }
 
   String _formatDate(DateTime dt) {
-    final local = dt.toLocal();
-    final d = local.day.toString().padLeft(2, '0');
-    final m = local.month.toString().padLeft(2, '0');
-    final y = local.year;
-    final h = local.hour.toString().padLeft(2, '0');
-    final min = local.minute.toString().padLeft(2, '0');
-    return '$d.$m.$y в $h:$min';
+    return DateFormat('dd.MM.yyyy HH:mm').format(dt);
   }
 }

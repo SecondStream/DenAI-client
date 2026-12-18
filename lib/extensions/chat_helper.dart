@@ -66,7 +66,16 @@ mixin ChatHelper {
           accumulatedTokens +=
               (await _calculateTokens(content, settings)) + TokenLimits.templateTokens;
           if (accumulatedTokens < settings.maxContextTokens) {
-            messages.insert(1, {'role': msg.role.name, 'content': content});
+            final formattedMessage = {
+              'role': msg.role == MessageRole.assistant ? 'assistant' : 'user',
+              'content': content,
+            };
+            if (messages.length > 1 && messages[1]['role'] == formattedMessage['role']) {
+              messages[1]['content'] =
+                  '${formattedMessage['content']}\n---\n${messages[1]['content']}';
+            } else {
+              messages.insert(1, formattedMessage);
+            }
           } else {
             break;
           }
@@ -162,7 +171,7 @@ mixin ChatHelper {
     String text,
     SettingsBase settings,
     String lang,
-      Future<String> Function(Chat chat, String? latestSummary) buildSystemContent,
+    Future<String> Function(Chat chat, String? latestSummary) buildSystemContent,
     List<Lorebook> Function() resolveLorebooks,
     File? imageFile,
     String? imagePath,
@@ -228,18 +237,18 @@ mixin ChatHelper {
   }
 
   Future<void> regenerateMessage(
-      int chatId,
-      int messageId,
-      SettingsBase settings,
-      String lang,
-      Future<String> Function(Chat chat, String? latestSummary) buildSystemContent,
-      List<Lorebook> Function() resolveLorebooks,
-      ) async {
+    int chatId,
+    int messageId,
+    SettingsBase settings,
+    String lang,
+    Future<String> Function(Chat chat, String? latestSummary) buildSystemContent,
+    List<Lorebook> Function() resolveLorebooks,
+  ) async {
     await chatRepository.updateMessageActivity(messageId, false);
     final chat = await chatRepository.getChatById(chatId);
     final message = chat.messages.firstWhere((e) => e.id == messageId);
     final String? latestSummaryContent =
-    chat.summaries.isNotEmpty && chat.summaries.last.content.trim().isNotEmpty
+        chat.summaries.isNotEmpty && chat.summaries.last.content.trim().isNotEmpty
         ? chat.summaries.last.content.trim()
         : null;
     final systemContent = await buildSystemContent(chat, latestSummaryContent);
@@ -252,7 +261,7 @@ mixin ChatHelper {
       systemContent,
       settings,
       userMessageText,
-      resolveLorebooks()
+      resolveLorebooks(),
     );
     final model = await settingsRepository.getActiveModel(ModelType.chat, settings);
     unawaited(

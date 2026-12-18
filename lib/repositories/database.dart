@@ -93,6 +93,7 @@ class AppDatabase extends _$AppDatabase {
                 await m.createTable(schema.novelLorebooks);
                 await m.createTable(schema.charMedias);
                 await m.addColumn(schema.chats, schema.chats.novelSessionNodeId);
+                await m.addColumn(schema.messages, schema.messages.extra);
               },
             ),
           );

@@ -103,14 +103,33 @@ class MoveToLocationEvent extends NovelEvent {
   final int targetLocationId;
   final bool isInviteChar;
   final String lang;
-  final String Function(String, String, String) getMoveToMessage;
-  final String Function(String, String, String) getReturnToMessage;
+  final String Function({required String user, required String char, required String location})
+  getMoveToMessage;
 
   MoveToLocationEvent({
     required this.targetLocationId,
     required this.isInviteChar,
     required this.lang,
     required this.getMoveToMessage,
+  });
+}
+
+class ReturnFromGuestLocationEvent extends NovelEvent {
+  final String lang;
+  final String Function({
+    required String user,
+    required String char,
+    required String guestLocation,
+    required String mainLocation,
+    required String guestSummary,
+  })
+  getReturnToMessage;
+  final String Function({required String user, required String char, required String location})
+  getReturnToMessageEmpty;
+
+  ReturnFromGuestLocationEvent({
+    required this.lang,
     required this.getReturnToMessage,
+    required this.getReturnToMessageEmpty,
   });
 }

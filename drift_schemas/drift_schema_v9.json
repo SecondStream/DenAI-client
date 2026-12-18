@@ -1053,6 +1053,16 @@
             "default_dart": "const CustomExpression('CAST(strftime(\\'%s\\', CURRENT_TIMESTAMP) AS INTEGER)')",
             "default_client_dart": null,
             "dsl_features": []
+          },
+          {
+            "name": "location_enter_at",
+            "getter_name": "locationEnterAt",
+            "moor_type": "dateTime",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
+            "default_client_dart": null,
+            "dsl_features": []
           }
         ],
         "is_virtual": false,
@@ -1431,6 +1441,16 @@
               "sqlite": "CHECK (\"is_active\" IN (0, 1))"
             },
             "default_dart": "const CustomExpression('1')",
+            "default_client_dart": null,
+            "dsl_features": []
+          },
+          {
+            "name": "extra",
+            "getter_name": "extra",
+            "moor_type": "string",
+            "nullable": true,
+            "customConstraints": null,
+            "default_dart": null,
             "default_client_dart": null,
             "dsl_features": []
           }
@@ -2139,7 +2159,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"novel_sessions\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"novel_id\" INTEGER NOT NULL REFERENCES novels (id) ON DELETE CASCADE, \"title\" TEXT NOT NULL DEFAULT '', \"rumors\" TEXT NOT NULL DEFAULT '', \"user_card_id\" INTEGER NULL REFERENCES user_cards (id) ON DELETE SET NULL, \"current_location_id\" INTEGER NULL REFERENCES novel_locations (id) ON DELETE SET NULL, \"invited_char_id\" INTEGER NULL REFERENCES chars (id) ON DELETE SET NULL, \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"novel_sessions\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"novel_id\" INTEGER NOT NULL REFERENCES novels (id) ON DELETE CASCADE, \"title\" TEXT NOT NULL DEFAULT '', \"rumors\" TEXT NOT NULL DEFAULT '', \"user_card_id\" INTEGER NULL REFERENCES user_cards (id) ON DELETE SET NULL, \"current_location_id\" INTEGER NULL REFERENCES novel_locations (id) ON DELETE SET NULL, \"invited_char_id\" INTEGER NULL REFERENCES chars (id) ON DELETE SET NULL, \"created_at\" INTEGER NOT NULL DEFAULT (CAST(strftime('%s', CURRENT_TIMESTAMP) AS INTEGER)), \"location_enter_at\" INTEGER NULL);"
         }
       ]
     },
@@ -2166,7 +2186,7 @@
       "sql": [
         {
           "dialect": "sqlite",
-          "sql": "CREATE TABLE IF NOT EXISTS \"messages\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"chat_id\" INTEGER NOT NULL REFERENCES chats (id) ON DELETE CASCADE, \"role\" TEXT NOT NULL, \"content\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, \"parent_id\" INTEGER NULL, \"image_path\" TEXT NULL, \"model_name\" TEXT NOT NULL DEFAULT '', \"is_active\" INTEGER NOT NULL DEFAULT 1 CHECK (\"is_active\" IN (0, 1)));"
+          "sql": "CREATE TABLE IF NOT EXISTS \"messages\" (\"id\" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT, \"chat_id\" INTEGER NOT NULL REFERENCES chats (id) ON DELETE CASCADE, \"role\" TEXT NOT NULL, \"content\" TEXT NOT NULL, \"created_at\" INTEGER NOT NULL, \"parent_id\" INTEGER NULL, \"image_path\" TEXT NULL, \"model_name\" TEXT NOT NULL DEFAULT '', \"is_active\" INTEGER NOT NULL DEFAULT 1 CHECK (\"is_active\" IN (0, 1)), \"extra\" TEXT NULL);"
         }
       ]
     },

@@ -2386,6 +2386,7 @@ final class Schema9 extends i0.VersionedSchema {
         _column_64,
         _column_65,
         _column_30,
+        _column_66,
       ],
       attachedDatabase: database,
     ),
@@ -2397,7 +2398,7 @@ final class Schema9 extends i0.VersionedSchema {
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [],
-      columns: [_column_0, _column_66, _column_67],
+      columns: [_column_0, _column_67, _column_68],
       attachedDatabase: database,
     ),
     alias: null,
@@ -2416,13 +2417,13 @@ final class Schema9 extends i0.VersionedSchema {
         _column_21,
         _column_4,
         _column_45,
-        _column_68,
+        _column_69,
       ],
       attachedDatabase: database,
     ),
     alias: null,
   );
-  late final Shape6 messages = Shape6(
+  late final Shape23 messages = Shape23(
     source: i0.VersionedTable(
       entityName: 'messages',
       withoutRowId: false,
@@ -2438,6 +2439,7 @@ final class Schema9 extends i0.VersionedSchema {
         _column_26,
         _column_27,
         _column_28,
+        _column_70,
       ],
       attachedDatabase: database,
     ),
@@ -2513,7 +2515,7 @@ final class Schema9 extends i0.VersionedSchema {
     ),
     alias: null,
   );
-  late final Shape23 novelLorebooks = Shape23(
+  late final Shape24 novelLorebooks = Shape24(
     source: i0.VersionedTable(
       entityName: 'novel_lorebooks',
       withoutRowId: false,
@@ -2524,13 +2526,13 @@ final class Schema9 extends i0.VersionedSchema {
     ),
     alias: null,
   );
-  late final Shape24 charMedias = Shape24(
+  late final Shape25 charMedias = Shape25(
     source: i0.VersionedTable(
       entityName: 'char_medias',
       withoutRowId: false,
       isStrict: false,
       tableConstraints: [],
-      columns: [_column_0, _column_13, _column_47, _column_1, _column_69],
+      columns: [_column_0, _column_13, _column_47, _column_1, _column_71],
       attachedDatabase: database,
     ),
     alias: null,
@@ -2687,6 +2689,8 @@ class Shape20 extends i0.VersionedTable {
       columnsByName['invited_char_id']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get createdAt =>
       columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get locationEnterAt =>
+      columnsByName['location_enter_at']! as i1.GeneratedColumn<int>;
 }
 
 i1.GeneratedColumn<String> _column_63(String aliasedName) =>
@@ -2715,6 +2719,14 @@ i1.GeneratedColumn<int> _column_65(String aliasedName) =>
       type: i1.DriftSqlType.int,
       $customConstraints: 'NULL REFERENCES chars(id)ON DELETE SET NULL',
     );
+i1.GeneratedColumn<int> _column_66(String aliasedName) =>
+    i1.GeneratedColumn<int>(
+      'location_enter_at',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.int,
+      $customConstraints: 'NULL',
+    );
 
 class Shape21 extends i0.VersionedTable {
   Shape21({required super.source, required super.alias}) : super.aliased();
@@ -2726,7 +2738,7 @@ class Shape21 extends i0.VersionedTable {
       columnsByName['location_id']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_66(String aliasedName) =>
+i1.GeneratedColumn<int> _column_67(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'novel_session_id',
       aliasedName,
@@ -2735,7 +2747,7 @@ i1.GeneratedColumn<int> _column_66(String aliasedName) =>
       $customConstraints:
           'NOT NULL REFERENCES novel_sessions(id)ON DELETE CASCADE',
     );
-i1.GeneratedColumn<int> _column_67(String aliasedName) =>
+i1.GeneratedColumn<int> _column_68(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'location_id',
       aliasedName,
@@ -2765,7 +2777,7 @@ class Shape22 extends i0.VersionedTable {
       columnsByName['novel_session_node_id']! as i1.GeneratedColumn<int>;
 }
 
-i1.GeneratedColumn<int> _column_68(String aliasedName) =>
+i1.GeneratedColumn<int> _column_69(String aliasedName) =>
     i1.GeneratedColumn<int>(
       'novel_session_node_id',
       aliasedName,
@@ -2777,14 +2789,47 @@ i1.GeneratedColumn<int> _column_68(String aliasedName) =>
 
 class Shape23 extends i0.VersionedTable {
   Shape23({required super.source, required super.alias}) : super.aliased();
+  i1.GeneratedColumn<int> get id =>
+      columnsByName['id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get chatId =>
+      columnsByName['chat_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get role =>
+      columnsByName['role']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get content =>
+      columnsByName['content']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get createdAt =>
+      columnsByName['created_at']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<int> get parentId =>
+      columnsByName['parent_id']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get imagePath =>
+      columnsByName['image_path']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<String> get modelName =>
+      columnsByName['model_name']! as i1.GeneratedColumn<String>;
+  i1.GeneratedColumn<int> get isActive =>
+      columnsByName['is_active']! as i1.GeneratedColumn<int>;
+  i1.GeneratedColumn<String> get extra =>
+      columnsByName['extra']! as i1.GeneratedColumn<String>;
+}
+
+i1.GeneratedColumn<String> _column_70(String aliasedName) =>
+    i1.GeneratedColumn<String>(
+      'extra',
+      aliasedName,
+      true,
+      type: i1.DriftSqlType.string,
+      $customConstraints: 'NULL',
+    );
+
+class Shape24 extends i0.VersionedTable {
+  Shape24({required super.source, required super.alias}) : super.aliased();
   i1.GeneratedColumn<int> get novelId =>
       columnsByName['novel_id']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get lorebookId =>
       columnsByName['lorebook_id']! as i1.GeneratedColumn<int>;
 }
 
-class Shape24 extends i0.VersionedTable {
-  Shape24({required super.source, required super.alias}) : super.aliased();
+class Shape25 extends i0.VersionedTable {
+  Shape25({required super.source, required super.alias}) : super.aliased();
   i1.GeneratedColumn<int> get id =>
       columnsByName['id']! as i1.GeneratedColumn<int>;
   i1.GeneratedColumn<int> get charId =>
@@ -2797,7 +2842,7 @@ class Shape24 extends i0.VersionedTable {
       columnsByName['path']! as i1.GeneratedColumn<String>;
 }
 
-i1.GeneratedColumn<String> _column_69(String aliasedName) =>
+i1.GeneratedColumn<String> _column_71(String aliasedName) =>
     i1.GeneratedColumn<String>(
       'path',
       aliasedName,

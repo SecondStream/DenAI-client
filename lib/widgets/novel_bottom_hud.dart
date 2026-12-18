@@ -20,13 +20,15 @@ class NovelBottomHud extends StatelessWidget {
   final CharPreview? character;
   final MessageView? message;
   final int currentSwipeIndex;
-  final int? lockMessageId;
+  final DateTime? lockMessageDate;
   final int totalSwipes;
   final bool isGenerating;
   final bool isAutoPlay;
   final bool isShowInput;
   final bool isShowAvatar;
+  final bool isCharacterThinking;
   final bool chatAvailable;
+  final bool isRegenerationActive;
   final TextEditingController textController;
 
   final ValueChanged<int>? onPrevSwipe;
@@ -41,7 +43,7 @@ class NovelBottomHud extends StatelessWidget {
     super.key,
     this.character,
     required this.message,
-    required this.lockMessageId,
+    required this.lockMessageDate,
     this.currentSwipeIndex = 0,
     this.totalSwipes = 1,
     this.isGenerating = false,
@@ -49,6 +51,8 @@ class NovelBottomHud extends StatelessWidget {
     this.isShowInput = true,
     this.isShowAvatar = false,
     this.chatAvailable = false,
+    this.isCharacterThinking = false,
+    this.isRegenerationActive = false,
     required this.textController,
     this.onPrevSwipe,
     this.onNextSwipe,
@@ -68,7 +72,7 @@ class NovelBottomHud extends StatelessWidget {
     final inputBgColor = theme.appBarTheme.backgroundColor ?? theme.colorScheme.surfaceContainer;
     final btnBgColor = theme.colorScheme.surfaceContainerHighest;
     final char = character;
-    final name = char?.titleName;
+    final name = char?.name;
     final showPortrait = isShowAvatar && char != null;
 
     final double portraitSize = isDesktop ? 314 : 164.0;
@@ -97,33 +101,49 @@ class NovelBottomHud extends StatelessWidget {
                   ),
                   child: SingleChildScrollView(
                     child: SelectionArea(
-                      child: GptMarkdown(
-                        message?.content ?? '',
-                        useDollarSignsForLatex: true,
-                        style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
-                        inlinePatterns: [ItalicPattern()],
-                        imageBuilder: (context, imageUrl, width, height) => LocalRoundedImage(
-                          imagePath: imageUrl.startsWith('http')
-                              ? imageUrl
-                              : p.join(AppEnv.baseUrl, imageUrl),
-                          width: width,
-                          height: height,
+                      child: Opacity(
+                        opacity: isCharacterThinking ? .5 : 1,
+                        child: GptMarkdown(
+                          message?.content ?? '',
+                          useDollarSignsForLatex: true,
+                          style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
+                          inlinePatterns: [ItalicPattern()],
+                          imageBuilder: (context, imageUrl, width, height) => LocalRoundedImage(
+                            imagePath: imageUrl.startsWith('http')
+                                ? imageUrl
+                                : p.join(AppEnv.baseUrl, imageUrl),
+                            width: width,
+                            height: height,
+                          ),
+                          onLinkTap: (url, title) => launchUrl(Uri.parse(url)),
                         ),
-                        onLinkTap: (url, title) => launchUrl(Uri.parse(url)),
                       ),
                     ),
                   ),
                 ),
               ),
 
+              if (isCharacterThinking)
+                Positioned.fill(
+                  top: bubbleTopOffset,
+                  bottom: 14,
+                  child: const IgnorePointer(child: Center(child: CircularProgressIndicator())),
+                ),
+
               if (showPortrait)
                 Positioned(
                   top: isDesktop ? 5 : 9,
                   left: 14,
-                  child: _CharacterPortraitCard(character: char, size: portraitSize),
+                  child: _CharacterPortraitCard(
+                    character: char,
+                    size: portraitSize,
+                    isThinking: isCharacterThinking,
+                  ),
                 ),
 
-              if (name != null && name.isNotEmpty)
+              if (name != null &&
+                  name.isNotEmpty &&
+                  (char != null && char.type != CharType.novelNarrator))
                 Positioned(
                   top: showPortrait ? (bubbleTopOffset - badgeHeight / 2) : (isDesktop ? 0 : -5),
                   left: showPortrait ? (portraitSize + 20) : 14,
@@ -210,8 +230,10 @@ class NovelBottomHud extends StatelessWidget {
                     total: message?.totalVariants ?? 1,
                     isGenerating: isGenerating,
                     showControlButtons:
-                        !isGenerating && (lockMessageId == null || lockMessageId! < message!.id),
+                        !isGenerating &&
+                        (lockMessageDate == null || !message!.createdAt.isBefore(lockMessageDate!)),
                     isAutoPlay: isAutoPlay,
+                    isRegenerationActive: isRegenerationActive,
                     btnBgColor: btnBgColor,
                     onPrev: onPrevSwipe != null ? () => onPrevSwipe!(message!.id) : null,
                     onNext: onNextSwipe != null ? () => onNextSwipe!(message!.id) : null,
@@ -302,8 +324,13 @@ class NovelBottomHud extends StatelessWidget {
 class _CharacterPortraitCard extends StatelessWidget {
   final CharPreview character;
   final double size;
+  final bool isThinking;
 
-  const _CharacterPortraitCard({required this.character, required this.size});
+  const _CharacterPortraitCard({
+    required this.character,
+    required this.size,
+    required this.isThinking,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -326,7 +353,10 @@ class _CharacterPortraitCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(12.5),
-        child: PersonaAvatar(character, size: size, isCircle: false),
+        child: Opacity(
+          opacity: isThinking ? .5 : 1,
+          child: PersonaAvatar(character, size: size, isCircle: false),
+        ),
       ),
     );
   }
@@ -339,6 +369,7 @@ class _SwipeControlsRow extends StatelessWidget {
   final bool showControlButtons;
   final bool isAutoPlay;
   final bool isDesktop;
+  final bool isRegenerationActive;
   final Color btnBgColor;
   final VoidCallback? onPrev;
   final VoidCallback? onNext;
@@ -355,6 +386,7 @@ class _SwipeControlsRow extends StatelessWidget {
     required this.isDesktop,
     required this.btnBgColor,
     required this.showControlButtons,
+    required this.isRegenerationActive,
     this.onPrev,
     this.onNext,
     this.onRegenerate,
@@ -381,57 +413,59 @@ class _SwipeControlsRow extends StatelessWidget {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                height: btnSize,
-                decoration: BoxDecoration(
-                  color: btnBgColor,
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(
-                    color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _miniBtn(
-                      Icons.arrow_left_rounded,
-                      onPrev,
-                      iconColor,
-                      width: arrowWidth,
-                      height: btnSize,
-                      iconSize: iconSize + 2,
+              if (isRegenerationActive) ...[
+                Container(
+                  height: btnSize,
+                  decoration: BoxDecoration(
+                    color: btnBgColor,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Text(
-                        '$current / $total',
-                        style: theme.textTheme.labelMedium?.copyWith(
-                          color: iconColor,
-                          fontWeight: FontWeight.w600,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _miniBtn(
+                        Icons.arrow_left_rounded,
+                        onPrev,
+                        iconColor,
+                        width: arrowWidth,
+                        height: btnSize,
+                        iconSize: iconSize + 2,
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 4),
+                        child: Text(
+                          '$current / $total',
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: iconColor,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ),
-                    _miniBtn(
-                      Icons.arrow_right_rounded,
-                      onNext,
-                      iconColor,
-                      width: arrowWidth,
-                      height: btnSize,
-                      iconSize: iconSize + 2,
-                    ),
-                  ],
+                      _miniBtn(
+                        Icons.arrow_right_rounded,
+                        onNext,
+                        iconColor,
+                        width: arrowWidth,
+                        height: btnSize,
+                        iconSize: iconSize + 2,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-              SizedBox(width: gap),
-              _squareAction(
-                Icons.refresh_rounded,
-                isGenerating ? null : onRegenerate,
-                btnBgColor,
-                iconColor,
-                size: btnSize,
-                iconSize: iconSize,
-                borderColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
-              ),
+                SizedBox(width: gap),
+                _squareAction(
+                  Icons.refresh_rounded,
+                  isGenerating ? null : onRegenerate,
+                  btnBgColor,
+                  iconColor,
+                  size: btnSize,
+                  iconSize: iconSize,
+                  borderColor: theme.colorScheme.outlineVariant.withValues(alpha: 0.25),
+                ),
+              ],
               SizedBox(width: gap),
               _squareAction(
                 Icons.edit_outlined,

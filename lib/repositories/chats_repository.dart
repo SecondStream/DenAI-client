@@ -376,6 +376,7 @@ class ChatsRepository extends BaseRepository {
     int? parentId,
     String? imagePath,
     String? modelName,
+    String? extra,
   }) async {
     final companion = MessagesCompanion.insert(
       chatId: chatId,
@@ -385,6 +386,7 @@ class ChatsRepository extends BaseRepository {
       parentId: Value(parentId),
       imagePath: Value(imagePath),
       modelName: Value(modelName ?? ''),
+      extra: Value(extra),
     );
     return await db.into(db.messages).insert(companion);
   }

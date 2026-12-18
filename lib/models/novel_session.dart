@@ -16,6 +16,7 @@ class NovelSession extends NovelSessionPreview {
     required super.title,
     required super.rumors,
     required super.currentLocationId,
+    required super.locationEnterAt,
     required super.createdAt,
     required this.novel,
     required this.userCard,
@@ -28,6 +29,7 @@ class NovelSession extends NovelSessionPreview {
       title: data.title,
       rumors: data.rumors,
       currentLocationId: data.currentLocationId,
+      locationEnterAt: data.locationEnterAt,
       createdAt: data.createdAt,
       novel: novel,
       userCard: userCard,
@@ -35,16 +37,22 @@ class NovelSession extends NovelSessionPreview {
   }
 
   @override
-  NovelSession copyWith({String? rumors}) {
+  NovelSession copyWith({
+    String? rumors,
+    int? currentLocationId,
+    int? invitedCharId,
+    DateTime? locationEnterAt,
+  }) {
     return NovelSession._(
       id: id,
       title: title,
       rumors: rumors ?? this.rumors,
-      currentLocationId: currentLocationId,
-      invitedCharId: invitedCharId,
+      currentLocationId: currentLocationId ?? this.currentLocationId,
+      invitedCharId: invitedCharId ?? this.invitedCharId,
+      locationEnterAt: locationEnterAt ?? this.locationEnterAt,
       createdAt: createdAt,
       novel: novel,
-      userCard: userCard
+      userCard: userCard,
     );
   }
 }
@@ -55,6 +63,7 @@ class NovelSessionPreview {
   final String rumors;
   final int? currentLocationId;
   final int? invitedCharId;
+  final DateTime? locationEnterAt;
   final DateTime createdAt;
 
   NovelSessionPreview({
@@ -63,6 +72,7 @@ class NovelSessionPreview {
     required this.rumors,
     required this.currentLocationId,
     required this.invitedCharId,
+    required this.locationEnterAt,
     required this.createdAt,
   });
 
@@ -73,17 +83,24 @@ class NovelSessionPreview {
       rumors: data.rumors,
       invitedCharId: data.invitedCharId,
       currentLocationId: data.currentLocationId,
+      locationEnterAt: data.locationEnterAt,
       createdAt: data.createdAt,
     );
   }
 
-  NovelSessionPreview copyWith({String? rumors}) {
+  NovelSessionPreview copyWith({
+    String? rumors,
+    int? currentLocationId,
+    int? invitedCharId,
+    DateTime? locationEnterAt,
+  }) {
     return NovelSessionPreview(
       id: id,
       title: title,
       rumors: rumors ?? this.rumors,
-      currentLocationId: currentLocationId,
-      invitedCharId: invitedCharId,
+      currentLocationId: currentLocationId ?? this.currentLocationId,
+      invitedCharId: invitedCharId ?? this.invitedCharId,
+      locationEnterAt: locationEnterAt ?? this.locationEnterAt,
       createdAt: createdAt,
     );
   }
@@ -102,4 +119,5 @@ class NovelSessions extends Table {
   IntColumn get invitedCharId =>
       integer().nullable().references(Chars, #id, onDelete: KeyAction.setNull)();
   DateTimeColumn get createdAt => dateTime().withDefault(currentDateAndTime)();
+  DateTimeColumn get locationEnterAt => dateTime().nullable()();
 }

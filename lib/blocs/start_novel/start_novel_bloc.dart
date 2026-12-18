@@ -38,6 +38,20 @@ class StartNovelBloc extends Bloc<StartNovelEvent, StartNovelState> {
       final userCards = await _userCardsRepository.getUserCards();
       final defaultCard = await _userCardsRepository.getDefaultUserCard();
       final sessions = await _repository.getAllSessions(novel.id);
+      sessions.sort((a, b) {
+        final aHasEnter = a.locationEnterAt != null;
+        final bHasEnter = b.locationEnterAt != null;
+
+        if (aHasEnter != bHasEnter) {
+          return bHasEnter ? 1 : -1;
+        }
+
+        final aDate = a.locationEnterAt ?? a.createdAt;
+        final bDate = b.locationEnterAt ?? b.createdAt;
+
+        return bDate.compareTo(aDate);
+      });
+
       emit(
         StartNovelLoadSuccessState(
           novel: novel,

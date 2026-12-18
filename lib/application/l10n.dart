@@ -166,6 +166,7 @@ class AppLocalization {
       'dialog_history': 'Dialog history',
       'can_move_with_char': 'Can move together with the character',
       'location_menu_btn': 'Move',
+      'location_back_menu_btn': 'Back',
       'move_location_choice_title': 'Moving to {title}',
       'move_location_choice_label': 'Choose how you want to move to the location.',
       'move_solo': 'Move alone',
@@ -173,7 +174,11 @@ class AppLocalization {
       'get_move_to_message':
           '[System note: {user} and {char} have moved to the location {location}.]',
       'get_return_to_message':
-          '[System note: {user} and {char} have returned to the location {location}.]',
+          '[System note: {user} and {char} moved to {guest_location}.\n'
+          'Summary of events there:\n{guest_summary}\n'
+          '{user} and {char} have now returned to {main_location}.]',
+      'get_return_to_message_empty':
+          '[System note: {user} and {char} briefly visited {guest_location} and returned.]',
 
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Create Character',
@@ -529,12 +534,18 @@ class AppLocalization {
       'dialog_history': 'История диалога',
       'can_move_with_char': 'Можно перейти вместе с персонажем',
       'location_menu_btn': 'Перейти',
+      'location_back_menu_btn': 'Вернуться',
       'move_location_choice_title': 'Переход в {title}',
       'move_location_choice_label': 'Выберите как вы хотите перейти в локацию.',
       'move_solo': 'Перейти одному',
       'move_with_character': 'Вместе с персонажем',
       'get_move_to_message': '[System note: {user} и {char} перешли в локацию {location}.]',
-      'get_return_to_message': '[System note: {user} и {char} вернулись в локацию {location}.]',
+      'get_return_to_message':
+          '[System note: {user} и {char} перешли в локацию {guest_location}.\n'
+          'Summary of events there:\n{guest_summary}\n'
+          '{user} и {char} вернулись в локацию {main_location}.]',
+      'get_return_to_message_empty':
+          '[System note: {user} и {char} ненадолго посетили {guest_location} и вернулись.]',
 
       // --- Экран создания персонажа ---
       'character_form_title_create': 'Создать Персонажа',
@@ -794,7 +805,7 @@ class AppLocalization {
     return template.replaceFirst('{title}', location);
   }
 
-  String getMoveToMessage(String user, String char, String location) {
+  String getMoveToMessage({required String user, required String char, required String location}) {
     final template = _get('get_move_to_message');
     return template
         .replaceFirst('{user}', user)
@@ -802,12 +813,32 @@ class AppLocalization {
         .replaceFirst('{location}', location);
   }
 
-  String getReturnToMessage(String user, String char, String location) {
+  String getReturnToMessage({
+    required String user,
+    required String char,
+    required String guestLocation,
+    required String mainLocation,
+    required String guestSummary,
+  }) {
     final template = _get('get_return_to_message');
     return template
         .replaceFirst('{user}', user)
         .replaceFirst('{char}', char)
-        .replaceFirst('{location}', location);
+        .replaceFirst('{guest_location}', guestLocation)
+        .replaceFirst('{guest_summary}', guestSummary)
+        .replaceFirst('{main_location}', mainLocation);
+  }
+
+  String getReturnToMessageEmpty({
+    required String user,
+    required String char,
+    required String location,
+  }) {
+    final template = _get('get_return_to_message_empty');
+    return template
+        .replaceFirst('{user}', user)
+        .replaceFirst('{char}', char)
+        .replaceFirst('{guest_location}', location);
   }
 
   ImportedFromAssetsCardData? getCharacter(String name) {
@@ -900,6 +931,7 @@ class AppLocalization {
   String get dialogHistory => _get('dialog_history');
   String get canMoveWithChar => _get('can_move_with_char');
   String get locationMenuBtn => _get('location_menu_btn');
+  String get locationBackMenuBtn => _get('location_back_menu_btn');
   String get moveLocationChoiceLabel => _get('move_location_choice_label');
   String get moveSolo => _get('move_solo');
   String get moveWithCharacter => _get('move_with_character');

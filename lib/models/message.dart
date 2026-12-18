@@ -16,12 +16,14 @@ class Message {
   final String modelName;
   final int? parentId;
   final bool isActive;
+  final String? extra;
 
   Message({
     required this.id,
     required this.role,
     required this.content,
     required this.createdAt,
+    this.extra,
     this.parentId,
     this.imagePath,
     this.modelName = '',
@@ -38,6 +40,7 @@ class Message {
       modelName: data.modelName,
       parentId: data.parentId,
       isActive: data.isActive,
+      extra: data.extra,
     );
   }
 
@@ -51,6 +54,7 @@ class Message {
       modelName: modelName ?? this.modelName,
       parentId: parentId,
       isActive: isActive,
+      extra: extra,
     );
   }
 }
@@ -66,6 +70,7 @@ class MessageView extends Message {
     required super.role,
     required super.content,
     required super.createdAt,
+    super.extra,
     super.parentId,
     super.imagePath,
     super.modelName = '',
@@ -93,6 +98,7 @@ class MessageView extends Message {
       isActive: message.isActive,
       totalVariants: totalVariants,
       currentIndex: currentIndex,
+      extra: message.extra,
     );
   }
 }
@@ -108,4 +114,5 @@ class Messages extends Table {
   TextColumn get imagePath => text().nullable()();
   TextColumn get modelName => text().withDefault(const Constant(''))();
   BoolColumn get isActive => boolean().withDefault(const Constant(true))();
+  TextColumn get extra => text().nullable()();
 }

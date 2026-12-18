@@ -80,6 +80,10 @@ class _NovelScreenState extends State<NovelScreen> {
             final background = location.getBackground(AppEnv.baseUrl);
             final locationBg = background != null ? FileImage(File(background)) : null;
             final message = state.messages.isNotEmpty ? state.messages.last : null;
+            final isCharacterThinking =
+                message != null &&
+                (message.role != MessageRole.assistant ||
+                    (state.isAiTyping && message.id != Consts.messageTmp));
             final isRegenerationActive =
                 status.chatAvailable &&
                 message != null &&
@@ -87,7 +91,7 @@ class _NovelScreenState extends State<NovelScreen> {
                 message.parentId! > 0;
 
             if (state.char != null) {
-              sprite = 'assets/images/lynx_sprite.webp'; // tmp
+              sprite = null; // 'assets/images/lynx_sprite.webp'; // tmp
             }
 
             return AppScaffold(
@@ -105,12 +109,22 @@ class _NovelScreenState extends State<NovelScreen> {
                   style: const TextStyle(shadows: [Shadow(blurRadius: 8, color: Colors.black87)]),
                 ),
                 actions: [
-                  LocationsMenuButton(
-                    locations: state.allLocations,
-                    currentLocation: state.location,
-                    onLocationSelected: (location) =>
-                        _gotoLocation(context, loc, location, state.location),
-                  ),
+                  if (state.isWithInvitedChar)
+                    ElevatedButton.icon(
+                      onPressed: () => _returnToHomeLocation(context, loc),
+                      icon: const Icon(Icons.arrow_back, size: 18),
+                      label: Text(loc.locationBackMenuBtn),
+                      style: ElevatedButton.styleFrom(
+                        padding: EdgeInsets.symmetric(vertical: 17, horizontal: 14),
+                      ),
+                    )
+                  else
+                    LocationsMenuButton(
+                      locations: state.allLocations,
+                      currentLocation: state.location,
+                      onLocationSelected: (location) =>
+                          _gotoLocation(context, loc, location, state.location),
+                    ),
                   const SizedBox(width: 12),
                   IconButton.filledTonal(
                     onPressed: () => _openHistorySheet(context),
@@ -131,9 +145,7 @@ class _NovelScreenState extends State<NovelScreen> {
                 child: LayoutBuilder(
                   builder: (context, constraints) {
                     final isShowAvatar =
-                        sprite == null &&
-                        char != null &&
-                        char.type != CharType.novelNarrator;
+                        sprite == null && char != null && char.type != CharType.novelNarrator;
                     final hudHeight = isDesktop
                         ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0) +
                               (isShowAvatar ? 290 : 0)
@@ -157,11 +169,7 @@ class _NovelScreenState extends State<NovelScreen> {
                                 maxWidth: double.infinity,
                                 alignment: Alignment.bottomCenter,
                                 child: TweenAnimationBuilder<double>(
-                                  tween: Tween<double>(
-                                    end: message != null && message.role != MessageRole.assistant
-                                        ? 0.45
-                                        : 0.0,
-                                  ),
+                                  tween: Tween<double>(end: isCharacterThinking ? 0.45 : 0.0),
                                   duration: const Duration(milliseconds: 250),
                                   curve: Curves.easeInOut,
                                   builder: (context, alpha, child) {
@@ -192,47 +200,43 @@ class _NovelScreenState extends State<NovelScreen> {
                               child: NovelBottomHud(
                                 message: message,
                                 character: state.char,
-                                lockMessageId: state.lockMessageId,
+                                lockMessageDate: state.lockMessageDate,
                                 textController: _messageController,
                                 isGenerating: state.isAiTyping,
                                 isShowInput: state.chatId != null,
                                 isShowAvatar: isShowAvatar,
+                                isCharacterThinking: isCharacterThinking,
+                                isRegenerationActive: isRegenerationActive,
                                 chatAvailable: status.chatAvailable,
                                 onSend: () => _sendMessage(context),
                                 onEditMessage: message != null
                                     ? () => _showEditMessageDialog(context, loc, message, isDesktop)
                                     : null,
-                                onPrevSwipe: isRegenerationActive
-                                    ? (messageId) {
-                                        context.read<NovelBloc>().add(
-                                          SwitchMessageBranchEvent(
-                                            messageId: messageId,
-                                            direction: MessageDirection.left,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                onNextSwipe: isRegenerationActive
-                                    ? (messageId) {
-                                        context.read<NovelBloc>().add(
-                                          SwitchMessageBranchEvent(
-                                            messageId: messageId,
-                                            direction: MessageDirection.right,
-                                          ),
-                                        );
-                                      }
-                                    : null,
-                                onRegenerate: isRegenerationActive
-                                    ? (messageId) {
-                                        context.read<NovelBloc>().add(
-                                          RegenerateLastAiMessageEvent(
-                                            messageId,
-                                            loc.locale.languageCode,
-                                            AppStatus.of(context).embeddingsAvailable,
-                                          ),
-                                        );
-                                      }
-                                    : null,
+                                onPrevSwipe: (messageId) {
+                                  context.read<NovelBloc>().add(
+                                    SwitchMessageBranchEvent(
+                                      messageId: messageId,
+                                      direction: MessageDirection.left,
+                                    ),
+                                  );
+                                },
+                                onNextSwipe: (messageId) {
+                                  context.read<NovelBloc>().add(
+                                    SwitchMessageBranchEvent(
+                                      messageId: messageId,
+                                      direction: MessageDirection.right,
+                                    ),
+                                  );
+                                },
+                                onRegenerate: (messageId) {
+                                  context.read<NovelBloc>().add(
+                                    RegenerateLastAiMessageEvent(
+                                      messageId,
+                                      loc.locale.languageCode,
+                                      AppStatus.of(context).embeddingsAvailable,
+                                    ),
+                                  );
+                                },
                               ),
                             ),
                           ),
@@ -304,6 +308,16 @@ class _NovelScreenState extends State<NovelScreen> {
     }
   }
 
+  void _returnToHomeLocation(BuildContext context, AppLocalization loc) {
+    context.read<NovelBloc>().add(
+      ReturnFromGuestLocationEvent(
+        lang: loc.locale.languageCode,
+        getReturnToMessage: loc.getReturnToMessage,
+        getReturnToMessageEmpty: loc.getReturnToMessageEmpty,
+      ),
+    );
+  }
+
   void _gotoLocation(
     BuildContext context,
     AppLocalization loc,
@@ -331,7 +345,6 @@ class _NovelScreenState extends State<NovelScreen> {
           isInviteChar: inviteChar,
           lang: loc.locale.languageCode,
           getMoveToMessage: loc.getMoveToMessage,
-          getReturnToMessage: loc.getReturnToMessage,
         ),
       );
     }

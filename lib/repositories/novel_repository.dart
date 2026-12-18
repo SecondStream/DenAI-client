@@ -292,11 +292,19 @@ class NovelRepository extends BaseRepository {
     required int? invitedCharacter,
   }) async {
     return await db.transaction(() async {
+      final now = DateTime.now();
       await (db.update(db.novelSessions)..where((t) => t.id.equals(session.id))).write(
         NovelSessionsCompanion(
           currentLocationId: Value(location.id),
           invitedCharId: Value(invitedCharacter),
+          locationEnterAt: Value(now),
         ),
+      );
+
+      final updatedSession = session.copyWith(
+        currentLocationId: location.id,
+        invitedCharId: invitedCharacter,
+        locationEnterAt: now,
       );
 
       var nodeRow =
@@ -320,18 +328,23 @@ class NovelRepository extends BaseRepository {
         )..where((t) => t.id.equals(nodeId))).getSingle();
       }
 
-      return NovelSessionNode.fromDb(nodeRow, session: session, location: location);
+      return NovelSessionNode.fromDb(nodeRow, session: updatedSession, location: location);
     });
   }
 
-  Future<NovelSessionNodePreview?> getSessionNode(int sessionId, int locationId) async {
+  Future<NovelSessionNode?> getSessionNode(
+    NovelSession session,
+    NovelLocation location,
+  ) async {
     return await db.transaction(() async {
       var nodeRow =
-          await (db.select(
-                db.novelSessionNodes,
-              )..where((t) => t.novelSessionId.equals(sessionId) & t.locationId.equals(locationId)))
+          await (db.select(db.novelSessionNodes)..where(
+                (t) => t.novelSessionId.equals(session.id) & t.locationId.equals(location.id),
+              ))
               .getSingleOrNull();
-      return nodeRow != null ? NovelSessionNodePreview.fromDb(nodeRow) : null;
+      return nodeRow != null
+          ? NovelSessionNode.fromDb(nodeRow, session: session, location: location)
+          : null;
     });
   }
 

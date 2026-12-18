@@ -3770,6 +3770,18 @@ class $NovelSessionsTable extends NovelSessions
     requiredDuringInsert: false,
     defaultValue: currentDateAndTime,
   );
+  static const VerificationMeta _locationEnterAtMeta = const VerificationMeta(
+    'locationEnterAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> locationEnterAt =
+      GeneratedColumn<DateTime>(
+        'location_enter_at',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -3780,6 +3792,7 @@ class $NovelSessionsTable extends NovelSessions
     currentLocationId,
     invitedCharId,
     createdAt,
+    locationEnterAt,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -3849,6 +3862,15 @@ class $NovelSessionsTable extends NovelSessions
         createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
       );
     }
+    if (data.containsKey('location_enter_at')) {
+      context.handle(
+        _locationEnterAtMeta,
+        locationEnterAt.isAcceptableOrUnknown(
+          data['location_enter_at']!,
+          _locationEnterAtMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -3890,6 +3912,10 @@ class $NovelSessionsTable extends NovelSessions
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
       )!,
+      locationEnterAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}location_enter_at'],
+      ),
     );
   }
 
@@ -3909,6 +3935,7 @@ class NovelSessionData extends DataClass
   final int? currentLocationId;
   final int? invitedCharId;
   final DateTime createdAt;
+  final DateTime? locationEnterAt;
   const NovelSessionData({
     required this.id,
     required this.novelId,
@@ -3918,6 +3945,7 @@ class NovelSessionData extends DataClass
     this.currentLocationId,
     this.invitedCharId,
     required this.createdAt,
+    this.locationEnterAt,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -3936,6 +3964,9 @@ class NovelSessionData extends DataClass
       map['invited_char_id'] = Variable<int>(invitedCharId);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || locationEnterAt != null) {
+      map['location_enter_at'] = Variable<DateTime>(locationEnterAt);
+    }
     return map;
   }
 
@@ -3955,6 +3986,9 @@ class NovelSessionData extends DataClass
           ? const Value.absent()
           : Value(invitedCharId),
       createdAt: Value(createdAt),
+      locationEnterAt: locationEnterAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(locationEnterAt),
     );
   }
 
@@ -3972,6 +4006,7 @@ class NovelSessionData extends DataClass
       currentLocationId: serializer.fromJson<int?>(json['currentLocationId']),
       invitedCharId: serializer.fromJson<int?>(json['invitedCharId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      locationEnterAt: serializer.fromJson<DateTime?>(json['locationEnterAt']),
     );
   }
   @override
@@ -3986,6 +4021,7 @@ class NovelSessionData extends DataClass
       'currentLocationId': serializer.toJson<int?>(currentLocationId),
       'invitedCharId': serializer.toJson<int?>(invitedCharId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
+      'locationEnterAt': serializer.toJson<DateTime?>(locationEnterAt),
     };
   }
 
@@ -3998,6 +4034,7 @@ class NovelSessionData extends DataClass
     Value<int?> currentLocationId = const Value.absent(),
     Value<int?> invitedCharId = const Value.absent(),
     DateTime? createdAt,
+    Value<DateTime?> locationEnterAt = const Value.absent(),
   }) => NovelSessionData(
     id: id ?? this.id,
     novelId: novelId ?? this.novelId,
@@ -4011,6 +4048,9 @@ class NovelSessionData extends DataClass
         ? invitedCharId.value
         : this.invitedCharId,
     createdAt: createdAt ?? this.createdAt,
+    locationEnterAt: locationEnterAt.present
+        ? locationEnterAt.value
+        : this.locationEnterAt,
   );
   NovelSessionData copyWithCompanion(NovelSessionsCompanion data) {
     return NovelSessionData(
@@ -4028,6 +4068,9 @@ class NovelSessionData extends DataClass
           ? data.invitedCharId.value
           : this.invitedCharId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      locationEnterAt: data.locationEnterAt.present
+          ? data.locationEnterAt.value
+          : this.locationEnterAt,
     );
   }
 
@@ -4041,7 +4084,8 @@ class NovelSessionData extends DataClass
           ..write('userCardId: $userCardId, ')
           ..write('currentLocationId: $currentLocationId, ')
           ..write('invitedCharId: $invitedCharId, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('locationEnterAt: $locationEnterAt')
           ..write(')'))
         .toString();
   }
@@ -4056,6 +4100,7 @@ class NovelSessionData extends DataClass
     currentLocationId,
     invitedCharId,
     createdAt,
+    locationEnterAt,
   );
   @override
   bool operator ==(Object other) =>
@@ -4068,7 +4113,8 @@ class NovelSessionData extends DataClass
           other.userCardId == this.userCardId &&
           other.currentLocationId == this.currentLocationId &&
           other.invitedCharId == this.invitedCharId &&
-          other.createdAt == this.createdAt);
+          other.createdAt == this.createdAt &&
+          other.locationEnterAt == this.locationEnterAt);
 }
 
 class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
@@ -4080,6 +4126,7 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
   final Value<int?> currentLocationId;
   final Value<int?> invitedCharId;
   final Value<DateTime> createdAt;
+  final Value<DateTime?> locationEnterAt;
   const NovelSessionsCompanion({
     this.id = const Value.absent(),
     this.novelId = const Value.absent(),
@@ -4089,6 +4136,7 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
     this.currentLocationId = const Value.absent(),
     this.invitedCharId = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.locationEnterAt = const Value.absent(),
   });
   NovelSessionsCompanion.insert({
     this.id = const Value.absent(),
@@ -4099,6 +4147,7 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
     this.currentLocationId = const Value.absent(),
     this.invitedCharId = const Value.absent(),
     this.createdAt = const Value.absent(),
+    this.locationEnterAt = const Value.absent(),
   }) : novelId = Value(novelId);
   static Insertable<NovelSessionData> custom({
     Expression<int>? id,
@@ -4109,6 +4158,7 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
     Expression<int>? currentLocationId,
     Expression<int>? invitedCharId,
     Expression<DateTime>? createdAt,
+    Expression<DateTime>? locationEnterAt,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -4119,6 +4169,7 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
       if (currentLocationId != null) 'current_location_id': currentLocationId,
       if (invitedCharId != null) 'invited_char_id': invitedCharId,
       if (createdAt != null) 'created_at': createdAt,
+      if (locationEnterAt != null) 'location_enter_at': locationEnterAt,
     });
   }
 
@@ -4131,6 +4182,7 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
     Value<int?>? currentLocationId,
     Value<int?>? invitedCharId,
     Value<DateTime>? createdAt,
+    Value<DateTime?>? locationEnterAt,
   }) {
     return NovelSessionsCompanion(
       id: id ?? this.id,
@@ -4141,6 +4193,7 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
       currentLocationId: currentLocationId ?? this.currentLocationId,
       invitedCharId: invitedCharId ?? this.invitedCharId,
       createdAt: createdAt ?? this.createdAt,
+      locationEnterAt: locationEnterAt ?? this.locationEnterAt,
     );
   }
 
@@ -4171,6 +4224,9 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
+    if (locationEnterAt.present) {
+      map['location_enter_at'] = Variable<DateTime>(locationEnterAt.value);
+    }
     return map;
   }
 
@@ -4184,7 +4240,8 @@ class NovelSessionsCompanion extends UpdateCompanion<NovelSessionData> {
           ..write('userCardId: $userCardId, ')
           ..write('currentLocationId: $currentLocationId, ')
           ..write('invitedCharId: $invitedCharId, ')
-          ..write('createdAt: $createdAt')
+          ..write('createdAt: $createdAt, ')
+          ..write('locationEnterAt: $locationEnterAt')
           ..write(')'))
         .toString();
   }
@@ -5095,6 +5152,15 @@ class $MessagesTable extends Messages
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _extraMeta = const VerificationMeta('extra');
+  @override
+  late final GeneratedColumn<String> extra = GeneratedColumn<String>(
+    'extra',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -5106,6 +5172,7 @@ class $MessagesTable extends Messages
     imagePath,
     modelName,
     isActive,
+    extra,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -5170,6 +5237,12 @@ class $MessagesTable extends Messages
         isActive.isAcceptableOrUnknown(data['is_active']!, _isActiveMeta),
       );
     }
+    if (data.containsKey('extra')) {
+      context.handle(
+        _extraMeta,
+        extra.isAcceptableOrUnknown(data['extra']!, _extraMeta),
+      );
+    }
     return context;
   }
 
@@ -5217,6 +5290,10 @@ class $MessagesTable extends Messages
         DriftSqlType.bool,
         data['${effectivePrefix}is_active'],
       )!,
+      extra: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}extra'],
+      ),
     );
   }
 
@@ -5239,6 +5316,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
   final String? imagePath;
   final String modelName;
   final bool isActive;
+  final String? extra;
   const MessageData({
     required this.id,
     required this.chatId,
@@ -5249,6 +5327,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     this.imagePath,
     required this.modelName,
     required this.isActive,
+    this.extra,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -5268,6 +5347,9 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     }
     map['model_name'] = Variable<String>(modelName);
     map['is_active'] = Variable<bool>(isActive);
+    if (!nullToAbsent || extra != null) {
+      map['extra'] = Variable<String>(extra);
+    }
     return map;
   }
 
@@ -5286,6 +5368,9 @@ class MessageData extends DataClass implements Insertable<MessageData> {
           : Value(imagePath),
       modelName: Value(modelName),
       isActive: Value(isActive),
+      extra: extra == null && nullToAbsent
+          ? const Value.absent()
+          : Value(extra),
     );
   }
 
@@ -5306,6 +5391,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       imagePath: serializer.fromJson<String?>(json['imagePath']),
       modelName: serializer.fromJson<String>(json['modelName']),
       isActive: serializer.fromJson<bool>(json['isActive']),
+      extra: serializer.fromJson<String?>(json['extra']),
     );
   }
   @override
@@ -5323,6 +5409,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       'imagePath': serializer.toJson<String?>(imagePath),
       'modelName': serializer.toJson<String>(modelName),
       'isActive': serializer.toJson<bool>(isActive),
+      'extra': serializer.toJson<String?>(extra),
     };
   }
 
@@ -5336,6 +5423,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     Value<String?> imagePath = const Value.absent(),
     String? modelName,
     bool? isActive,
+    Value<String?> extra = const Value.absent(),
   }) => MessageData(
     id: id ?? this.id,
     chatId: chatId ?? this.chatId,
@@ -5346,6 +5434,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     imagePath: imagePath.present ? imagePath.value : this.imagePath,
     modelName: modelName ?? this.modelName,
     isActive: isActive ?? this.isActive,
+    extra: extra.present ? extra.value : this.extra,
   );
   MessageData copyWithCompanion(MessagesCompanion data) {
     return MessageData(
@@ -5358,6 +5447,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
       imagePath: data.imagePath.present ? data.imagePath.value : this.imagePath,
       modelName: data.modelName.present ? data.modelName.value : this.modelName,
       isActive: data.isActive.present ? data.isActive.value : this.isActive,
+      extra: data.extra.present ? data.extra.value : this.extra,
     );
   }
 
@@ -5372,7 +5462,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
           ..write('parentId: $parentId, ')
           ..write('imagePath: $imagePath, ')
           ..write('modelName: $modelName, ')
-          ..write('isActive: $isActive')
+          ..write('isActive: $isActive, ')
+          ..write('extra: $extra')
           ..write(')'))
         .toString();
   }
@@ -5388,6 +5479,7 @@ class MessageData extends DataClass implements Insertable<MessageData> {
     imagePath,
     modelName,
     isActive,
+    extra,
   );
   @override
   bool operator ==(Object other) =>
@@ -5401,7 +5493,8 @@ class MessageData extends DataClass implements Insertable<MessageData> {
           other.parentId == this.parentId &&
           other.imagePath == this.imagePath &&
           other.modelName == this.modelName &&
-          other.isActive == this.isActive);
+          other.isActive == this.isActive &&
+          other.extra == this.extra);
 }
 
 class MessagesCompanion extends UpdateCompanion<MessageData> {
@@ -5414,6 +5507,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
   final Value<String?> imagePath;
   final Value<String> modelName;
   final Value<bool> isActive;
+  final Value<String?> extra;
   const MessagesCompanion({
     this.id = const Value.absent(),
     this.chatId = const Value.absent(),
@@ -5424,6 +5518,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     this.imagePath = const Value.absent(),
     this.modelName = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.extra = const Value.absent(),
   });
   MessagesCompanion.insert({
     this.id = const Value.absent(),
@@ -5435,6 +5530,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     this.imagePath = const Value.absent(),
     this.modelName = const Value.absent(),
     this.isActive = const Value.absent(),
+    this.extra = const Value.absent(),
   }) : chatId = Value(chatId),
        role = Value(role),
        content = Value(content),
@@ -5449,6 +5545,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     Expression<String>? imagePath,
     Expression<String>? modelName,
     Expression<bool>? isActive,
+    Expression<String>? extra,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -5460,6 +5557,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
       if (imagePath != null) 'image_path': imagePath,
       if (modelName != null) 'model_name': modelName,
       if (isActive != null) 'is_active': isActive,
+      if (extra != null) 'extra': extra,
     });
   }
 
@@ -5473,6 +5571,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     Value<String?>? imagePath,
     Value<String>? modelName,
     Value<bool>? isActive,
+    Value<String?>? extra,
   }) {
     return MessagesCompanion(
       id: id ?? this.id,
@@ -5484,6 +5583,7 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
       imagePath: imagePath ?? this.imagePath,
       modelName: modelName ?? this.modelName,
       isActive: isActive ?? this.isActive,
+      extra: extra ?? this.extra,
     );
   }
 
@@ -5519,6 +5619,9 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
     if (isActive.present) {
       map['is_active'] = Variable<bool>(isActive.value);
     }
+    if (extra.present) {
+      map['extra'] = Variable<String>(extra.value);
+    }
     return map;
   }
 
@@ -5533,7 +5636,8 @@ class MessagesCompanion extends UpdateCompanion<MessageData> {
           ..write('parentId: $parentId, ')
           ..write('imagePath: $imagePath, ')
           ..write('modelName: $modelName, ')
-          ..write('isActive: $isActive')
+          ..write('isActive: $isActive, ')
+          ..write('extra: $extra')
           ..write(')'))
         .toString();
   }
@@ -12362,6 +12466,7 @@ typedef $$NovelSessionsTableCreateCompanionBuilder =
       Value<int?> currentLocationId,
       Value<int?> invitedCharId,
       Value<DateTime> createdAt,
+      Value<DateTime?> locationEnterAt,
     });
 typedef $$NovelSessionsTableUpdateCompanionBuilder =
     NovelSessionsCompanion Function({
@@ -12373,6 +12478,7 @@ typedef $$NovelSessionsTableUpdateCompanionBuilder =
       Value<int?> currentLocationId,
       Value<int?> invitedCharId,
       Value<DateTime> createdAt,
+      Value<DateTime?> locationEnterAt,
     });
 
 final class $$NovelSessionsTableReferences
@@ -12504,6 +12610,11 @@ class $$NovelSessionsTableFilterComposer
 
   ColumnFilters<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get locationEnterAt => $composableBuilder(
+    column: $table.locationEnterAt,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -12654,6 +12765,11 @@ class $$NovelSessionsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get locationEnterAt => $composableBuilder(
+    column: $table.locationEnterAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$NovelsTableOrderingComposer get novelId {
     final $$NovelsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -12767,6 +12883,11 @@ class $$NovelSessionsTableAnnotationComposer
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get locationEnterAt => $composableBuilder(
+    column: $table.locationEnterAt,
+    builder: (column) => column,
+  );
 
   $$NovelsTableAnnotationComposer get novelId {
     final $$NovelsTableAnnotationComposer composer = $composerBuilder(
@@ -12929,6 +13050,7 @@ class $$NovelSessionsTableTableManager
                 Value<int?> currentLocationId = const Value.absent(),
                 Value<int?> invitedCharId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> locationEnterAt = const Value.absent(),
               }) => NovelSessionsCompanion(
                 id: id,
                 novelId: novelId,
@@ -12938,6 +13060,7 @@ class $$NovelSessionsTableTableManager
                 currentLocationId: currentLocationId,
                 invitedCharId: invitedCharId,
                 createdAt: createdAt,
+                locationEnterAt: locationEnterAt,
               ),
           createCompanionCallback:
               ({
@@ -12949,6 +13072,7 @@ class $$NovelSessionsTableTableManager
                 Value<int?> currentLocationId = const Value.absent(),
                 Value<int?> invitedCharId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime?> locationEnterAt = const Value.absent(),
               }) => NovelSessionsCompanion.insert(
                 id: id,
                 novelId: novelId,
@@ -12958,6 +13082,7 @@ class $$NovelSessionsTableTableManager
                 currentLocationId: currentLocationId,
                 invitedCharId: invitedCharId,
                 createdAt: createdAt,
+                locationEnterAt: locationEnterAt,
               ),
           withReferenceMapper: (p0) => p0
               .map(
@@ -14346,6 +14471,7 @@ typedef $$MessagesTableCreateCompanionBuilder =
       Value<String?> imagePath,
       Value<String> modelName,
       Value<bool> isActive,
+      Value<String?> extra,
     });
 typedef $$MessagesTableUpdateCompanionBuilder =
     MessagesCompanion Function({
@@ -14358,6 +14484,7 @@ typedef $$MessagesTableUpdateCompanionBuilder =
       Value<String?> imagePath,
       Value<String> modelName,
       Value<bool> isActive,
+      Value<String?> extra,
     });
 
 final class $$MessagesTableReferences
@@ -14429,6 +14556,11 @@ class $$MessagesTableFilterComposer
 
   ColumnFilters<bool> get isActive => $composableBuilder(
     column: $table.isActive,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get extra => $composableBuilder(
+    column: $table.extra,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -14505,6 +14637,11 @@ class $$MessagesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get extra => $composableBuilder(
+    column: $table.extra,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   $$ChatsTableOrderingComposer get chatId {
     final $$ChatsTableOrderingComposer composer = $composerBuilder(
       composer: this,
@@ -14561,6 +14698,9 @@ class $$MessagesTableAnnotationComposer
 
   GeneratedColumn<bool> get isActive =>
       $composableBuilder(column: $table.isActive, builder: (column) => column);
+
+  GeneratedColumn<String> get extra =>
+      $composableBuilder(column: $table.extra, builder: (column) => column);
 
   $$ChatsTableAnnotationComposer get chatId {
     final $$ChatsTableAnnotationComposer composer = $composerBuilder(
@@ -14623,6 +14763,7 @@ class $$MessagesTableTableManager
                 Value<String?> imagePath = const Value.absent(),
                 Value<String> modelName = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<String?> extra = const Value.absent(),
               }) => MessagesCompanion(
                 id: id,
                 chatId: chatId,
@@ -14633,6 +14774,7 @@ class $$MessagesTableTableManager
                 imagePath: imagePath,
                 modelName: modelName,
                 isActive: isActive,
+                extra: extra,
               ),
           createCompanionCallback:
               ({
@@ -14645,6 +14787,7 @@ class $$MessagesTableTableManager
                 Value<String?> imagePath = const Value.absent(),
                 Value<String> modelName = const Value.absent(),
                 Value<bool> isActive = const Value.absent(),
+                Value<String?> extra = const Value.absent(),
               }) => MessagesCompanion.insert(
                 id: id,
                 chatId: chatId,
@@ -14655,6 +14798,7 @@ class $$MessagesTableTableManager
                 imagePath: imagePath,
                 modelName: modelName,
                 isActive: isActive,
+                extra: extra,
               ),
           withReferenceMapper: (p0) => p0
               .map(

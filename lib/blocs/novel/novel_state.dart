@@ -21,10 +21,14 @@ class NovelLoadSuccessState extends NovelState {
   final NovelLocation location;
   final List<NovelLocation> allLocations;
   final bool isAiTyping;
+  final bool isLongTransition;
   final String? voice;
   final bool soundFeatureAvailable;
   final File? selectedImageFile;
-  final int? lockMessageId;
+  final DateTime? lockMessageDate;
+
+  bool get isWithInvitedChar =>
+      char != null && char!.type != CharType.novelNarrator && location.character?.id != char!.id;
 
   NovelLoadSuccessState({
     required this.sessionId,
@@ -37,7 +41,8 @@ class NovelLoadSuccessState extends NovelState {
     required this.voice,
     required this.soundFeatureAvailable,
     required this.isAiTyping,
-    required this.lockMessageId,
+    required this.lockMessageDate,
+    required this.isLongTransition,
     this.selectedImageFile,
   });
 
@@ -50,10 +55,11 @@ class NovelLoadSuccessState extends NovelState {
     NovelLocation? location,
     List<NovelLocation>? allLocations,
     bool? isAiTyping,
+    bool? isTransition,
     String? voice,
     bool? soundFeatureAvailable,
     File? selectedImageFile,
-    int? lockMessageId,
+    DateTime? lockMessageDate,
     bool isResetImage = false,
   }) {
     return NovelLoadSuccessState(
@@ -68,7 +74,8 @@ class NovelLoadSuccessState extends NovelState {
       soundFeatureAvailable: soundFeatureAvailable ?? this.soundFeatureAvailable,
       selectedImageFile: selectedImageFile ?? (!isResetImage ? this.selectedImageFile : null),
       isAiTyping: isAiTyping ?? this.isAiTyping,
-      lockMessageId: lockMessageId ?? this.lockMessageId,
+      isLongTransition: isTransition ?? this.isLongTransition,
+      lockMessageDate: lockMessageDate ?? this.lockMessageDate,
     );
   }
 }
