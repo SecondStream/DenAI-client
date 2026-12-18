@@ -5,6 +5,7 @@ import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/models/char.dart';
 import 'package:den_ai/models/message.dart';
 import 'package:den_ai/screens/chat_screen.dart';
+import 'package:den_ai/screens/novel_screen.dart';
 import 'package:den_ai/widgets/local_r_image.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
 import 'package:flutter/material.dart';
@@ -14,6 +15,7 @@ import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:path/path.dart' as p;
 import 'package:url_launcher/url_launcher.dart';
 
+import 'location_transition_banner.dart';
 import 'message_bubble.dart';
 
 class NovelBottomHud extends StatelessWidget {
@@ -30,6 +32,7 @@ class NovelBottomHud extends StatelessWidget {
   final bool chatAvailable;
   final bool isRegenerationActive;
   final TextEditingController textController;
+  final NovelTransitionViewData? transition;
 
   final ValueChanged<int>? onPrevSwipe;
   final ValueChanged<int>? onNextSwipe;
@@ -54,6 +57,7 @@ class NovelBottomHud extends StatelessWidget {
     this.isCharacterThinking = false,
     this.isRegenerationActive = false,
     required this.textController,
+    this.transition,
     this.onPrevSwipe,
     this.onNextSwipe,
     this.onRegenerate,
@@ -99,26 +103,42 @@ class NovelBottomHud extends StatelessWidget {
                       color: theme.colorScheme.outlineVariant.withValues(alpha: 0.2),
                     ),
                   ),
-                  child: SingleChildScrollView(
-                    child: SelectionArea(
-                      child: Opacity(
-                        opacity: isCharacterThinking ? .5 : 1,
-                        child: GptMarkdown(
-                          message?.content ?? '',
-                          useDollarSignsForLatex: true,
-                          style: const TextStyle(color: Colors.white, fontSize: 15, height: 1.4),
-                          inlinePatterns: [ItalicPattern()],
-                          imageBuilder: (context, imageUrl, width, height) => LocalRoundedImage(
-                            imagePath: imageUrl.startsWith('http')
-                                ? imageUrl
-                                : p.join(AppEnv.baseUrl, imageUrl),
-                            width: width,
-                            height: height,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: transition != null
+                        ? LocationTransitionBanner(
+                            key: const ValueKey('transition'),
+                            transition: transition!,
+                          )
+                        : Container(
+                            alignment: Alignment.topLeft,
+                            child: SingleChildScrollView(
+                              child: SelectionArea(
+                                child: Opacity(
+                                  opacity: isCharacterThinking ? .5 : 1,
+                                  child: GptMarkdown(
+                                    message?.content ?? '',
+                                    useDollarSignsForLatex: true,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 15,
+                                      height: 1.4,
+                                    ),
+                                    inlinePatterns: [ItalicPattern()],
+                                    imageBuilder: (context, imageUrl, width, height) =>
+                                        LocalRoundedImage(
+                                          imagePath: imageUrl.startsWith('http')
+                                              ? imageUrl
+                                              : p.join(AppEnv.baseUrl, imageUrl),
+                                          width: width,
+                                          height: height,
+                                        ),
+                                    onLinkTap: (url, title) => launchUrl(Uri.parse(url)),
+                                  ),
+                                ),
+                              ),
+                            ),
                           ),
-                          onLinkTap: (url, title) => launchUrl(Uri.parse(url)),
-                        ),
-                      ),
-                    ),
                   ),
                 ),
               ),
@@ -134,16 +154,21 @@ class NovelBottomHud extends StatelessWidget {
                 Positioned(
                   top: isDesktop ? 5 : 9,
                   left: 14,
-                  child: _CharacterPortraitCard(
-                    character: char,
-                    size: portraitSize,
-                    isThinking: isCharacterThinking,
+                  child: AnimatedOpacity(
+                    opacity: transition == null ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 250),
+                    child: _CharacterPortraitCard(
+                      character: char,
+                      size: portraitSize,
+                      isThinking: isCharacterThinking,
+                    ),
                   ),
                 ),
 
               if (name != null &&
                   name.isNotEmpty &&
-                  (char != null && char.type != CharType.novelNarrator))
+                  (char != null && char.type != CharType.novelNarrator) &&
+                  transition == null)
                 Positioned(
                   top: showPortrait ? (bubbleTopOffset - badgeHeight / 2) : (isDesktop ? 0 : -5),
                   left: showPortrait ? (portraitSize + 20) : 14,
@@ -219,7 +244,7 @@ class NovelBottomHud extends StatelessWidget {
                 ),
               ),
 
-              if (message != null)
+              if (message != null && transition == null)
                 Positioned(
                   bottom: isDesktop ? 0 : -5,
                   right: 14,
@@ -273,13 +298,13 @@ class NovelBottomHud extends StatelessWidget {
                       actions: <Type, Action<Intent>>{
                         SendMessageIntent: CallbackAction<SendMessageIntent>(
                           onInvoke: (SendMessageIntent intent) {
-                            if (!isGenerating) onSend();
+                            if (!isGenerating && transition == null) onSend();
                             return null;
                           },
                         ),
                       },
                       child: TextField(
-                        enabled: chatAvailable && !isGenerating,
+                        enabled: chatAvailable && !isGenerating && transition == null,
                         keyboardType: TextInputType.multiline,
                         controller: textController,
                         minLines: 1,
@@ -287,7 +312,9 @@ class NovelBottomHud extends StatelessWidget {
                         decoration: InputDecoration(
                           hintText: !chatAvailable
                               ? loc.chatUnavailable
-                              : (isGenerating ? loc.characterTyping : loc.writeSomething),
+                              : transition == null
+                              ? (isGenerating ? loc.characterTyping : loc.writeSomething)
+                              : loc.transitionHint,
                           fillColor: theme.cardColor,
                           filled: true,
                           border: OutlineInputBorder(
@@ -304,8 +331,8 @@ class NovelBottomHud extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 IconButton.filled(
-                  onPressed: isGenerating ? null : onSend,
-                  icon: isGenerating
+                  onPressed: isGenerating || transition != null ? null : onSend,
+                  icon: isGenerating || transition != null
                       ? const SizedBox(
                           width: 18,
                           height: 18,

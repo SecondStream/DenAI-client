@@ -74,6 +74,13 @@ class _NovelScreenState extends State<NovelScreen> {
               body: Center(child: Text(loc.getError(state.errType))),
             );
           } else if (state is NovelLoadSuccessState) {
+            NovelTransitionViewData? transition;
+            if (state.targetLocationId != null) {
+              transition = NovelTransitionViewData(
+                from: state.location,
+                to: state.allLocations.firstWhere((l) => l.id == state.targetLocationId),
+              );
+            }
             final status = AppStatus.of(context);
             final location = state.location;
             final char = state.char;
@@ -91,7 +98,7 @@ class _NovelScreenState extends State<NovelScreen> {
                 message.parentId! > 0;
 
             if (state.char != null) {
-              sprite = null; // 'assets/images/lynx_sprite.webp'; // tmp
+              sprite = 'assets/images/lynx_sprite.webp'; // tmp
             }
 
             return AppScaffold(
@@ -111,7 +118,9 @@ class _NovelScreenState extends State<NovelScreen> {
                 actions: [
                   if (state.isWithInvitedChar)
                     ElevatedButton.icon(
-                      onPressed: () => _returnToHomeLocation(context, loc),
+                      onPressed: state.isAiTyping || transition != null
+                          ? null
+                          : () => _returnToHomeLocation(context, loc),
                       icon: const Icon(Icons.arrow_back, size: 18),
                       label: Text(loc.locationBackMenuBtn),
                       style: ElevatedButton.styleFrom(
@@ -122,12 +131,15 @@ class _NovelScreenState extends State<NovelScreen> {
                     LocationsMenuButton(
                       locations: state.allLocations,
                       currentLocation: state.location,
-                      onLocationSelected: (location) =>
-                          _gotoLocation(context, loc, location, state.location),
+                      onLocationSelected: state.isAiTyping || transition != null
+                          ? null
+                          : (location) => _gotoLocation(context, loc, location, state.location),
                     ),
                   const SizedBox(width: 12),
                   IconButton.filledTonal(
-                    onPressed: () => _openHistorySheet(context),
+                    onPressed: state.isAiTyping || transition != null
+                        ? null
+                        : () => _openHistorySheet(context),
                     tooltip: loc.dialogHistory,
                     icon: const Icon(Icons.history_edu_outlined),
                     style: IconButton.styleFrom(
@@ -158,34 +170,38 @@ class _NovelScreenState extends State<NovelScreen> {
                         // if (locationBg != null)
                         //   Image(image: locationBg, fit: BoxFit.cover, gaplessPlayback: true),
 
-                        if (sprite != null)
+                        if (char != null && char.type != CharType.novelNarrator && sprite != null)
                           Positioned(
                             left: 0,
                             right: 0,
                             bottom: 0,
                             height: math.min(constraints.maxHeight * 0.9, 1040.0),
-                            child: ClipRect(
-                              child: OverflowBox(
-                                maxWidth: double.infinity,
-                                alignment: Alignment.bottomCenter,
-                                child: TweenAnimationBuilder<double>(
-                                  tween: Tween<double>(end: isCharacterThinking ? 0.45 : 0.0),
-                                  duration: const Duration(milliseconds: 250),
-                                  curve: Curves.easeInOut,
-                                  builder: (context, alpha, child) {
-                                    return ColorFiltered(
-                                      colorFilter: ColorFilter.mode(
-                                        Colors.black.withValues(alpha: alpha),
-                                        BlendMode.srcATop,
-                                      ),
-                                      child: child,
-                                    );
-                                  },
-                                  child: Image(
-                                    image: AssetImage(sprite!),
-                                    fit: BoxFit.fitHeight,
-                                    alignment: Alignment.bottomCenter,
-                                    gaplessPlayback: true,
+                            child: AnimatedOpacity(
+                              opacity: transition == null ? 1.0 : 0.0,
+                              duration: const Duration(milliseconds: 250),
+                              child: ClipRect(
+                                child: OverflowBox(
+                                  maxWidth: double.infinity,
+                                  alignment: Alignment.bottomCenter,
+                                  child: TweenAnimationBuilder<double>(
+                                    tween: Tween<double>(end: isCharacterThinking ? 0.45 : 0.0),
+                                    duration: const Duration(milliseconds: 250),
+                                    curve: Curves.easeInOut,
+                                    builder: (context, alpha, child) {
+                                      return ColorFiltered(
+                                        colorFilter: ColorFilter.mode(
+                                          Colors.black.withValues(alpha: alpha),
+                                          BlendMode.srcATop,
+                                        ),
+                                        child: child,
+                                      );
+                                    },
+                                    child: Image(
+                                      image: AssetImage(sprite!),
+                                      fit: BoxFit.fitHeight,
+                                      alignment: Alignment.bottomCenter,
+                                      gaplessPlayback: true,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -202,6 +218,7 @@ class _NovelScreenState extends State<NovelScreen> {
                                 character: state.char,
                                 lockMessageDate: state.lockMessageDate,
                                 textController: _messageController,
+                                transition: transition,
                                 isGenerating: state.isAiTyping,
                                 isShowInput: state.chatId != null,
                                 isShowAvatar: isShowAvatar,
@@ -351,4 +368,11 @@ class _NovelScreenState extends State<NovelScreen> {
   }
 
   void _openHistorySheet(BuildContext context) {}
+}
+
+class NovelTransitionViewData {
+  final NovelLocation from;
+  final NovelLocation to;
+
+  NovelTransitionViewData({required this.from, required this.to});
 }

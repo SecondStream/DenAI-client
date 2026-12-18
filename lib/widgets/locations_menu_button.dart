@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 class LocationsMenuButton extends StatelessWidget {
   final List<NovelLocation> locations;
   final NovelLocation currentLocation;
-  final void Function(NovelLocation target) onLocationSelected;
+  final void Function(NovelLocation target)? onLocationSelected;
 
   const LocationsMenuButton({
     super.key,
@@ -44,7 +44,7 @@ class LocationsMenuButton extends StatelessWidget {
         final canInvite = !hasCharacter && location.isSocial;
 
         return MenuItemButton(
-          onPressed: isCurrent ? null : () => onLocationSelected(location),
+          onPressed: isCurrent || onLocationSelected == null ? null : () => onLocationSelected?.call(location),
           style: MenuItemButton.styleFrom(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             minimumSize: const Size(240, 48),
@@ -70,13 +70,13 @@ class LocationsMenuButton extends StatelessWidget {
       }).toList(),
       builder: (context, controller, child) {
         return ElevatedButton.icon(
-          onPressed: () {
+          onPressed: onLocationSelected != null ? () {
             if (controller.isOpen) {
               controller.close();
             } else {
               controller.open();
             }
-          },
+          } : null,
           icon: const Icon(Icons.explore_outlined, size: 18),
           label: Text(loc.locationMenuBtn),
           style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 17, horizontal: 14)),

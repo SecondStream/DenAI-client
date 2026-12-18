@@ -27,8 +27,8 @@ class ImportedCardData {
 }
 
 class ImportedFromAssetsCardData extends ImportedCardData {
-  final String avatar;
-  final String background;
+  final String? avatar;
+  final String? background;
   final String chatTitle;
 
   ImportedFromAssetsCardData({

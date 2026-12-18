@@ -68,6 +68,7 @@ class AppLocalization {
       'new_chat_tooltip': 'Start New Chat',
       'history_tooltip': 'Edit history',
       'character_typing': 'Character is typing...',
+      'transition_hint': 'Changing location...',
       'character_named_thinking': '{name} is thinking...',
       'select_chat': 'Select Chat',
       'change_role_button': 'Change Role',
@@ -438,6 +439,7 @@ class AppLocalization {
       'new_chat_tooltip': 'Начать новый чат',
       'history_tooltip': 'Редактировать историю',
       'character_typing': 'Персонаж отвечает...',
+      'transition_hint': 'Смена локации...',
       'character_named_thinking': '{name} думает...',
       'select_chat': 'Выберите чат',
       'change_role_button': 'Сменить роль',
@@ -996,6 +998,7 @@ class AppLocalization {
   String get newChatTooltip => _get('new_chat_tooltip');
   String get historyTooltip => _get('history_tooltip');
   String get characterTyping => _get('character_typing');
+  String get transitionHint => _get('transition_hint');
   String get selectChat => _get('select_chat');
   String get changeRoleButton => _get('change_role_button');
   String get selectRoleButton => _get('select_role_button');

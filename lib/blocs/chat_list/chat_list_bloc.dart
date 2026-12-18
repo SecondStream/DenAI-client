@@ -97,12 +97,22 @@ class ChatsListBloc extends Bloc<ChatsListEvent, ChatsListState> {
   }
 
   Future<Char> _addCharacter(ImportedFromAssetsCardData charData, CharType type) async {
-    final avatar = await rootBundle.load(charData.avatar);
-    final ext = charData.avatar.split('.').last;
-    final avatarPath = await FileTool.saveAvatarBytes(avatar.buffer.asUint8List(), ext);
-    final bg = await rootBundle.load(charData.background);
-    final extBg = charData.background.split('.').last;
-    final backgroundPath = await FileTool.saveBackgroundBytes(bg.buffer.asUint8List(), extBg);
+    String? avatarPath;
+    String? backgroundPath;
+    try {
+      final avatar = charData.avatar != null ? await rootBundle.load(charData.avatar!) : null;
+      final ext = avatar != null ? charData.avatar!.split('.').last : null;
+      avatarPath = avatar != null
+          ? await FileTool.saveAvatarBytes(avatar.buffer.asUint8List(), ext!)
+          : null;
+
+      final bg = charData.background != null ? await rootBundle.load(charData.background!) : null;
+      final extBg = bg != null ? charData.background!.split('.').last : null;
+      backgroundPath = bg != null
+          ? await FileTool.saveBackgroundBytes(bg.buffer.asUint8List(), extBg!)
+          : null;
+    } catch (_) {}
+
     var hiddenPrompt = '';
     try {
       String hiddenData = charData.extensions[Consts.hiddenPromptName] ?? '';

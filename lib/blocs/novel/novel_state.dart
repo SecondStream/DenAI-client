@@ -21,7 +21,7 @@ class NovelLoadSuccessState extends NovelState {
   final NovelLocation location;
   final List<NovelLocation> allLocations;
   final bool isAiTyping;
-  final bool isLongTransition;
+  final int? targetLocationId;
   final String? voice;
   final bool soundFeatureAvailable;
   final File? selectedImageFile;
@@ -42,7 +42,7 @@ class NovelLoadSuccessState extends NovelState {
     required this.soundFeatureAvailable,
     required this.isAiTyping,
     required this.lockMessageDate,
-    required this.isLongTransition,
+    required this.targetLocationId,
     this.selectedImageFile,
   });
 
@@ -55,7 +55,7 @@ class NovelLoadSuccessState extends NovelState {
     NovelLocation? location,
     List<NovelLocation>? allLocations,
     bool? isAiTyping,
-    bool? isTransition,
+    int? targetLocationId,
     String? voice,
     bool? soundFeatureAvailable,
     File? selectedImageFile,
@@ -74,7 +74,7 @@ class NovelLoadSuccessState extends NovelState {
       soundFeatureAvailable: soundFeatureAvailable ?? this.soundFeatureAvailable,
       selectedImageFile: selectedImageFile ?? (!isResetImage ? this.selectedImageFile : null),
       isAiTyping: isAiTyping ?? this.isAiTyping,
-      isLongTransition: isTransition ?? this.isLongTransition,
+      targetLocationId: targetLocationId ?? this.targetLocationId,
       lockMessageDate: lockMessageDate ?? this.lockMessageDate,
     );
   }

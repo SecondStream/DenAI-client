@@ -291,7 +291,7 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
         soundFeatureAvailable: false,
         isAiTyping: isAiTyping,
         lockMessageDate: session.locationEnterAt,
-        isLongTransition: false,
+        targetLocationId: null,
       ),
     );
   }
@@ -301,7 +301,7 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     var currentState = state as NovelLoadSuccessState;
     if (currentState.isAiTyping) return;
 
-    currentState = currentState.copyWith(isTransition: true);
+    currentState = currentState.copyWith(targetLocationId: event.targetLocationId);
     emit(currentState);
 
     try {
@@ -376,7 +376,7 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
       );
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.load, error: e, stackTrace: st));
-      emit(currentState.copyWith(isTransition: false));
+      emit(currentState.copyWith(targetLocationId: null));
     }
   }
 
@@ -388,9 +388,6 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     var currentState = state as NovelLoadSuccessState;
     if (currentState.isAiTyping) return;
 
-    currentState = currentState.copyWith(isTransition: true);
-    emit(currentState);
-
     try {
       final currentChar = currentState.char;
       final chatId = currentState.chatId;
@@ -400,6 +397,9 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
           .where((l) => l.character?.id == currentChar.id)
           .firstOrNull;
       if (homeLocation == null) throw Exception('Home location not found.');
+
+      currentState = currentState.copyWith(targetLocationId: homeLocation.id);
+      emit(currentState);
 
       final session = await _novelRepository.getSessionById(currentState.sessionId);
       if (session == null) throw Exception('Session not found');
@@ -457,7 +457,7 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
       );
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.load, error: e, stackTrace: st));
-      emit(currentState.copyWith(isTransition: false));
+      emit(currentState.copyWith(targetLocationId: null));
     }
   }
 
