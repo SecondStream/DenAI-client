@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 import 'package:den_ai/consts/consts.dart';
+import 'package:den_ai/models/char_media.dart';
 import 'package:den_ai/repositories/base_repository.dart';
 import 'package:den_ai/repositories/database.dart';
 import 'package:drift/drift.dart'
@@ -46,8 +47,7 @@ class ChatsRepository extends BaseRepository {
           db.messages.chatId.equalsExp(db.chats.id),
         ]),
       ),
-    ])
-      ..where(db.chats.novelSessionNodeId.isNull());
+    ])..where(db.chats.novelSessionNodeId.isNull());
 
     final List<TypedResult> rows = await query.get();
     final List<ChatCard> chatList = [];
@@ -58,7 +58,7 @@ class ChatsRepository extends BaseRepository {
       final messageData = row.readTableOrNull(db.messages);
 
       if (charData == null) continue;
-      final char = Char.fromDb(charData, lorebooks: const <Lorebook>[]);
+      final char = CharPreview.fromDb(charData);
 
       chatList.add(
         ChatCard(
@@ -95,6 +95,7 @@ class ChatsRepository extends BaseRepository {
 
       final charQuery =
           db.select(db.chars).join([
+              leftOuterJoin(db.charMedias, db.charMedias.charId.equalsExp(db.chars.id)),
               leftOuterJoin(db.charLorebooks, db.charLorebooks.charId.equalsExp(db.chars.id)),
               leftOuterJoin(db.lorebooks, db.lorebooks.id.equalsExp(db.charLorebooks.lorebookId)),
               leftOuterJoin(db.loreEntries, db.loreEntries.lorebookId.equalsExp(db.lorebooks.id)),
@@ -110,10 +111,15 @@ class ChatsRepository extends BaseRepository {
       final charDataObj = charRows.first.readTable(db.chars);
       final Map<int, LorebookData> uniqueBooks = {};
       final Map<int, List<LoreEntry>> bookEntries = {};
+      final Map<String, CharMedia> sprites = {};
 
       for (final row in charRows) {
         final bookData = row.readTableOrNull(db.lorebooks);
         final entryData = row.readTableOrNull(db.loreEntries);
+        final media = row.readTableOrNull(db.charMedias);
+        if (media != null) {
+          if (media.type == MediaType.sprite) sprites[media.name] = CharMedia.fromDb(media);
+        }
 
         if (bookData != null) {
           uniqueBooks[bookData.id] = bookData;
@@ -144,7 +150,11 @@ class ChatsRepository extends BaseRepository {
         );
       }).toList();
 
-      final finalChar = Char.fromDb(charDataObj, lorebooks: finalLorebooks);
+      final finalChar = Char.fromDb(
+        charDataObj,
+        lorebooks: finalLorebooks,
+        sprites: sprites.values.toList(),
+      );
 
       final List<MessageData> messageRows =
           await (db.select(db.messages)
@@ -210,6 +220,7 @@ class ChatsRepository extends BaseRepository {
             innerJoin(db.chats, db.chats.id.equalsExp(db.messages.chatId)),
           ])
           ..where(db.chats.charId.equals(charId))
+          ..where(db.chats.novelSessionNodeId.isNull())
           ..orderBy([OrderingTerm(expression: db.messages.createdAt, mode: OrderingMode.desc)])
           ..limit(1);
 
@@ -223,6 +234,7 @@ class ChatsRepository extends BaseRepository {
     final latestChatRow =
         await (db.select(db.chats)
               ..where((tbl) => tbl.charId.equals(charId))
+              ..where((tbl) => tbl.novelSessionNodeId.isNull())
               ..orderBy([(tbl) => OrderingTerm(expression: tbl.createdAt, mode: OrderingMode.desc)])
               ..limit(1))
             .getSingleOrNull();

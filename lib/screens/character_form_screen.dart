@@ -2,11 +2,14 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:den_ai/application/env.dart';
+import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
+import 'package:den_ai/models/char_media.dart';
 import 'package:den_ai/widgets/app_scaffold.dart';
 import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/dialogs/confirmation_dialog.dart';
+import 'package:den_ai/widgets/sprite_slot_card.dart';
 import 'package:den_ai/widgets/status.dart';
 import 'package:den_ai/blocs/character_form/character_form_bloc.dart';
 import 'package:den_ai/extensions/navigation_ext.dart';
@@ -45,10 +48,12 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
   late final TextEditingController _notesController;
   late final TextEditingController _hiddenPromptController;
   late List<int> _selectedLorebookIds;
+  final Map<String, File?> _spriteFiles = {};
 
   File? _selectedBackgroundFile;
   bool _isFieldsInitialized = false;
   bool _hiddenPromptOpened = false;
+  bool _extraOpened = false;
 
   @override
   void initState() {
@@ -300,39 +305,59 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
               minLines: 4,
               maxLines: 15,
             ),
-            if (_hiddenPromptOpened)
-              _buildTextField(
-                controller: _hiddenPromptController,
-                label: loc.hiddenPromptLabel,
-                hint: loc.hiddenPromptHint,
-                minLines: 3,
-                maxLines: 10,
-              )
-            else ...[
-              SwitchTile(
-                label: loc.hiddenSwitchTitle,
-                hint: loc.hiddenSwitchSubtitle,
-                value: !_hiddenPromptOpened,
-                onChanged: (bool value) => _openHiddenPrompt(context, loc, value),
+            TextButton.icon(
+              onPressed: () => setState(() => _extraOpened = !_extraOpened),
+              label: Text(loc.extraBtn),
+              icon: Icon(
+                _extraOpened ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                size: 18,
               ),
-              //SizedBox(height: 14),
-            ],
-            _buildTextField(
-              controller: _promptController,
-              label: loc.promptLabel,
-              hint: loc.promptHint,
-              minLines: 3,
-              maxLines: 10,
             ),
-            _buildTextField(
-              controller: _notesController,
-              label: loc.notesLabel,
-              hint: loc.notesHint,
-              minLines: 3,
-              maxLines: 10,
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeInOut,
+              alignment: Alignment.topCenter,
+              child: !_extraOpened
+                  ? const SizedBox(width: double.infinity, height: 0)
+                  : Column(
+                      children: [
+                        if (_hiddenPromptOpened)
+                          _buildTextField(
+                            controller: _hiddenPromptController,
+                            label: loc.hiddenPromptLabel,
+                            hint: loc.hiddenPromptHint,
+                            minLines: 3,
+                            maxLines: 10,
+                          )
+                        else ...[
+                          SwitchTile(
+                            label: loc.hiddenSwitchTitle,
+                            hint: loc.hiddenSwitchSubtitle,
+                            value: !_hiddenPromptOpened,
+                            onChanged: (bool value) => _openHiddenPrompt(context, loc, value),
+                          ),
+                        ],
+                        _buildTextField(
+                          controller: _promptController,
+                          label: loc.promptLabel,
+                          hint: loc.promptHint,
+                          minLines: 3,
+                          maxLines: 10,
+                        ),
+                        _buildTextField(
+                          controller: _notesController,
+                          label: loc.notesLabel,
+                          hint: loc.notesHint,
+                          minLines: 3,
+                          maxLines: 10,
+                        ),
+                        const SizedBox(height: 10),
+                        _buildLorebookButton(context, loc, theme, state.allLorebooks),
+                        const SizedBox(height: 10),
+                        _buildSpritesContainer(context, loc, theme, state.character?.sprites ?? []),
+                      ],
+                    ),
             ),
-            SizedBox(height: 10),
-            _buildLorebookButton(context, loc, theme, state.allLorebooks),
 
             const SizedBox(height: 30),
 
@@ -606,6 +631,7 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
         avatarFile: selectedAvatarFile,
         backgroundFile: _selectedBackgroundFile,
         lorebookIds: _selectedLorebookIds,
+        spriteFiles: _spriteFiles,
       ),
     );
   }
@@ -650,6 +676,79 @@ class _CharacterFormScreenState extends PersonaFormScreenState<CharacterFormScre
     );
     setState(() {
       _hiddenPromptOpened = res == true;
+    });
+  }
+
+  Widget _buildSpritesContainer(
+    BuildContext context,
+    AppLocalization loc,
+    ThemeData theme,
+    List<CharMedia> sprites,
+  ) {
+    const emotion = Consts.defaultEmotion;
+
+    final savedSprite = sprites.where((s) => s.name == emotion).firstOrNull;
+
+    final hasLocalOverride = _spriteFiles.containsKey(emotion);
+    final String? activePath = hasLocalOverride
+        ? _spriteFiles[emotion]?.path
+        : savedSprite?.getPath(AppEnv.baseUrl);
+
+    final hasSprite = activePath != null && activePath.isNotEmpty;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.accessibility_new_rounded, size: 18, color: theme.colorScheme.primary),
+              const SizedBox(width: 8),
+              Text(
+                loc.charSpritesTitle,
+                style: theme.textTheme.titleSmall?.copyWith(fontWeight: FontWeight.w600),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: 112,
+            height: 156,
+            child: SpriteSlotCard(
+              emotionName: emotion,
+              imagePath: activePath,
+              onPick: () => _pickSprite(emotion),
+              onRemove: hasSprite ? () => _removeSprite(emotion, savedSprite != null) : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _pickSprite(String emotion) async {
+    final image = await FileTool.pickImage();
+    if (image != null) {
+      setState(() {
+        _spriteFiles[emotion] = image;
+      });
+    }
+  }
+
+  Future<void> _removeSprite(String emotion, bool hasSaved) async {
+    setState(() {
+      if (hasSaved) {
+        _spriteFiles[emotion] = null;
+      } else {
+        _spriteFiles.remove(emotion);
+      }
     });
   }
 }

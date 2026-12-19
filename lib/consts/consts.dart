@@ -9,6 +9,7 @@ class Consts {
   static const novelNarrator = 'NovelNarrator';
   static const extensionName = 'den_ai_extensions';
   static const hiddenPromptName = 'hidden_prompt';
+  static const defaultEmotion = 'neutral';
 
   static const ttsArchiveUrl =
       'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/sherpa-onnx-supertonic-3-tts-int8-2026-05-11.tar.bz2';

@@ -1,4 +1,5 @@
 import 'package:drift/drift.dart';
+import 'package:path/path.dart' as p;
 
 import '../repositories/database.dart' show CharMediaData;
 import 'char.dart';
@@ -28,6 +29,10 @@ class CharMedia {
       name: data.name,
       path: data.path,
     );
+  }
+
+  String getPath(String basePath) {
+    return p.join(basePath, path);
   }
 }
 

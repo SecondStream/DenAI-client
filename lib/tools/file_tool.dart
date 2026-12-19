@@ -20,6 +20,7 @@ abstract class FileTool {
   static const String _avatarsDir = 'avatars';
   static const String _backgroundsDir = 'backgrounds';
   static const String _attachmentsDir = 'attachments';
+  static const String _spritesDir = 'sprites';
   static const String _sttDir = 'stt';
   static const String _ttsDir = 'tts';
 
@@ -99,6 +100,10 @@ abstract class FileTool {
 
   static Future<String> saveAvatar(File file) {
     return saveImage(file, _avatarsDir, prefix: 'avatar');
+  }
+
+  static Future<String> saveSprite(File file) {
+    return saveImage(file, _spritesDir, prefix: 'sprite');
   }
 
   static Future<String> saveAvatarBytes(Uint8List bytes, String extension) {

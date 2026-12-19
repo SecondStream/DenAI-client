@@ -44,8 +44,6 @@ class _NovelScreenState extends State<NovelScreen> {
     super.dispose();
   }
 
-  String? sprite;
-
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalization.of(context);
@@ -97,9 +95,10 @@ class _NovelScreenState extends State<NovelScreen> {
                 message.parentId != null &&
                 message.parentId! > 0;
 
-            if (state.char != null) {
-              sprite = 'assets/images/lynx_sprite.webp'; // tmp
-            }
+            final sprite = state.char?.sprites
+                .where((s) => s.name == Consts.defaultEmotion)
+                .firstOrNull
+                ?.getPath(AppEnv.baseUrl);
 
             return AppScaffold(
               extendBodyBehindAppBar: true,
@@ -197,7 +196,7 @@ class _NovelScreenState extends State<NovelScreen> {
                                       );
                                     },
                                     child: Image(
-                                      image: AssetImage(sprite!),
+                                      image: FileImage(File(sprite)),
                                       fit: BoxFit.fitHeight,
                                       alignment: Alignment.bottomCenter,
                                       gaplessPlayback: true,

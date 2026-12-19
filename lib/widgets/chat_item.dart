@@ -23,7 +23,7 @@ class ChatItem extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       color: theme.cardColor,
       child: ListTile(
-        leading: PersonaAvatar(chat.char),
+        leading: PersonaAvatar(chat.charPreview),
         title: Text(chat.title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(
           chatCard.lastMessage != null ? chatCard.lastMessage!.content : loc.noLastMessage,

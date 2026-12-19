@@ -87,7 +87,7 @@ class ChatsListScreen extends StatelessWidget {
                                 AppRoutes.chat,
                                 arguments: ChatScreenArgs(
                                   chatId: card.chat.id,
-                                  charId: card.chat.char.id,
+                                  charId: card.chat.charPreview.id,
                                 ),
                               );
                               bloc.add(LoadAllChatsEvent());

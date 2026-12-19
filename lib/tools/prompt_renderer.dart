@@ -34,7 +34,8 @@ class PromptRenderer {
     final String trimmedSummary = summary?.trim() ?? "";
 
     String instructions =
-        sysData?.instructions ?? (char.prompt.trim().isNotEmpty ? await renderPromptW(char.prompt) : "");
+        sysData?.instructions ??
+        (char.prompt.trim().isNotEmpty ? await renderPromptW(char.prompt) : "");
     if (settings.globalSystemPrompt.trim().isNotEmpty) {
       if (instructions.isNotEmpty) instructions += "\n";
       instructions += await renderPromptW(settings.globalSystemPrompt);
@@ -231,7 +232,10 @@ class PromptRenderer {
         sb.writeln(
           'Never speak directly to {{user}}. You may introduce and speak through minor NPCs '
           '(e.g., staff, passersby) to liven up the scene, but keep them strictly bound to the current '
-          'location without turning them into main characters.',
+          'location without turning them into main characters. Do not add characters who are mentioned in the descriptions of other locations; they are in their own respective locations and should not be here.',
+        );
+        sb.writeln(
+          'Enclose environmental descriptions and actions in asterisks (*Actions/description*), and use quotation marks for direct speech (or simply leave it unformatted). Actions occurring between lines of dialogue should also be enclosed in asterisks.',
         );
       }
       sb.writeln(instructionsParts.join('\n'));
@@ -275,9 +279,15 @@ class PromptRenderer {
     return renderNames(cleanText, charName: charName, userName: userName);
   }
 
-  static Future<String> renderPrompt(String text, {required String charName, required String userName}) async {
+  static Future<String> renderPrompt(
+    String text, {
+    required String charName,
+    required String userName,
+  }) async {
     if (text.isEmpty) return "";
-    final processedText = await Isolate.run(() => renderMessage(text, charName: charName, userName: userName));
+    final processedText = await Isolate.run(
+      () => renderMessage(text, charName: charName, userName: userName),
+    );
     return Isolate.run(() => fixBrackets(processedText));
   }
 

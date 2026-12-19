@@ -15,7 +15,7 @@ class ChatRecordSuccessState extends NovelState {
 class NovelLoadSuccessState extends NovelState {
   final int sessionId;
   final int? chatId;
-  final CharPreview? char;
+  final Char? char;
   final UserCard? userCard;
   final List<MessageView> messages;
   final NovelLocation location;
@@ -49,7 +49,7 @@ class NovelLoadSuccessState extends NovelState {
   NovelLoadSuccessState copyWith({
     int? sessionId,
     int? chatId,
-    CharPreview? char,
+    Char? char,
     UserCard? userCard,
     List<MessageView>? messages,
     NovelLocation? location,

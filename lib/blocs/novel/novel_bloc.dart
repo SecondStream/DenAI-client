@@ -164,7 +164,7 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     if (location == null) throw Exception('Location not found');
 
     Chat? chat;
-    CharPreview? char = invitedCharId != null
+    Char? char = invitedCharId != null
         ? await _charactersRepository.getCharacterById(invitedCharId)
         : null;
 
@@ -183,7 +183,7 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
 
     if (char == null) {
       if (location.character != null) {
-        char = location.character;
+        char = await _charactersRepository.getCharacterById(location.character!.id);
       } else {
         char = await _charactersRepository.getNovelNarrator();
       }

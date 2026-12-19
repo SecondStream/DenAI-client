@@ -9,11 +9,13 @@ import 'message.dart';
 class Chat extends ChatPreview {
   final List<Message> messages;
   final List<Summary> summaries;
+  final Char char;
 
-  Chat({
+  Chat._({
     required super.id,
     required super.title,
-    required super.char,
+    required this.char,
+    required super.charPreview,
     required this.messages,
     required this.summaries,
     required super.createdAt,
@@ -30,10 +32,11 @@ class Chat extends ChatPreview {
     UserCard? userCard,
     required List<Summary> summaries,
   }) {
-    return Chat(
+    return Chat._(
       id: data.id,
       title: data.title,
       char: char,
+      charPreview: char,
       messages: messages,
       summaries: summaries,
       userCard: userCard,
@@ -48,7 +51,7 @@ class Chat extends ChatPreview {
 class ChatPreview {
   final int id;
   final String title;
-  final Char char;
+  final CharPreview charPreview;
   final String? background;
   final String? voice;
   final UserCard? userCard;
@@ -58,7 +61,7 @@ class ChatPreview {
   ChatPreview({
     required this.id,
     required this.title,
-    required this.char,
+    required this.charPreview,
     required this.createdAt,
     this.novelSessionNodeId,
     this.background,
@@ -66,11 +69,11 @@ class ChatPreview {
     this.userCard,
   });
 
-  factory ChatPreview.fromDb(ChatData data, {required Char char, UserCard? userCard}) {
+  factory ChatPreview.fromDb(ChatData data, {required CharPreview char, UserCard? userCard}) {
     return ChatPreview(
       id: data.id,
       title: data.title,
-      char: char,
+      charPreview: char,
       userCard: userCard,
       background: data.background,
       voice: data.voice,

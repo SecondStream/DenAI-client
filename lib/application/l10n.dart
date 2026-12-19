@@ -56,6 +56,7 @@ class AppLocalization {
       'no': 'No',
       'yes': 'Yes',
       'ready': 'Ready',
+      'add': 'Add',
       'create_button': 'Create',
       // --- Меню ---
       'my_chats': 'My chats',
@@ -207,6 +208,8 @@ class AppLocalization {
       'confirm_open_prompt_title': 'Warning: spoilers!',
       'confirm_open_prompt_label':
           'Reading the secret prompt might make the character less interesting to you. Open it?',
+      'extra_btn': 'Additional',
+      'char_sprite_title': 'Character sprite',
       'delete_button': 'Delete',
       'save_button': 'Save Changes',
       'change': 'Change',
@@ -427,6 +430,7 @@ class AppLocalization {
       'no': 'Нет',
       'yes': 'Да',
       'ready': 'Готово',
+      'add': 'Добавить',
       'create_button': 'Создать',
       // --- Меню ---
       'my_chats': 'Мои чаты',
@@ -576,6 +580,8 @@ class AppLocalization {
       'confirm_open_prompt_title': 'Внимание: спойлеры!',
       'confirm_open_prompt_label':
           'После прочтения секретного промпта сюжет может стать для вас неинтересным. Открыть?',
+      'extra_btn': 'Дополнительно',
+      'char_sprite_title': 'Спрайт персонажа',
 
       'delete_button': 'Удалить',
       'save_button': 'Сохранить изменения',
@@ -960,6 +966,8 @@ class AppLocalization {
   String get hiddenSwitchSubtitle => _get('hidden_switch_subtitle');
   String get confirmOpenPromptTitle => _get('confirm_open_prompt_title');
   String get confirmOpenPromptLabel => _get('confirm_open_prompt_label');
+  String get extraBtn => _get('extra_btn');
+  String get charSpritesTitle => _get('char_sprite_title');
 
   String get deleteButton => _get('delete_button');
   String get saveButton => _get('save_button');
@@ -1017,6 +1025,7 @@ class AppLocalization {
   String get no => _get('no');
   String get yes => _get('yes');
   String get ready => _get('ready');
+  String get add => _get('add');
   String get myChats => _get('my_chats');
   String get characters => _get('characters');
   String get myCards => _get('my_cards');

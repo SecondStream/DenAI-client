@@ -187,16 +187,12 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
         backgroundPath = await FileTool.saveBackground(event.backgroundFile!);
       }
 
-      if (event.id != null && (avatarPath != null || backgroundPath != null)) {
-        try {
-          final char = await _repository.getCharacterById(event.id!);
-          if (avatarPath != null) {
-            final oldAvatar = char?.getAvatar(AppEnv.supportDir);
-            if (oldAvatar != null) await FileTool.remove(oldAvatar);
-          }
-        } catch (e, st) {
-          AppLogger.error('RemoveAvatar error', error: e, stackTrace: st);
-        }
+      final char = event.id != null ? await _repository.getCharacterById(event.id!) : null;
+
+      final Map<String, String?> processedSprites = {};
+      for (final entry in event.spriteFiles.entries) {
+        final file = entry.value;
+        processedSprites[entry.key] = file != null ? await FileTool.saveSprite(file) : null;
       }
 
       final savedChar = await _repository.saveCharacter(
@@ -214,7 +210,23 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
         cropData: event.cropData,
         backgroundPath: backgroundPath,
         lorebookIds: event.lorebookIds,
+        spritePaths: processedSprites
       );
+
+      if (char != null) {
+        try {
+          final deletedImages = <String?>[];
+          if (avatarPath != null) {
+            deletedImages.add(char.getAvatar(AppEnv.baseUrl));
+          }
+          for (final entry in processedSprites.entries) {
+            deletedImages.add(
+              char.sprites.where((s) => s.name == entry.key).firstOrNull?.getPath(AppEnv.baseUrl),
+            );
+          }
+          FileTool.removeList(deletedImages);
+        } catch (_) {}
+      }
       emit(CharacterFormSuccessState(savedChar));
     } catch (e, st) {
       _notification.add(ErrorOccurredEvent(type: ErrType.saveCharacter, error: e, stackTrace: st));
@@ -265,6 +277,7 @@ class CharacterFormBloc extends Bloc<CharacterFormEvent, CharacterFormState> {
         notes: event.notes,
         hiddenPrompt: event.hiddenPrompt,
         type: CharType.user,
+        sprites: [],
       );
 
       Uint8List? avatar = event.avatarFile != null ? await event.avatarFile!.readAsBytes() : null;

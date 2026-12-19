@@ -25,6 +25,7 @@ class SubmitCharacterFormEvent extends CharacterFormEvent {
   final CropData? cropData;
   final File? backgroundFile;
   final List<int> lorebookIds;
+  final Map<String, File?> spriteFiles;
 
   const SubmitCharacterFormEvent({
     this.id,
@@ -38,6 +39,7 @@ class SubmitCharacterFormEvent extends CharacterFormEvent {
     required this.notes,
     required this.hiddenPrompt,
     required this.lorebookIds,
+    required this.spriteFiles,
     this.avatarFile,
     this.cropData,
     this.backgroundFile,

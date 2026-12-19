@@ -1,3 +1,4 @@
+import 'package:den_ai/models/char_media.dart';
 import 'package:den_ai/models/persona.dart';
 import 'package:den_ai/repositories/database.dart' show CharData;
 import 'package:drift/drift.dart';
@@ -7,6 +8,7 @@ enum CharType { user, system, novelNarrator }
 
 class Char extends CharPreview {
   final List<Lorebook> lorebooks;
+  final List<CharMedia> sprites;
 
   Char({
     required super.id,
@@ -24,9 +26,14 @@ class Char extends CharPreview {
     super.hiddenPrompt = "",
     required super.type,
     required this.lorebooks,
+    required this.sprites,
   });
 
-  factory Char.fromDb(CharData data, {required List<Lorebook> lorebooks}) {
+  factory Char.fromDb(
+    CharData data, {
+    required List<Lorebook> lorebooks,
+    required List<CharMedia> sprites,
+  }) {
     return Char(
       id: data.id,
       name: data.name,
@@ -43,6 +50,7 @@ class Char extends CharPreview {
       hiddenPrompt: data.hiddenPrompt,
       type: data.type,
       lorebooks: lorebooks,
+      sprites: sprites,
     );
   }
 }
