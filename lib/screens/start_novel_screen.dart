@@ -62,7 +62,7 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
             body: BlocConsumer<StartNovelBloc, StartNovelState>(
               listener: (context, state) {
                 if (state is StartNovelCreateSuccessState) {
-                  context.replaceCurrent(AppRoutes.novel, arguments: state.id);
+                  context.push(AppRoutes.novel, arguments: state.id);
                 }
               },
               builder: (context, state) {
@@ -243,7 +243,7 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
                   child: NovelSessionsList(
                     sessions: state.allSessions,
                     onSessionTap: (session) =>
-                        context.replaceCurrent(AppRoutes.novel, arguments: session.id),
+                        context.push(AppRoutes.novel, arguments: session.id),
                     onDeleteTap: (session) => _onDeleteSession(context, loc, session.id),
                   ),
                 ),
@@ -358,7 +358,7 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
             child: NovelSessionsList(
               sessions: state.allSessions,
               onSessionTap: (session) =>
-                  context.replaceCurrent(AppRoutes.novel, arguments: session.id),
+                  context.push(AppRoutes.novel, arguments: session.id),
               onDeleteTap: (session) => _onDeleteSession(context, loc, session.id),
             ),
           ),

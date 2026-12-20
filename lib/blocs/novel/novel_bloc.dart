@@ -93,7 +93,7 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     on<EditMessageEvent>(_onEditMessage);
     on<MoveToLocationEvent>(_onMoveToLocation);
     on<ReturnFromGuestLocationEvent>(_onReturnFromGuestLocation);
-    // on<DeleteMessageEvent>(_onDeleteMessage);
+    on<DeleteMessageEvent>(_onDeleteMessage);
     // on<UpdateChatSummaryEvent>(_onUpdateChatSummary);
     // on<SelectImageEvent>(_onSelectImage);
     // on<UpdateCharacterEvent>(_onUpdateCharacter);
@@ -704,33 +704,32 @@ class NovelBloc extends Bloc<NovelEvent, NovelState> with ChatHelper {
     }
   }
 
-  // void _onDeleteMessage(DeleteMessageEvent event, Emitter<NovelState> emit) async {
-  //   if (state is! ChatLoadedState) return;
-  //   final currentState = state as ChatLoadedState;
-  //
-  //   try {
-  //     final Chat updatedChat = await _repository.deleteMessage(event.messageId);
-  //
-  //     final messages = _getChatActiveMV(
-  //       updatedChat.messages,
-  //       currentState.char,
-  //       currentState.userCard,
-  //     );
-  //
-  //     _stopNotExitedTTS(messages);
-  //
-  //     emit(
-  //       currentState.copyWith(
-  //         messages: messages,
-  //         summary: updatedChat.summaries.lastOrNull?.content ?? '',
-  //       ),
-  //     );
-  //   } catch (e, st) {
-  //     _notification.add(ErrorOccurredEvent(type: ErrType.remove, error: e, stackTrace: st));
-  //     emit(currentState.copyWith());
-  //   }
-  // }
-  //
+  void _onDeleteMessage(DeleteMessageEvent event, Emitter<NovelState> emit) async {
+    if (state is! NovelLoadSuccessState) return;
+    final currentState = state as NovelLoadSuccessState;
+
+    try {
+      final Chat updatedChat = await chatRepository.deleteMessage(event.messageId);
+
+      final messages = getActiveMessages(
+        updatedChat.messages,
+        updatedChat.char,
+        currentState.userCard,
+      );
+
+      // _stopNotExitedTTS(messages);
+
+      emit(
+        currentState.copyWith(
+          messages: messages,
+        ),
+      );
+    } catch (e, st) {
+      _notification.add(ErrorOccurredEvent(type: ErrType.remove, error: e, stackTrace: st));
+      emit(currentState.copyWith());
+    }
+  }
+
   void _onRegenerateMessage(RegenerateLastAiMessageEvent event, Emitter<NovelState> emit) async {
     if (state is! NovelLoadSuccessState) return;
     var currentState = state as NovelLoadSuccessState;

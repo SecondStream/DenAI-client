@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui';
 
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
@@ -12,6 +13,7 @@ import 'package:den_ai/models/models.dart';
 import 'package:den_ai/widgets/app_scaffold.dart';
 import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/dialogs/choice_dialog.dart';
+import 'package:den_ai/widgets/dialogs/novel_history.dart';
 import 'package:den_ai/widgets/dialogs/text_edit_dialog.dart';
 import 'package:den_ai/widgets/locations_menu_button.dart';
 import 'package:den_ai/widgets/novel_bottom_hud.dart';
@@ -366,7 +368,31 @@ class _NovelScreenState extends State<NovelScreen> {
     }
   }
 
-  void _openHistorySheet(BuildContext context) {}
+  void _openHistorySheet(BuildContext context) {
+    final novelBloc = context.read<NovelBloc>();
+    final loc = AppLocalization.of(context);
+
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        opaque: false,
+        barrierDismissible: true,
+        barrierColor: Colors.black.withValues(alpha: 0.72),
+        transitionDuration: const Duration(milliseconds: 180),
+        reverseTransitionDuration: const Duration(milliseconds: 150),
+        pageBuilder: (_, _, _) => BlocProvider.value(
+          value: novelBloc,
+          child: NovelHistoryOverlay(loc: loc),
+        ),
+        transitionsBuilder: (_, animation, _, child) => BackdropFilter(
+          filter: ImageFilter.blur(
+            sigmaX: 4.0 * animation.value,
+            sigmaY: 4.0 * animation.value,
+          ),
+          child:
+          FadeTransition(opacity: animation, child: child),)
+      ),
+    );
+  }
 }
 
 class NovelTransitionViewData {

@@ -65,6 +65,7 @@ class AppLocalization {
       'settings': 'Settings',
       'politic_label': 'Privacy Policy',
       // --- Экран чата ---
+      'no_messages': 'No messages',
       'chat_title': 'Chat with Character',
       'new_chat_tooltip': 'Start New Chat',
       'history_tooltip': 'Edit history',
@@ -173,6 +174,7 @@ class AppLocalization {
       'move_location_choice_label': 'Choose how you want to move to the location.',
       'move_solo': 'Move alone',
       'move_with_character': 'With character',
+      'novel_history_title': 'History of dialogue',
       'get_move_to_message':
           '[System note: {user} and {char} have moved to the location {location}.]',
       'get_return_to_message':
@@ -439,6 +441,7 @@ class AppLocalization {
       'settings': 'Настройки',
       'politic_label': 'Политика конфиденциальности',
       // --- Экран чата ---
+      'no_messages': 'Нет сообщений',
       'chat_title': 'Чат с персонажем',
       'new_chat_tooltip': 'Начать новый чат',
       'history_tooltip': 'Редактировать историю',
@@ -545,6 +548,7 @@ class AppLocalization {
       'move_location_choice_label': 'Выберите как вы хотите перейти в локацию.',
       'move_solo': 'Перейти одному',
       'move_with_character': 'Вместе с персонажем',
+      'novel_history_title': 'История диалога',
       'get_move_to_message': '[System note: {user} и {char} перешли в локацию {location}.]',
       'get_return_to_message':
           '[System note: {user} и {char} перешли в локацию {guest_location}.\n'
@@ -830,8 +834,8 @@ class AppLocalization {
   }) {
     final template = _get('get_return_to_message');
     return template
-        .replaceFirst('{user}', user)
-        .replaceFirst('{char}', char)
+        .replaceAll('{user}', user)
+        .replaceAll('{char}', char)
         .replaceFirst('{guest_location}', guestLocation)
         .replaceFirst('{guest_summary}', guestSummary)
         .replaceFirst('{main_location}', mainLocation);
@@ -943,6 +947,7 @@ class AppLocalization {
   String get moveLocationChoiceLabel => _get('move_location_choice_label');
   String get moveSolo => _get('move_solo');
   String get moveWithCharacter => _get('move_with_character');
+  String get novelHistoryTitle => _get('novel_history_title');
 
   String get charNameLabel => _get('char_name_label');
   String get charNameHint => _get('char_name_hint');
