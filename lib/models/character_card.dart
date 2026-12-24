@@ -30,6 +30,7 @@ class ImportedFromAssetsCardData extends ImportedCardData {
   final String? avatar;
   final String? background;
   final String chatTitle;
+  final String extra;
 
   ImportedFromAssetsCardData({
     required super.name,
@@ -43,6 +44,7 @@ class ImportedFromAssetsCardData extends ImportedCardData {
     required super.instructions,
     required super.tags,
     required super.lorebooks,
+    required this.extra,
     required this.avatar,
     required this.background,
     required this.chatTitle,

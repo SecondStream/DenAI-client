@@ -20,3 +20,4 @@ export 'novel.dart';
 export 'novel_location.dart';
 export 'novel_session.dart';
 export 'novel_session_node.dart';
+export 'novel_bundle.dart';

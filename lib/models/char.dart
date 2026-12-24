@@ -53,6 +53,31 @@ class Char extends CharPreview {
       sprites: sprites,
     );
   }
+
+  factory Char.fromPreview(
+      CharPreview preview, {
+        required List<Lorebook> lorebooks,
+        required List<CharMedia> sprites,
+      }) {
+    return Char(
+      id: preview.id,
+      name: preview.name,
+      title: preview.title,
+      avatar: preview.avatar,
+      crop: preview.crop,
+      background: preview.background,
+      appearance: preview.appearance,
+      personality: preview.personality,
+      scenario: preview.scenario,
+      greeting: preview.greeting,
+      prompt: preview.prompt,
+      notes: preview.notes,
+      hiddenPrompt: preview.hiddenPrompt,
+      type: preview.type,
+      lorebooks: lorebooks,
+      sprites: sprites,
+    );
+  }
 }
 
 class CharPreview extends PlacedPersona {

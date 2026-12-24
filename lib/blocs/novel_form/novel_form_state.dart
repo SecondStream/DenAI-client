@@ -25,6 +25,13 @@ class NovelFormLoadSuccessState extends NovelFormState {
   }
 }
 
+class NovelFormExportSuccessState extends NovelFormState {
+  final String name;
+  final Uint8List arrayBytes;
+
+  NovelFormExportSuccessState({required this.name, required this.arrayBytes});
+}
+
 class NovelFormErrorState extends NovelFormState {
   final ErrType errType;
   final Object error;

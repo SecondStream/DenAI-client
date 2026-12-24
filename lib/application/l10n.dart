@@ -48,6 +48,7 @@ class AppLocalization {
       'err_save': 'An error occurred while saving',
       'err_remove': 'An error occurred during removal',
       'err_create': 'An error occurred during creation',
+      'err_export': 'An error occurred during exporting',
       'error_unknown': 'An unknown error occurred.',
       'edit_text': 'Edit text',
       'cancel': 'Cancel',
@@ -422,6 +423,7 @@ class AppLocalization {
       'err_save': 'При сохранении произошла ошибка',
       'err_remove': 'При удалении произошла ошибка',
       'err_create': 'Во время создания возникла ошибка',
+      'err_export': 'При экспорте возникла ошибка.',
       'error_unknown': 'Произошла неизвестная ошибка.',
       'edit_text': 'Редактировать текст',
       'err_image': 'Не удалось распознать изображение, персонаж ответит только на текст.',
@@ -1212,6 +1214,8 @@ class AppLocalization {
         return _get('err_load');
       case ErrType.create:
         return _get('err_create');
+      case ErrType.export:
+        return _get('err_export');
       case ErrType.regenerate:
         return _get('err_regenerate');
       case ErrType.recognize:
@@ -1254,6 +1258,7 @@ enum ErrType {
   remove,
   save,
   create,
+  export,
   regenerate,
   recognize,
   tts,

@@ -36,6 +36,38 @@ class SubmitNovelFormEvent extends NovelFormEvent {
   });
 }
 
+class ExportNovelFormEvent extends NovelFormEvent {
+  final int? id;
+  final String title;
+  final File? avatarFile;
+  final File? backgroundFile;
+  final String description;
+  final String scenario;
+  final String hiddenPrompt;
+  final String instructions;
+  final List<int> lorebookIds;
+
+
+  const ExportNovelFormEvent({
+    this.id,
+    required this.title,
+    required this.description,
+    required this.scenario,
+    required this.hiddenPrompt,
+    required this.instructions,
+    required this.lorebookIds,
+    this.avatarFile,
+    this.backgroundFile,
+  });
+}
+
+class ImportNovelFormEvent extends NovelFormEvent {
+  final File archive;
+  final bool loreActive;
+
+  ImportNovelFormEvent({required this.archive, required this.loreActive});
+}
+
 class DeleteNovelEvent extends NovelFormEvent {
   final int id;
   const DeleteNovelEvent(this.id);

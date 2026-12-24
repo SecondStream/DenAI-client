@@ -29,7 +29,7 @@ class NotifyWidget extends StatelessWidget {
               _showInfo(context, state.char, state.message);
             } else if (state is NotifyShowChatState) {
               final currentRoute = GetIt.instance.get<AppRouteObserver>().currentRouteName;
-              if (currentRoute != AppRoutes.chat) {
+              if (currentRoute != AppRoutes.chat && currentRoute != AppRoutes.novel) {
                 _showChatMessage(context, state.char, state.message);
               }
             }

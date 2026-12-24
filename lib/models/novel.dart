@@ -6,29 +6,29 @@ import 'novel_location.dart';
 import 'persona.dart';
 
 class Novel extends NovelPreview {
-  final List<LorebookPreview> lorebooks;
+  final List<Lorebook> lorebooks;
   final List<NovelLocation> locations;
 
-  Novel._({
+  Novel({
     required super.id,
     required super.title,
-    required super.avatar,
-    required super.crop,
-    required super.background,
     required super.description,
     required super.scenario,
     required super.hiddenPrompt,
     required super.instructions,
+    super.avatar,
+    super.crop,
+    super.background,
     required this.lorebooks,
     required this.locations,
   });
 
   factory Novel.fromDb(
     NovelData data, {
-    required List<LorebookPreview> lorebooks,
+    required List<Lorebook> lorebooks,
     required List<NovelLocation> locations,
   }) {
-    return Novel._(
+    return Novel(
       id: data.id,
       title: data.title,
       avatar: data.avatar,
@@ -40,6 +40,29 @@ class Novel extends NovelPreview {
       instructions: data.instructions,
       lorebooks: lorebooks,
       locations: locations,
+    );
+  }
+
+  Novel copyWith({
+    String? title,
+    String? description,
+    String? scenario,
+    String? hiddenPrompt,
+    String? instructions,
+    List<Lorebook>? lorebooks,
+  }) {
+    return Novel(
+      id: id,
+      title: title ?? this.title,
+      avatar: avatar,
+      crop: crop,
+      background: background,
+      description: description ?? this.description,
+      scenario: scenario ?? this.scenario,
+      hiddenPrompt: hiddenPrompt ?? this.hiddenPrompt,
+      instructions: instructions ?? this.instructions,
+      lorebooks: lorebooks ?? this.lorebooks.toList(),
+      locations: locations.toList(),
     );
   }
 }

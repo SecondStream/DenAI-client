@@ -22,6 +22,9 @@ class PromptRenderer {
     final sysData = char.type == CharType.system
         ? (DefCharsData().data[lang]?[Consts.defaultChar])
         : null;
+    final sysInstructions = sysData != null
+        ? '${sysData.instructions}\n${sysData.extra}'.trim()
+        : null;
 
     Future<String> renderPromptW(String text) async {
       return renderPrompt(text, charName: charName, userName: userName);
@@ -34,8 +37,7 @@ class PromptRenderer {
     final String trimmedSummary = summary?.trim() ?? "";
 
     String instructions =
-        sysData?.instructions ??
-        (char.prompt.trim().isNotEmpty ? await renderPromptW(char.prompt) : "");
+        sysInstructions ?? (char.prompt.trim().isNotEmpty ? await renderPromptW(char.prompt) : "");
     if (settings.globalSystemPrompt.trim().isNotEmpty) {
       if (instructions.isNotEmpty) instructions += "\n";
       instructions += await renderPromptW(settings.globalSystemPrompt);

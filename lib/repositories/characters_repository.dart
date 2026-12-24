@@ -103,6 +103,11 @@ class CharactersRepository extends BaseRepository {
     return Char.fromDb(charData, lorebooks: finalLorebooks, sprites: sprites.values.toList());
   }
 
+  Future<List<CharMedia>> getMediaByCharIds(List<int> charIds) async {
+    final mediaRows = await (db.select(db.charMedias)..where((tbl) => tbl.charId.isIn(charIds))).get();
+    return mediaRows.map(CharMedia.fromDb).toList();
+  }
+
   Future<int> deleteCharacter(int id) async {
     return await (db.delete(db.chars)..where((tbl) => tbl.id.equals(id))).go();
   }

@@ -32,11 +32,26 @@ class NovelRepository extends BaseRepository {
 
     final lorebookQuery = db.select(db.novelLorebooks).join([
       innerJoin(db.lorebooks, db.lorebooks.id.equalsExp(db.novelLorebooks.lorebookId)),
+      leftOuterJoin(db.loreEntries, db.loreEntries.lorebookId.equalsExp(db.lorebooks.id)),
     ])..where(db.novelLorebooks.novelId.equals(novelId));
 
     final lorebookRows = await lorebookQuery.get();
-    final lorebooks = lorebookRows
-        .map((row) => LorebookPreview.fromDb(row.readTable(db.lorebooks)))
+
+    final booksMap = <int, ({LorebookData book, List<LoreEntry> entries})>{};
+
+    for (final row in lorebookRows) {
+      final bookRow = row.readTable(db.lorebooks);
+      final entryRow = row.readTableOrNull(db.loreEntries);
+
+      final group = booksMap.putIfAbsent(bookRow.id, () => (book: bookRow, entries: <LoreEntry>[]));
+
+      if (entryRow != null) {
+        group.entries.add(LoreEntry.fromDb(entryRow));
+      }
+    }
+
+    final lorebooks = booksMap.values
+        .map((item) => Lorebook.fromDb(item.book, entries: item.entries))
         .toList();
 
     return Novel.fromDb(novelRow, locations: locations, lorebooks: lorebooks);
@@ -332,10 +347,7 @@ class NovelRepository extends BaseRepository {
     });
   }
 
-  Future<NovelSessionNode?> getSessionNode(
-    NovelSession session,
-    NovelLocation location,
-  ) async {
+  Future<NovelSessionNode?> getSessionNode(NovelSession session, NovelLocation location) async {
     return await db.transaction(() async {
       var nodeRow =
           await (db.select(db.novelSessionNodes)..where(

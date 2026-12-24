@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/blocs/novel_form/novel_form_bloc.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
@@ -11,12 +12,14 @@ import 'package:den_ai/screens/persona_form_screen.dart';
 import 'package:den_ai/tools/file_tool.dart';
 import 'package:den_ai/widgets/dialogs/lorebooks_select_dialog.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
+import 'package:den_ai/widgets/status.dart';
 import 'package:den_ai/widgets/switch_tile.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:get_it/get_it.dart';
 import 'package:den_ai/application/l10n.dart';
 import 'package:den_ai/models/models.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class NovelFormScreen extends StatefulWidget {
@@ -72,12 +75,15 @@ class _NovelFormScreenState extends PersonaFormScreenState<NovelFormScreen> {
   }
 
   Future<void> _pickCard(BuildContext context) async {
-    await FileTool.pickCard();
-    // if (card != null && context.mounted) {
-    //   context.read<CharacterFormBloc>().add(
-    //     SelectedCardEvent(card, AppEnv.baseUrl, AppStatus.of(context).embeddingsAvailable),
-    //   );
-    // }
+    final archive = await FileTool.pickNovel();
+    if (archive != null && context.mounted) {
+      context.read<NovelFormBloc>().add(
+        ImportNovelFormEvent(
+          archive: archive,
+          loreActive: AppStatus.of(context).embeddingsAvailable,
+        ),
+      );
+    }
   }
 
   void _initializeControllersOnce(Novel? novel, List<int> initialBookIds, {File? avatarFile}) {
@@ -105,16 +111,19 @@ class _NovelFormScreenState extends PersonaFormScreenState<NovelFormScreen> {
         GetIt.instance.get(),
         GetIt.instance.get(),
         GetIt.instance.get(),
+        GetIt.instance.get(),
+        GetIt.instance.get(),
+        GetIt.instance.get(),
+        GetIt.instance.get(),
         context.notifyBloc,
       )..add(NovelFormShownEvent(widget.novelId)),
       child: BlocConsumer<NovelFormBloc, NovelFormState>(
         listener: (context, state) {
           if (state is NovelFormSaveSuccessState || state is NovelFormDeleteSuccessState) {
             context.pop(true);
+          } else if (state is NovelFormExportSuccessState) {
+            _exportNovelSave(context, loc, state.name, state.arrayBytes);
           }
-          // } else if (state is CharacterFormExportCardSucessState) {
-          //   _exportCardSave(context, loc, state.name, jsonEncode(state.json), state.image);
-          // }
         },
         builder: (context, state) {
           return AppScaffold(
@@ -302,9 +311,7 @@ class _NovelFormScreenState extends PersonaFormScreenState<NovelFormScreen> {
                           loc.removeNovelConfirmMessage,
                         );
                         if (res == true && context.mounted) {
-                          context.read<NovelFormBloc>().add(
-                            DeleteNovelEvent(state.novel!.id),
-                          );
+                          context.read<NovelFormBloc>().add(DeleteNovelEvent(state.novel!.id));
                         }
                       },
                     ),
@@ -329,7 +336,12 @@ class _NovelFormScreenState extends PersonaFormScreenState<NovelFormScreen> {
     );
   }
 
-  Widget _buildImportButton(BuildContext context, AppLocalization loc, ThemeData theme, double width) {
+  Widget _buildImportButton(
+    BuildContext context,
+    AppLocalization loc,
+    ThemeData theme,
+    double width,
+  ) {
     return InkWell(
       onTap: () => _pickCard(context),
       borderRadius: BorderRadius.circular(12),
@@ -360,7 +372,13 @@ class _NovelFormScreenState extends PersonaFormScreenState<NovelFormScreen> {
     );
   }
 
-  Widget _buildExportButton(BuildContext context, AppLocalization loc, ThemeData theme, int? id, double width) {
+  Widget _buildExportButton(
+    BuildContext context,
+    AppLocalization loc,
+    ThemeData theme,
+    int? id,
+    double width,
+  ) {
     return InkWell(
       onTap: () => _exportCard(context, loc, id),
       borderRadius: BorderRadius.circular(12),
@@ -523,24 +541,20 @@ class _NovelFormScreenState extends PersonaFormScreenState<NovelFormScreen> {
   }
 
   Future<void> _exportCard(BuildContext context, AppLocalization loc, int? id) async {
-    // if (!_formKey.currentState!.validate()) return;
-    // context.read<CharacterFormBloc>().add(
-    //   ExportCardEvent(
-    //     baseUrl: AppEnv.baseUrl,
-    //     id: id,
-    //     name: _nameController.text.trim(),
-    //     title: _titleController.text.trim(),
-    //     appearance: _descriptionController.text.trim(),
-    //     personality: _personalityController.text.trim(),
-    //     scenario: _scenarioController.text.trim(),
-    //     greeting: _greetingController.text.trim(),
-    //     prompt: _instructionsController.text.trim(),
-    //     notes: _notesController.text.trim(),
-    //     hiddenPrompt: _hiddenPromptController.text.trim(),
-    //     avatarFile: selectedAvatarFile,
-    //     lorebookIds: _selectedLorebookIds,
-    //   ),
-    // );
+    if (!_formKey.currentState!.validate()) return;
+    context.read<NovelFormBloc>().add(
+      ExportNovelFormEvent(
+        id: id,
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim(),
+        scenario: _scenarioController.text.trim(),
+        instructions: _instructionsController.text.trim(),
+        hiddenPrompt: _hiddenPromptController.text.trim(),
+        avatarFile: selectedAvatarFile,
+        backgroundFile: _selectedBackgroundFile,
+        lorebookIds: _selectedLorebookIds,
+      ),
+    );
   }
 
   void _submitForm(BuildContext context, int? novelId) {
@@ -561,38 +575,6 @@ class _NovelFormScreenState extends PersonaFormScreenState<NovelFormScreen> {
     );
   }
 
-  // Future<void> _exportCardSave(
-  //   BuildContext context,
-  //   AppLocalization loc,
-  //   String name,
-  //   String json,
-  //   Uint8List? image,
-  // ) async {
-  //   final fileExt = image != null ? 'png' : 'json';
-  //
-  //   if (Platform.isAndroid) {
-  //     final xFile = XFile.fromData(
-  //       image ?? utf8.encode(json),
-  //       name: '$name.$fileExt',
-  //       mimeType: image != null ? 'image/png' : 'application/json',
-  //     );
-  //
-  //     await SharePlus.instance.share(ShareParams(files: [xFile]));
-  //
-  //     return;
-  //   }
-  //
-  //   final path = await FileTool.getExportPath(loc, name, fileExt);
-  //   if (path != null) {
-  //     final file = File(path);
-  //     if (image != null) {
-  //       await file.writeAsBytes(image, flush: true);
-  //     } else {
-  //       await file.writeAsString(json, flush: true);
-  //     }
-  //   }
-  // }
-
   Future<void> _openHiddenPrompt(BuildContext context, AppLocalization loc, bool value) async {
     final res = await ConfirmationDialog.open(
       context,
@@ -602,5 +584,28 @@ class _NovelFormScreenState extends PersonaFormScreenState<NovelFormScreen> {
     setState(() {
       _hiddenPromptOpened = res == true;
     });
+  }
+
+  void _exportNovelSave(
+    BuildContext context,
+    AppLocalization loc,
+    String name,
+    Uint8List arrayBytes,
+  ) async {
+    final fileExt = 'zip';
+
+    if (Platform.isAndroid) {
+      final xFile = XFile.fromData(arrayBytes, name: '$name.$fileExt', mimeType: 'application/zip');
+
+      await SharePlus.instance.share(ShareParams(files: [xFile]));
+
+      return;
+    }
+
+    final path = await FileTool.getExportPath(loc, name, fileExt);
+    if (path != null) {
+      final file = File(path);
+      await file.writeAsBytes(arrayBytes, flush: true);
+    }
   }
 }

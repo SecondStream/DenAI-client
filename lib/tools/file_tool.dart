@@ -51,6 +51,16 @@ abstract class FileTool {
     return file != null ? File(file.path) : null;
   }
 
+  static Future<File?> pickNovel() async {
+    const XTypeGroup typeGroup = XTypeGroup(
+      label: 'Novel archive',
+      extensions: <String>['zip'],
+      uniformTypeIdentifiers: <String>['public.zip'],
+    );
+    final XFile? file = await openFile(acceptedTypeGroups: <XTypeGroup>[typeGroup]);
+    return file != null ? File(file.path) : null;
+  }
+
   static Future<XFile?> pickTokenizer() async {
     const XTypeGroup typeGroup = XTypeGroup(
       label: 'json files',
@@ -102,10 +112,6 @@ abstract class FileTool {
     return saveImage(file, _avatarsDir, prefix: 'avatar');
   }
 
-  static Future<String> saveSprite(File file) {
-    return saveImage(file, _spritesDir, prefix: 'sprite');
-  }
-
   static Future<String> saveAvatarBytes(Uint8List bytes, String extension) {
     return saveImageBytes(bytes, _avatarsDir, prefix: 'avatar', extension: extension);
   }
@@ -116,6 +122,14 @@ abstract class FileTool {
 
   static Future<String> saveBackgroundBytes(Uint8List bytes, String extension) {
     return saveImageBytes(bytes, _backgroundsDir, prefix: 'bg', extension: extension);
+  }
+
+  static Future<String> saveSprite(File file) {
+    return saveImage(file, _spritesDir, prefix: 'sprite');
+  }
+
+  static Future<String> saveSpriteBytes(Uint8List bytes, String extension) {
+    return saveImageBytes(bytes, _spritesDir, prefix: 'sprite', extension: extension);
   }
 
   static Future<bool> saveTokenizer(XFile file, {bool replace = false}) async {
@@ -186,6 +200,12 @@ abstract class FileTool {
     } catch (e, st) {
       AppLogger.error('Remove files', error: e, stackTrace: st);
     }
+  }
+
+  static Future<File?> getFile(String path, {String? from}) async {
+    if (from != null) path = p.join(from, path);
+    final file = File(path);
+    return await file.exists() ? file : null;
   }
 
   static Future<Uint8List> _convertToWebP(Uint8List inputBytes, {int quality = 80}) async {
