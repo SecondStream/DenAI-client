@@ -65,6 +65,8 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
   ChatGenerationService get generationService => _generationService;
   @override
   NotifyBloc get notification => _notification;
+  @override
+  TTSPlayerService? get ttsPlayerService => _ttsPlayerService;
 
   ChatBloc(
     this._client,
@@ -119,7 +121,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
     _messageSubscription = null;
     _downloadSub?.cancel();
     _downloadSub = null;
-    //sttTool?.dispose();
     return super.close();
   }
 
@@ -293,7 +294,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
 
     try {
       final updatedChat = await _repository.editMessage(event.messageId, event.newContent);
-      _stopIsEqualTTS(event.messageId);
+      stopIsEqualTTS(event.messageId);
       emit(
         currentState.copyWith(
           messages: getActiveMessages(updatedChat.messages, updatedChat.char, updatedChat.userCard),
@@ -318,7 +319,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
         currentState.userCard,
       );
 
-      _stopNotExitedTTS(messages);
+      stopNotExitedTTS(messages);
 
       emit(
         currentState.copyWith(
@@ -352,7 +353,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
         ),
       );
 
-      _stopIsEqualTTS(event.messageId);
+      stopIsEqualTTS(event.messageId);
 
       emit(
         currentState.copyWith(
@@ -395,7 +396,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
         updatedChat.userCard,
       );
 
-      _stopNotExitedTTS(messages);
+      stopNotExitedTTS(messages);
 
       emit(currentState.copyWith(messages: messages));
     } catch (e, st) {
@@ -507,7 +508,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
     if (message.status == MessageStatus.completed) {
       try {
         final chat = await _repository.getChatById(currentState.chatId);
-        _playTTS(message.messageId, message.token, chat.voice, true);
+        playTTS(message.messageId, message.token, chat.voice, true);
         emit(
           currentState.copyWith(
             messages: getActiveMessages(chat.messages, chat.char, chat.userCard),
@@ -539,7 +540,7 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
           ),
         );
       }
-      _playTTS(message.messageId, message.token, currentState.voice, false);
+      playTTS(message.messageId, message.token, currentState.voice, false);
       emit(
         currentState.copyWith(
           messages: getActiveMessages(updatedMessages, currentState.char, currentState.userCard),
@@ -705,38 +706,6 @@ class ChatBloc extends Bloc<ChatEvent, ChatState> with ChatHelper {
     }
 
     emit(currentState.copyWith(voice: event.voice));
-  }
-
-  void _playTTS(int messageId, String token, String? voice, bool completed) {
-    final player = _ttsPlayerService;
-    if (player != null && voice != null && player.isAutoEnabled.value) {
-      if (completed) {
-        if (player.onlyDialogue.value) {
-          player.playMessage(messageId: messageId, fullText: token, voice: voice);
-        } else {
-          player.finishStream(realMessageId: messageId, fullText: token, voice: voice);
-        }
-      } else if (!player.onlyDialogue.value) {
-        player.feedStream(tempMessageId: messageId, fullText: token, voice: voice);
-      }
-    }
-  }
-
-  void _stopNotExitedTTS(List<MessageView> messages) {
-    final player = _ttsPlayerService;
-    if (player != null && player.activeMessageId.value != null) {
-      final i = messages.indexWhere((e) => e.id == player.activeMessageId.value);
-      if (i < 0) player.stop();
-    }
-  }
-
-  void _stopIsEqualTTS(int messageId) {
-    final player = _ttsPlayerService;
-    if (player != null &&
-        player.activeMessageId.value != null &&
-        player.activeMessageId.value == messageId) {
-      player.stop();
-    }
   }
 
   Message _getTempGreeting(Char char, {required String lang}) {

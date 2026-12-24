@@ -140,7 +140,7 @@ class _NovelLocationFormScreenState extends PersonaFormScreenState<NovelLocation
           return AppScaffold(
             appBar: AppTopBar(
               title: Text(
-                widget.locationId != null ? loc.novelFormTitleEdit : loc.novelFormTitleCreate,
+                widget.locationId != null ? loc.locationFormTitleEdit : loc.locationFormTitleCreate,
               ),
               actions: [
                 if (state is NovelLocationFormSuccessState)
@@ -227,7 +227,7 @@ class _NovelLocationFormScreenState extends PersonaFormScreenState<NovelLocation
                       state.allCharacters,
                       state.selectedCharacter,
                       state.usedCharacters,
-                      isDesktop ? 160 : 120,
+                      isDesktop ? 160 : 110,
                     ),
                   ],
                 ),
@@ -442,7 +442,7 @@ class _NovelLocationFormScreenState extends PersonaFormScreenState<NovelLocation
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(Icons.person_outline, size: 50, color: theme.hintColor),
-                  Text(loc.charSelectTitle, style: TextStyle(color: theme.hintColor, fontSize: 12)),
+                  Text(loc.charSelectLabel, style: TextStyle(color: theme.hintColor, fontSize: 12)),
                 ],
               )
             : avatar != null

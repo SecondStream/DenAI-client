@@ -28,6 +28,8 @@ class ChatApp extends StatelessWidget {
         cardColor: const Color(0xFF252538),
         dividerColor: Color(0xFF5C62A3),
         hintColor: const Color(0xFF6B729C),
+        visualDensity: VisualDensity.standard,
+        materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
 
         appBarTheme: const AppBarTheme(
           backgroundColor: Color(0xFF12121A),
@@ -113,13 +115,13 @@ class ChatApp extends StatelessWidget {
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.indigo.shade400,
             foregroundColor: Colors.white,
-            padding: EdgeInsets.symmetric(vertical: isDesktop ? 16 : 12, horizontal: isDesktop ? 16 : 12),
+            padding: EdgeInsets.symmetric(vertical: 12, horizontal: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
-            padding: EdgeInsets.symmetric(vertical: isDesktop ? 16 : 12),
+            padding: EdgeInsets.symmetric(vertical: 12),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
         ),

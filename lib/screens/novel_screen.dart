@@ -4,17 +4,24 @@ import 'dart:ui';
 
 import 'package:den_ai/application/env.dart';
 import 'package:den_ai/application/l10n.dart';
+import 'package:den_ai/application/logger.dart';
+import 'package:den_ai/blocs/model_download/model_download_cubit.dart';
 import 'package:den_ai/blocs/novel/novel_bloc.dart';
 import 'package:den_ai/consts/consts.dart';
 import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
 import 'package:den_ai/models/models.dart';
+import 'package:den_ai/services/tts_player_service.dart';
+import 'package:den_ai/tools/audio_record_tool.dart';
+import 'package:den_ai/tools/file_tool.dart';
+import 'package:den_ai/tools/stt_tool.dart';
 import 'package:den_ai/widgets/app_scaffold.dart';
 import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/dialogs/choice_dialog.dart';
 import 'package:den_ai/widgets/dialogs/novel_history.dart';
 import 'package:den_ai/widgets/dialogs/text_edit_dialog.dart';
+import 'package:den_ai/widgets/dialogs/voice_settings.dart';
 import 'package:den_ai/widgets/locations_menu_button.dart';
 import 'package:den_ai/widgets/novel_bottom_hud.dart';
 import 'package:den_ai/widgets/status.dart';
@@ -33,22 +40,41 @@ class NovelScreen extends StatefulWidget {
 
 class _NovelScreenState extends State<NovelScreen> {
   late TextEditingController _messageController;
+  AudioRecordTool? _audioRecordTool;
+  TTSPlayerService? _ttsPlayerService;
 
   @override
   void initState() {
     super.initState();
     _messageController = TextEditingController();
+    _messageController.addListener(() => setState(() {}));
   }
 
   @override
   void dispose() {
     _messageController.dispose();
+    _audioRecordTool?.reset();
+    _ttsPlayerService?.stop();
     super.dispose();
+  }
+
+  void _initPlayer(NovelLoadSuccessState state) {
+    try {
+      if (state.soundFeatureAvailable) {
+        _ttsPlayerService ??= GetIt.instance.get();
+      } else {
+        _ttsPlayerService?.stop();
+        _ttsPlayerService = null;
+      }
+    } catch (e, st) {
+      AppLogger.error('TTSPlayerService create', error: e, stackTrace: st);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalization.of(context);
+    final theme = Theme.of(context);
     final isDesktop = context.isDesktop;
     return BlocProvider(
       create: (context) => NovelBloc(
@@ -62,10 +88,15 @@ class _NovelScreenState extends State<NovelScreen> {
         GetIt.instance.get(),
         GetIt.instance.get(),
         context.notifyBloc,
+        context.read<ModelDownloadCubit>(),
       )..add(ShownNovelEvent(widget.sessionId, loc.locale.languageCode)),
       child: BlocConsumer<NovelBloc, NovelState>(
         listener: (context, state) {
-          if (state is NovelErrorState) context.pop();
+          if (state is NovelErrorState) {
+            context.pop();
+          } else if (state is RecordSuccessState) {
+            _messageController.text = state.text;
+          }
         },
         builder: (context, state) {
           if (state is NovelErrorState) {
@@ -74,6 +105,7 @@ class _NovelScreenState extends State<NovelScreen> {
               body: Center(child: Text(loc.getError(state.errType))),
             );
           } else if (state is NovelLoadSuccessState) {
+            _initPlayer(state);
             NovelTransitionViewData? transition;
             if (state.targetLocationId != null) {
               transition = NovelTransitionViewData(
@@ -102,6 +134,9 @@ class _NovelScreenState extends State<NovelScreen> {
                 .firstOrNull
                 ?.getPath(AppEnv.baseUrl);
 
+            final actionsAvailable =
+                !state.isAiTyping && !state.isRecognizing && transition == null;
+
             return AppScaffold(
               extendBodyBehindAppBar: true,
               backgroundImage: locationBg,
@@ -117,15 +152,35 @@ class _NovelScreenState extends State<NovelScreen> {
                   style: const TextStyle(shadows: [Shadow(blurRadius: 8, color: Colors.black87)]),
                 ),
                 actions: [
+                  if (_ttsPlayerService != null)
+                    IconButton.filledTonal(
+                      tooltip: actionsAvailable ? loc.voiceSettingsHint : loc.empty,
+                      icon: const Icon(Icons.record_voice_over_outlined),
+                      onPressed: state.isAiTyping
+                          ? null
+                          : () => _showVoiceSettings(context, loc, theme),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.indigo.shade400,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        minimumSize: Size.zero,
+                        iconSize: 22,
+                      ),
+                    ),
+                  const SizedBox(width: 8),
                   if (state.isWithInvitedChar)
                     ElevatedButton.icon(
-                      onPressed: state.isAiTyping || transition != null
-                          ? null
-                          : () => _returnToHomeLocation(context, loc),
+                      onPressed: actionsAvailable
+                          ? () => _returnToHomeLocation(context, loc)
+                          : null,
                       icon: const Icon(Icons.arrow_back, size: 18),
                       label: Text(loc.locationBackMenuBtn),
                       style: ElevatedButton.styleFrom(
-                        padding: EdgeInsets.symmetric(vertical: 17, horizontal: 14),
+                        backgroundColor: Colors.indigo.shade400,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        minimumSize: Size.zero,
+                        padding: EdgeInsets.all(9),
                       ),
                     )
                   else
@@ -136,12 +191,10 @@ class _NovelScreenState extends State<NovelScreen> {
                           ? null
                           : (location) => _gotoLocation(context, loc, location, state.location),
                     ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: 8),
                   IconButton.filledTonal(
-                    onPressed: state.isAiTyping || transition != null
-                        ? null
-                        : () => _openHistorySheet(context),
-                    tooltip: loc.dialogHistory,
+                    onPressed: actionsAvailable ? () => _openHistorySheet(context) : null,
+                    tooltip: actionsAvailable ? loc.dialogHistory : loc.empty,
                     icon: const Icon(Icons.history_edu_outlined),
                     style: IconButton.styleFrom(
                       backgroundColor: Colors.indigo.shade400,
@@ -162,7 +215,7 @@ class _NovelScreenState extends State<NovelScreen> {
                     final hudHeight = isDesktop
                         ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0) +
                               (isShowAvatar ? 290 : 0)
-                        : (constraints.maxHeight * 0.5).clamp(300.0, 500.0) +
+                        : (constraints.maxHeight * 0.55).clamp(300.0, 550.0) +
                               (isShowAvatar ? 140 : 0);
 
                     return Stack(
@@ -213,20 +266,29 @@ class _NovelScreenState extends State<NovelScreen> {
                           child: SizedBox(
                             height: hudHeight,
                             child: Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                              padding: EdgeInsets.fromLTRB(isDesktop ? 16 : 0, 0, isDesktop ? 16 : 0, isDesktop ? 12 : 0),
                               child: NovelBottomHud(
                                 message: message,
                                 character: state.char,
                                 lockMessageDate: state.lockMessageDate,
                                 textController: _messageController,
+                                player: _ttsPlayerService,
                                 transition: transition,
                                 isGenerating: state.isAiTyping,
                                 isShowInput: state.chatId != null,
                                 isShowAvatar: isShowAvatar,
                                 isCharacterThinking: isCharacterThinking,
                                 isRegenerationActive: isRegenerationActive,
+                                isRecording: _audioRecordTool?.isRecording ?? false,
                                 chatAvailable: status.chatAvailable,
-                                onSend: () => _sendMessage(context),
+                                imageFile: state.selectedImageFile,
+                                onSend: () {
+                                  if (state.isRecognizing || !actionsAvailable) return;
+                                  _sendMessage(context);
+                                },
+                                onRecord: _ttsPlayerService != null && !state.isRecognizing
+                                    ? () => _recording(context)
+                                    : null,
                                 onEditMessage: message != null
                                     ? () => _showEditMessageDialog(context, loc, message, isDesktop)
                                     : null,
@@ -255,6 +317,29 @@ class _NovelScreenState extends State<NovelScreen> {
                                     ),
                                   );
                                 },
+                                onPickImage: () => _pickImage(context),
+                                onResetImage: () => _resetImage(context),
+                                onPlayTTS: message != null && _ttsPlayerService != null
+                                    ? (id) {
+                                        if (state.voice != null) {
+                                          final player = _ttsPlayerService;
+                                          if (player != null) {
+                                            if (player.activeMessageId.value == null ||
+                                                player.activeMessageId.value! != id) {
+                                              _ttsPlayerService?.playMessage(
+                                                messageId: message.id,
+                                                fullText: message.content,
+                                                voice: state.voice!,
+                                              );
+                                            } else {
+                                              player.stop();
+                                            }
+                                          }
+                                        } else {
+                                          _showVoiceSettings(context, loc, theme);
+                                        }
+                                      }
+                                    : null,
                               ),
                             ),
                           ),
@@ -287,6 +372,27 @@ class _NovelScreenState extends State<NovelScreen> {
       ),
     );
     _messageController.clear();
+  }
+
+  Future<void> _recording(BuildContext context) async {
+    if (_ttsPlayerService == null) return;
+    if (_audioRecordTool == null || !_audioRecordTool!.isRecording) {
+      _audioRecordTool ??= GetIt.instance.get<AudioRecordTool>();
+      await _audioRecordTool!.startRecording();
+      setState(() {});
+    } else {
+      final sttTool = GetIt.instance.get<STTTool>();
+      final initializeFuture = sttTool.init();
+      final samples = await _audioRecordTool!.stopRecording();
+      if (samples.length < 3200) {
+        setState(() {});
+        return;
+      }
+      await initializeFuture; // must be initialized
+      if (context.mounted) {
+        context.read<NovelBloc>().add(RecordedUserMessageEvent(samples: samples));
+      }
+    }
   }
 
   void _showEditMessageDialog(
@@ -327,6 +433,7 @@ class _NovelScreenState extends State<NovelScreen> {
   }
 
   void _returnToHomeLocation(BuildContext context, AppLocalization loc) {
+    _ttsPlayerService?.stop();
     context.read<NovelBloc>().add(
       ReturnFromGuestLocationEvent(
         lang: loc.locale.languageCode,
@@ -357,6 +464,7 @@ class _NovelScreenState extends State<NovelScreen> {
     }
 
     if (context.mounted) {
+      _ttsPlayerService?.stop();
       context.read<NovelBloc>().add(
         MoveToLocationEvent(
           targetLocationId: target.id,
@@ -384,14 +492,45 @@ class _NovelScreenState extends State<NovelScreen> {
           child: NovelHistoryOverlay(loc: loc),
         ),
         transitionsBuilder: (_, animation, _, child) => BackdropFilter(
-          filter: ImageFilter.blur(
-            sigmaX: 4.0 * animation.value,
-            sigmaY: 4.0 * animation.value,
-          ),
-          child:
-          FadeTransition(opacity: animation, child: child),)
+          filter: ImageFilter.blur(sigmaX: 4.0 * animation.value, sigmaY: 4.0 * animation.value),
+          child: FadeTransition(opacity: animation, child: child),
+        ),
       ),
     );
+  }
+
+  Future<void> _showVoiceSettings(
+    BuildContext context,
+    AppLocalization loc,
+    ThemeData theme,
+  ) async {
+    final bloc = context.read<NovelBloc>();
+    if (bloc.state is! NovelLoadSuccessState) return;
+    final state = bloc.state as NovelLoadSuccessState;
+    final prepared = state.voice?.split(':');
+    showVoiceSettingsModal(
+      context,
+      currentLanguage: prepared?[1] ?? loc.locale.languageCode,
+      currentVoiceId: prepared?[0] ?? '0',
+      onSave: (lang, voice) {
+        final voiceStr = '$voice:$lang';
+        if (state.voice != voiceStr) {
+          _ttsPlayerService?.stop();
+          bloc.add(ChangeVoiceEvent(voiceStr));
+        }
+      },
+    );
+  }
+
+  Future<void> _pickImage(BuildContext context) async {
+    final image = await FileTool.pickImage();
+    if (image != null && context.mounted) {
+      context.read<NovelBloc>().add(SelectImageEvent(image));
+    }
+  }
+
+  Future<void> _resetImage(BuildContext context) async {
+    context.read<NovelBloc>().add(SelectImageEvent(null));
   }
 }
 

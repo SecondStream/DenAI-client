@@ -1,4 +1,5 @@
 import 'package:den_ai/application/l10n.dart';
+import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/models/novel_location.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
 import 'package:flutter/material.dart';
@@ -20,6 +21,7 @@ class LocationsMenuButton extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final loc = AppLocalization.of(context);
+    final isDesktop = context.isDesktop;
 
     return MenuAnchor(
       alignmentOffset: Offset(0, 5),
@@ -79,7 +81,13 @@ class LocationsMenuButton extends StatelessWidget {
           } : null,
           icon: const Icon(Icons.explore_outlined, size: 18),
           label: Text(loc.locationMenuBtn),
-          style: ElevatedButton.styleFrom(padding: EdgeInsets.symmetric(vertical: 17, horizontal: 14)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Colors.indigo.shade400,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            minimumSize: Size.zero,
+            padding: EdgeInsets.all(9),
+          ),
         );
       },
     );

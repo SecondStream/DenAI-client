@@ -1,4 +1,5 @@
 import 'package:den_ai/consts/consts.dart';
+import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:flutter/material.dart';
 
 class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
@@ -35,6 +36,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
     final parentRoute = ModalRoute.of(context);
     final canPop = parentRoute?.canPop ?? false;
     final hasDrawer = Scaffold.maybeOf(context)?.hasDrawer ?? false;
+    final isDesktop = context.isDesktop;
 
     Widget? effectiveLeading = leading;
     if (effectiveLeading == null && automaticallyImplyLeading) {
@@ -59,7 +61,7 @@ class AppTopBar extends StatelessWidget implements PreferredSizeWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: maxWidth),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: isDesktop ? 16 : 6),
             child: Row(
               children: [
                 if (effectiveLeading != null) ...[

@@ -152,6 +152,7 @@ class AppLocalization {
       'remove_location_confirm_message': 'Are you sure you want to delete this location?',
       'without_character': 'Without a character',
       'char_select_title': 'Character Selection',
+      'char_select_label': 'Character',
 
       // --- Novel list screen ---
       'no_novels_message':
@@ -162,6 +163,7 @@ class AppLocalization {
           'There are no locations in this novel yet.\nTap the \'+\' in the top-right corner to create a new one.',
       'locations_title': 'Locations in the novel "{novel}"',
 
+      'novel_profile_info': 'Before you begin, make sure you have selected a profile; it will not be possible to change it later.',
       'last_novel_sessions': 'Past sessions',
       'select_profile_label': 'Select profile',
       'start_new_novel': 'Start new',
@@ -527,6 +529,7 @@ class AppLocalization {
       'remove_location_confirm_message': 'Вы действительно хотите удалить эту локацию?',
       'without_character': 'Без персонажа',
       'char_select_title': 'Выбор персонажа',
+      'char_select_label': 'Персонаж',
 
       // --- Экран списка новелл ---
       'no_novels_message':
@@ -537,6 +540,7 @@ class AppLocalization {
           'В этой новелле пока нет локаций.\nНажмите \'+\' в верхнем правом углу, чтобы создать новую.',
       'locations_title': 'Локации в новелле «{novel}»',
 
+      'novel_profile_info': 'Перед началом убедитесь, что выбрали профиль, изменить его будет нельзя.',
       'last_novel_sessions': 'Прошлые сессии',
       'select_profile_label': 'Выбрать профиль',
       'start_new_novel': 'Начать новую',
@@ -932,11 +936,13 @@ class AppLocalization {
   String get removeLocationConfirmMessage => _get('remove_location_confirm_message');
   String get withoutCharacter => _get('without_character');
   String get charSelectTitle => _get('char_select_title');
+  String get charSelectLabel => _get('char_select_label');
 
   String get noNovelsMessage => _get('no_novels_message');
   String get locations => _get('locations');
   String get novels => _get('novels');
   String get noLocationsMessage => _get('no_locations_message');
+  String get novelProfileInfo => _get('novel_profile_info');
   String get lastNovelSessions => _get('last_novel_sessions');
   String get selectProfileLabel => _get('select_profile_label');
   String get startNewNovel => _get('start_new_novel');

@@ -14,6 +14,7 @@ import 'package:den_ai/services/chat_generation_service.dart';
 import 'package:den_ai/services/lore_search_service.dart';
 import 'package:den_ai/services/token_counter_service.dart';
 import 'package:den_ai/models/models.dart';
+import 'package:den_ai/services/tts_player_service.dart';
 import 'package:den_ai/tools/prompt_renderer.dart';
 
 mixin ChatHelper {
@@ -25,6 +26,7 @@ mixin ChatHelper {
   OpenAIClient get client;
   ChatGenerationService get generationService;
   NotifyBloc get notification;
+  TTSPlayerService? get ttsPlayerService;
 
   final Map<int, List<List<double>>> _loreVectors = {};
 
@@ -277,5 +279,37 @@ mixin ChatHelper {
         lang: lang,
       ),
     );
+  }
+
+  void playTTS(int messageId, String token, String? voice, bool completed) {
+    final player = ttsPlayerService;
+    if (player != null && voice != null && player.isAutoEnabled.value) {
+      if (completed) {
+        if (player.onlyDialogue.value) {
+          player.playMessage(messageId: messageId, fullText: token, voice: voice);
+        } else {
+          player.finishStream(realMessageId: messageId, fullText: token, voice: voice);
+        }
+      } else if (!player.onlyDialogue.value) {
+        player.feedStream(tempMessageId: messageId, fullText: token, voice: voice);
+      }
+    }
+  }
+
+  void stopNotExitedTTS(List<MessageView> messages) {
+    final player = ttsPlayerService;
+    if (player != null && player.activeMessageId.value != null) {
+      final i = messages.indexWhere((e) => e.id == player.activeMessageId.value);
+      if (i < 0) player.stop();
+    }
+  }
+
+  void stopIsEqualTTS(int messageId) {
+    final player = ttsPlayerService;
+    if (player != null &&
+        player.activeMessageId.value != null &&
+        player.activeMessageId.value == messageId) {
+      player.stop();
+    }
   }
 }

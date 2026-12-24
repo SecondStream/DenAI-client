@@ -62,9 +62,12 @@ class NovelsScreen extends StatelessWidget {
 
                   if (state is NovelListLoadedState) {
                     if (state.novels.isEmpty) {
-                      return EmptyPlaceholder(
-                        icon: Icons.history_edu_outlined,
-                        label: loc.noNovelsMessage,
+                      return Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 10),
+                        child: EmptyPlaceholder(
+                          icon: Icons.history_edu_outlined,
+                          label: loc.noNovelsMessage,
+                        ),
                       );
                     }
 

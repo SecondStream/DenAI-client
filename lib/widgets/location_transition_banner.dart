@@ -20,7 +20,7 @@ class LocationTransitionBanner extends StatelessWidget {
         children: [
           _LocationBadge(location: transition.from, isTarget: false, isDesktop: isDesktop),
           Padding(
-            padding: EdgeInsets.symmetric(vertical: isDesktop ? 40 : 22, horizontal: isDesktop ? 20 : 0),
+            padding: EdgeInsets.symmetric(vertical: isDesktop ? 40 : 22, horizontal: isDesktop ? 20 : 10),
             child: _AnimatedTransitionArrow(),
           ),
           _LocationBadge(location: transition.to, isTarget: true, isDesktop: isDesktop),

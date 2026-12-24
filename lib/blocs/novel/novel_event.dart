@@ -46,9 +46,9 @@ class ChangeUserCardEvent extends NovelEvent {
   ChangeUserCardEvent(this.cardId, this.lang);
 }
 
-class ChatChangeVoiceEvent extends NovelEvent {
+class ChangeVoiceEvent extends NovelEvent {
   final String voice;
-  ChatChangeVoiceEvent(this.voice);
+  ChangeVoiceEvent(this.voice);
 }
 
 class ChatTitleChangedEvent extends NovelEvent {

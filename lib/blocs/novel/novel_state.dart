@@ -6,10 +6,10 @@ class NovelInitialState extends NovelState {}
 
 class NovelLoadingState extends NovelState {}
 
-class ChatRecordSuccessState extends NovelState {
+class RecordSuccessState extends NovelState {
   final String text;
 
-  ChatRecordSuccessState({required this.text});
+  RecordSuccessState({required this.text});
 }
 
 class NovelLoadSuccessState extends NovelState {
@@ -24,6 +24,7 @@ class NovelLoadSuccessState extends NovelState {
   final int? targetLocationId;
   final String? voice;
   final bool soundFeatureAvailable;
+  final bool isRecognizing;
   final File? selectedImageFile;
   final DateTime? lockMessageDate;
 
@@ -44,6 +45,7 @@ class NovelLoadSuccessState extends NovelState {
     required this.lockMessageDate,
     required this.targetLocationId,
     this.selectedImageFile,
+    this.isRecognizing = false,
   });
 
   NovelLoadSuccessState copyWith({
@@ -58,6 +60,7 @@ class NovelLoadSuccessState extends NovelState {
     int? targetLocationId,
     String? voice,
     bool? soundFeatureAvailable,
+    bool? isRecognizing,
     File? selectedImageFile,
     DateTime? lockMessageDate,
     bool isResetImage = false,
@@ -72,6 +75,7 @@ class NovelLoadSuccessState extends NovelState {
       allLocations: allLocations ?? this.allLocations.toList(),
       voice: voice ?? this.voice,
       soundFeatureAvailable: soundFeatureAvailable ?? this.soundFeatureAvailable,
+      isRecognizing: isRecognizing ?? this.isRecognizing,
       selectedImageFile: selectedImageFile ?? (!isResetImage ? this.selectedImageFile : null),
       isAiTyping: isAiTyping ?? this.isAiTyping,
       targetLocationId: targetLocationId ?? this.targetLocationId,

@@ -33,23 +33,18 @@ class CharacterPickerSheet extends StatefulWidget {
   });
 
   static Future<CharacterPickerResult> show(
-      BuildContext context, {
-        required List<CharPreview> characters,
-        CharPreview? currentCharacter,
-        Map<int, String> usedCharacters = const {},
-        bool allowEmpty = true,
-      }) async {
-    final theme = Theme.of(context);
+    BuildContext context, {
+    required List<CharPreview> characters,
+    CharPreview? currentCharacter,
+    Map<int, String> usedCharacters = const {},
+    bool allowEmpty = true,
+  }) async {
     final isDesktop = context.isDesktop;
 
     if (isDesktop) {
       final result = await showDialog<CharacterPickerResult>(
         context: context,
         builder: (context) => Dialog(
-          backgroundColor: theme.scaffoldBackgroundColor,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 740, maxHeight: 680),
             child: CharacterPickerSheet(
@@ -66,16 +61,10 @@ class CharacterPickerSheet extends StatefulWidget {
       final result = await showModalBottomSheet<CharacterPickerResult>(
         context: context,
         isScrollControlled: true,
-        backgroundColor: theme.scaffoldBackgroundColor,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-        ),
-        builder: (context) => DraggableScrollableSheet(
-          initialChildSize: 0.78,
-          minChildSize: 0.45,
-          maxChildSize: 0.92,
-          expand: false,
-          builder: (context, scrollController) => CharacterPickerSheet(
+        useSafeArea: true,
+        builder: (context) => ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.78),
+          child: CharacterPickerSheet(
             characters: characters,
             currentCharacter: currentCharacter,
             usedCharacters: usedCharacters,
@@ -105,9 +94,7 @@ class _CharacterPickerSheetState extends State<CharacterPickerSheet> {
     final q = _query.trim().toLowerCase();
     final list = q.isEmpty
         ? List<CharPreview>.of(widget.characters)
-        : widget.characters
-        .where((c) => c.titleName.toLowerCase().contains(q))
-        .toList();
+        : widget.characters.where((c) => c.titleName.toLowerCase().contains(q)).toList();
 
     list.sort((a, b) {
       final aCurrent = a.id == widget.currentCharacter?.id ? 0 : 1;
@@ -128,98 +115,108 @@ class _CharacterPickerSheetState extends State<CharacterPickerSheet> {
     final items = _filteredCharacters;
     final loc = AppLocalization.of(context);
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 8, 8),
-          child: Row(
-            children: [
-              Text(
-                loc.charSelectTitle,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(
+          children: [
+            if (context.isMobile)
+              Container(
+                margin: const EdgeInsets.only(top: 10, bottom: 8),
+                width: 36,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
                 ),
-              ),
-              const Spacer(),
-              IconButton(
-                icon: const Icon(Icons.close),
-                onPressed: () =>
-                    Navigator.of(context).pop(const CharacterPickerCanceled()),
-              ),
-            ],
-          ),
-        ),
-        if (widget.characters.length > 5)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-            child: TextField(
-              controller: _searchController,
-              onChanged: (v) => setState(() => _query = v),
-              decoration: InputDecoration(
-                hintText: loc.search,
-                prefixIcon: const Icon(Icons.search, size: 20),
-                suffixIcon: _query.isNotEmpty
-                    ? IconButton(
-                  icon: const Icon(Icons.clear, size: 18),
-                  onPressed: () {
-                    _searchController.clear();
-                    setState(() => _query = '');
-                  },
-                )
-                    : null,
-                isDense: true,
-                filled: true,
-                fillColor: theme.colorScheme.surface,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-              ),
+              )
+            else
+              const SizedBox(height: 20),
+            Row(
+              children: [
+                Icon(Icons.person_outline, color: theme.colorScheme.primary, size: 22),
+                const SizedBox(width: 10),
+                Text(loc.charSelectTitle, style: TextStyle(fontSize: 20, color: Colors.white)),
+                if (context.isDesktop) ...[
+                  const Spacer(),
+                  IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: () => Navigator.of(context).pop(const CharacterPickerCanceled()),
+                  ),
+                ],
+              ],
             ),
-          ),
-        Expanded(
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final crossAxisCount =
-              (constraints.maxWidth / 145).floor().clamp(2, 5);
-
-              return GridView.builder(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: 10,
-                  mainAxisSpacing: 10,
-                  childAspectRatio: 0.78,
+            const SizedBox(height: 12),
+            if (widget.characters.length > 5) ...[
+              TextField(
+                controller: _searchController,
+                onChanged: (v) => setState(() => _query = v),
+                decoration: InputDecoration(
+                  hintText: loc.search,
+                  prefixIcon: const Icon(Icons.search, size: 20),
+                  suffixIcon: _query.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.clear, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                        )
+                      : null,
+                  isDense: true,
+                  filled: true,
+                  fillColor: theme.colorScheme.surface,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
                 ),
-                itemCount: items.length + (widget.allowEmpty ? 1 : 0),
-                itemBuilder: (context, index) {
-                  if (widget.allowEmpty && index == 0) {
-                    return _EmptyCharacterGridCard(
-                      isSelected: widget.currentCharacter == null,
-                      onTap: () => Navigator.of(context)
-                          .pop(const CharacterSelectedResult(null)),
-                    );
-                  }
+              ),
+              const SizedBox(height: 12),
+            ],
+            Expanded(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final crossAxisCount = (constraints.maxWidth / 145).floor().clamp(2, 5);
 
-                  final char = items[widget.allowEmpty ? index - 1 : index];
-                  final isSelected = char.id == widget.currentCharacter?.id;
-                  final occupiedLocation = widget.usedCharacters[char.id];
+                  return GridView.builder(
+                    padding: EdgeInsets.only(bottom: 12),
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 10,
+                      mainAxisSpacing: 10,
+                      childAspectRatio: 0.78,
+                    ),
+                    itemCount: items.length + (widget.allowEmpty ? 1 : 0),
+                    itemBuilder: (context, index) {
+                      if (widget.allowEmpty && index == 0) {
+                        return _EmptyCharacterGridCard(
+                          isSelected: widget.currentCharacter == null,
+                          onTap: () =>
+                              Navigator.of(context).pop(const CharacterSelectedResult(null)),
+                        );
+                      }
 
-                  return _CharacterGridCard(
-                    character: char,
-                    isSelected: isSelected,
-                    occupiedLocation: occupiedLocation,
-                    onTap: occupiedLocation != null
-                        ? null
-                        : () => Navigator.of(context)
-                        .pop(CharacterSelectedResult(char)),
+                      final char = items[widget.allowEmpty ? index - 1 : index];
+                      final isSelected = char.id == widget.currentCharacter?.id;
+                      final occupiedLocation = widget.usedCharacters[char.id];
+
+                      return _CharacterGridCard(
+                        character: char,
+                        isSelected: isSelected,
+                        occupiedLocation: occupiedLocation,
+                        onTap: occupiedLocation != null
+                            ? null
+                            : () => Navigator.of(context).pop(CharacterSelectedResult(char)),
+                      );
+                    },
                   );
                 },
-              );
-            },
-          ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }
@@ -271,20 +268,15 @@ class _CharacterGridCard extends StatelessWidget {
                         opacity: isDisabled ? 0.4 : 1.0,
                         child: avatarUrl == null
                             ? Container(
-                          color: theme.colorScheme.primary
-                              .withValues(alpha: 0.12),
-                          child: Icon(
-                            Icons.person,
-                            size: 40,
-                            color: theme.hintColor,
-                          ),
-                        )
+                                color: theme.colorScheme.primary.withValues(alpha: 0.12),
+                                child: Icon(Icons.person, size: 40, color: theme.hintColor),
+                              )
                             : CroppedAvatar(
-                          imageUrl: avatarUrl,
-                          cropData: character.getCropData(),
-                          size: size,
-                          isCircle: false,
-                        ),
+                                imageUrl: avatarUrl,
+                                cropData: character.getCropData(),
+                                size: size,
+                                isCircle: false,
+                              ),
                       ),
                       if (isSelected)
                         Positioned(
@@ -308,12 +300,8 @@ class _CharacterGridCard extends StatelessWidget {
                           right: 0,
                           bottom: 0,
                           child: Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
-                              vertical: 4,
-                            ),
-                            color: theme.scaffoldBackgroundColor
-                                .withValues(alpha: 0.85),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+                            color: theme.scaffoldBackgroundColor.withValues(alpha: 0.85),
                             child: Row(
                               children: [
                                 Icon(
@@ -351,9 +339,7 @@ class _CharacterGridCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: theme.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -368,10 +354,7 @@ class _EmptyCharacterGridCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _EmptyCharacterGridCard({
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _EmptyCharacterGridCard({required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -400,11 +383,7 @@ class _EmptyCharacterGridCard extends StatelessWidget {
                 children: [
                   Container(
                     color: theme.colorScheme.surface,
-                    child: Icon(
-                      Icons.person_off_outlined,
-                      size: 36,
-                      color: theme.hintColor,
-                    ),
+                    child: Icon(Icons.person_off_outlined, size: 36, color: theme.hintColor),
                   ),
                   if (isSelected)
                     Positioned(
@@ -415,11 +394,7 @@ class _EmptyCharacterGridCard extends StatelessWidget {
                           color: theme.scaffoldBackgroundColor,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(
-                          Icons.check_circle,
-                          color: theme.colorScheme.primary,
-                          size: 22,
-                        ),
+                        child: Icon(Icons.check_circle, color: theme.colorScheme.primary, size: 22),
                       ),
                     ),
                 ],

@@ -59,26 +59,29 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
         builder: (context) {
           return AppScaffold(
             appBar: isDesktop ? AppTopBar(title: Text('')) : null,
-            body: BlocConsumer<StartNovelBloc, StartNovelState>(
-              listener: (context, state) {
-                if (state is StartNovelCreateSuccessState) {
-                  context.push(AppRoutes.novel, arguments: state.id);
-                }
-              },
-              builder: (context, state) {
-                if (state is StartNovelLoadingState) {
-                  return const Center(child: CircularProgressIndicator());
-                }
-                if (state is StartNovelErrorState) {
-                  return Center(child: Text(loc.getError(ErrType.loadCharacter, state.error)));
-                }
-                if (state is StartNovelLoadSuccessState) {
-                  return isDesktop
-                      ? _buildDesktopLayout(context, loc, state)
-                      : _buildMobileLayout(context, loc, state);
-                }
-                return const SizedBox.shrink();
-              },
+            body: SafeArea(
+              top: false,
+              child: BlocConsumer<StartNovelBloc, StartNovelState>(
+                listener: (context, state) {
+                  if (state is StartNovelCreateSuccessState) {
+                    context.replaceCurrent(AppRoutes.novel, arguments: state.id);
+                  }
+                },
+                builder: (context, state) {
+                  if (state is StartNovelLoadingState) {
+                    return const Center(child: CircularProgressIndicator());
+                  }
+                  if (state is StartNovelErrorState) {
+                    return Center(child: Text(loc.getError(ErrType.loadCharacter, state.error)));
+                  }
+                  if (state is StartNovelLoadSuccessState) {
+                    return isDesktop
+                        ? _buildDesktopLayout(context, loc, state)
+                        : _buildMobileLayout(context, loc, state);
+                  }
+                  return const SizedBox.shrink();
+                },
+              ),
             ),
           );
         },
@@ -213,6 +216,8 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
                 SizedBox(height: 12),
                 _buildStartButton(context, theme, loc, state),
                 const SizedBox(height: 16),
+                _buildWarning(context, theme, loc),
+                const SizedBox(height: 16),
                 const Divider(color: Colors.white10),
                 const SizedBox(height: 16),
                 Row(
@@ -243,7 +248,7 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
                   child: NovelSessionsList(
                     sessions: state.allSessions,
                     onSessionTap: (session) =>
-                        context.push(AppRoutes.novel, arguments: session.id),
+                        context.replaceCurrent(AppRoutes.novel, arguments: session.id),
                     onDeleteTap: (session) => _onDeleteSession(context, loc, session.id),
                   ),
                 ),
@@ -328,6 +333,8 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
                 const SizedBox(height: 12),
                 _buildStartButton(context, theme, loc, state),
                 const SizedBox(height: 12),
+                _buildWarning(context, theme, loc),
+                const SizedBox(height: 12),
                 const Divider(color: Colors.white10),
                 const SizedBox(height: 12),
                 Row(
@@ -354,16 +361,43 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
         ),
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0),
+            padding: const EdgeInsets.only(left: 16.0, right: 16, bottom: 12),
             child: NovelSessionsList(
               sessions: state.allSessions,
               onSessionTap: (session) =>
-                  context.push(AppRoutes.novel, arguments: session.id),
+                  context.replaceCurrent(AppRoutes.novel, arguments: session.id),
               onDeleteTap: (session) => _onDeleteSession(context, loc, session.id),
             ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildWarning(BuildContext context, ThemeData theme, AppLocalization loc) {
+    return Container(
+      decoration: BoxDecoration(color: theme.cardColor, borderRadius: BorderRadius.circular(12)),
+      foregroundDecoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: theme.colorScheme.outlineVariant.withValues(alpha: 0.25)),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            border: Border(left: BorderSide(color: theme.colorScheme.primary, width: 5)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.max,
+            children: [
+              Icon(Icons.info_outline_rounded, color: theme.colorScheme.primary),
+              const SizedBox(width: 12),
+              Expanded(child: Text(loc.novelProfileInfo)),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -374,7 +408,6 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
     StartNovelLoadSuccessState state,
   ) {
     return Container(
-      height: 60,
       padding: EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: theme.cardColor,
