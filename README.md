@@ -39,6 +39,7 @@ For a detailed breakdown of all available parameters, visit the [Documentation P
 * **V2-Card Standard:** Support for creating, importing, and exporting character cards using standard PNG metadata.
 * **User Personas:** Customizable profile cards for roleplay interaction context.
 * **Knowledge Bases (Lorebooks):** Semantic matching and dynamic context injection utilizing vector search.
+* **Visual novel mode:** A separate mode with its own storyline, locations, and characters.
 
 ### Context & Model Control
 * **Chat Management:** Inline editing, response deletion, and swipe-to-regenerate capabilities.

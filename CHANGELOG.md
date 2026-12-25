@@ -1,7 +1,10 @@
 ## Next release
 
+## v1.1.0 (2026-12-25)
+
 ### Added
 
+- Visual novel mode
 - Image size optimization
 - Deleting old avatar images
 - Application workspace width limit
@@ -9,7 +12,7 @@
 
 ### Fixed
 
-- Vectors were not being deleted when lorebooks were deleted.
+- Vectors were not being deleted when lorebooks were deleted
 - Incorrect condition in TokenCounterService, which caused freezes
 - Fixed micro-stutters
 
