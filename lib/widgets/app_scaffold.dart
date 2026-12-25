@@ -1,7 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:den_ai/consts/consts.dart';
-import 'package:den_ai/widgets/shader_background.dart';
+import 'package:den_ai/widgets/app_background.dart';
 import 'package:flutter/material.dart';
 
 class AppScaffold extends StatefulWidget {
@@ -125,7 +125,7 @@ class _AppScaffoldState extends State<AppScaffold> {
     }
 
     if (widget.showAnimatedBackground) {
-      return const ShaderTopoBackground(
+      return const AppTopoBackground(
         key: ValueKey('shader_topo_bg'),
       );
     }

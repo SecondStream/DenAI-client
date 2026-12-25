@@ -75,9 +75,6 @@ inno_bundle:
 flutter:
   uses-material-design: true
 
-  shaders:
-    - shaders/topo_bg.frag
-
   assets:
     - assets/tokenizers/
     - assets/images/
