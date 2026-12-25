@@ -9,7 +9,7 @@ class AppTopoBackground extends StatefulWidget {
 
   const AppTopoBackground({
     super.key,
-    this.minWidthToShow = UIConsts.workspaceWidth,
+    this.minWidthToShow = UIConsts.workspaceWidth + 100,
   });
 
   @override

@@ -159,6 +159,7 @@ class _ChatScreenState extends State<ChatScreen> {
           return AppScaffold(
             showAnimatedBackground: bgFile == null && state is ChatLoadedState,
             backgroundImage: bgFile,
+            backgroundBlurSigma: 0.0,
             appBar: AppTopBar(
               //titleSpacing: 0,
               title: InkWell(
@@ -271,10 +272,10 @@ class _ChatScreenState extends State<ChatScreen> {
     if (state is ChatLoadedState) {
       final messages = state.messages.reversed.toList();
       return Container(
-        decoration: BoxDecoration(
-          color: theme.scaffoldBackgroundColor,
-          image: bgFile != null ? DecorationImage(image: bgFile, fit: BoxFit.cover) : null,
-        ),
+        // decoration: BoxDecoration(
+        //   color: theme.scaffoldBackgroundColor,
+        //   image: bgFile != null ? DecorationImage(image: bgFile, fit: BoxFit.cover) : null,
+        // ),
         child: Stack(
           children: [
             // if (bgUrl != null)
