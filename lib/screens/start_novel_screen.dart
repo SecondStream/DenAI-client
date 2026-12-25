@@ -8,11 +8,13 @@ import 'package:den_ai/blocs/start_novel/start_novel_bloc.dart';
 import 'package:den_ai/extensions/navigation_ext.dart';
 import 'package:den_ai/extensions/responsive_context.dart';
 import 'package:den_ai/extensions/snackbar_ext.dart';
+import 'package:den_ai/models/models.dart';
 import 'package:den_ai/widgets/app_scaffold.dart';
 import 'package:den_ai/widgets/app_top_bar.dart';
 import 'package:den_ai/widgets/cropped_avatar.dart';
 import 'package:den_ai/widgets/dialogs/change_card_dialog.dart';
 import 'package:den_ai/widgets/dialogs/confirmation_dialog.dart';
+import 'package:den_ai/widgets/dialogs/info_dialog.dart';
 import 'package:den_ai/widgets/expandable_markdown.dart';
 import 'package:den_ai/widgets/novel_sessions_list.dart';
 import 'package:den_ai/widgets/persona_avatar.dart';
@@ -247,8 +249,7 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
                   ),
                   child: NovelSessionsList(
                     sessions: state.allSessions,
-                    onSessionTap: (session) =>
-                        context.replaceCurrent(AppRoutes.novel, arguments: session.id),
+                    onSessionTap: (session) => _onStartNovel(context, loc, session.id, novel),
                     onDeleteTap: (session) => _onDeleteSession(context, loc, session.id),
                   ),
                 ),
@@ -364,8 +365,7 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
             padding: const EdgeInsets.only(left: 16.0, right: 16, bottom: 12),
             child: NovelSessionsList(
               sessions: state.allSessions,
-              onSessionTap: (session) =>
-                  context.replaceCurrent(AppRoutes.novel, arguments: session.id),
+              onSessionTap: (session) => _onStartNovel(context, loc, session.id, novel),
               onDeleteTap: (session) => _onDeleteSession(context, loc, session.id),
             ),
           ),
@@ -472,14 +472,24 @@ class _CharacterScreenContentState extends State<StartNovelScreen> {
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
               ),
               child: Text(loc.startNewNovel),
-              onPressed: () {
-                context.read<StartNovelBloc>().add(StartNovelCreateSessionEvent(state.novel.id));
-              },
+              onPressed: () => _onStartNovel(context, loc, null, state.novel),
             ),
           ),
         ],
       ),
     );
+  }
+
+  void _onStartNovel(BuildContext context, AppLocalization loc, int? sessionId, Novel novel) {
+    if (novel.locations.isEmpty) {
+      InfoDialog.open(context, loc.noLocationWarning);
+      return;
+    }
+    if (sessionId != null) {
+      context.replaceCurrent(AppRoutes.novel, arguments: sessionId);
+    } else {
+      context.read<StartNovelBloc>().add(StartNovelCreateSessionEvent(novel.id));
+    }
   }
 
   void _onDeleteSession(BuildContext context, AppLocalization loc, int sid) async {

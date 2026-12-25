@@ -56,6 +56,7 @@ class AppLocalization {
       'delete': 'Delete',
       'no': 'No',
       'yes': 'Yes',
+      'ok': 'Ok',
       'ready': 'Ready',
       'add': 'Add',
       'create_button': 'Create',
@@ -167,6 +168,7 @@ class AppLocalization {
       'last_novel_sessions': 'Past sessions',
       'select_profile_label': 'Select profile',
       'start_new_novel': 'Start new',
+      'no_location_warning': 'You need to add at least one location to the visual novel.',
       'remove_save': 'Delete save',
       'no_started_sessions': 'No started sessions',
       'dialog_history': 'Dialog history',
@@ -435,6 +437,7 @@ class AppLocalization {
       'change': 'Изменить',
       'no': 'Нет',
       'yes': 'Да',
+      'ok': 'Ok',
       'ready': 'Готово',
       'add': 'Добавить',
       'create_button': 'Создать',
@@ -544,6 +547,7 @@ class AppLocalization {
       'last_novel_sessions': 'Прошлые сессии',
       'select_profile_label': 'Выбрать профиль',
       'start_new_novel': 'Начать новую',
+      'no_location_warning': 'В новеллу нужно добавить хотя бы одну локацию.',
       'remove_save': 'Удалить сохранение',
       'no_started_sessions': 'Нет начатых сессий',
       'dialog_history': 'История диалога',
@@ -946,6 +950,7 @@ class AppLocalization {
   String get lastNovelSessions => _get('last_novel_sessions');
   String get selectProfileLabel => _get('select_profile_label');
   String get startNewNovel => _get('start_new_novel');
+  String get noLocationWarning => _get('no_location_warning');
   String get removeSave => _get('remove_save');
   String get noStartedSessions => _get('no_started_sessions');
   String get dialogHistory => _get('dialog_history');
@@ -1037,6 +1042,7 @@ class AppLocalization {
   String get change => _get('change');
   String get no => _get('no');
   String get yes => _get('yes');
+  String get ok => _get('ok');
   String get ready => _get('ready');
   String get add => _get('add');
   String get myChats => _get('my_chats');
