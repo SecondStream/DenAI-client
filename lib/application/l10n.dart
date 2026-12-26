@@ -129,7 +129,7 @@ class AppLocalization {
       // Location creation screen
       'location_form_title_create': 'Create location',
       'location_form_title_edit': 'Edit location',
-      'location_title_label': 'Location name',
+      'location_title_label': 'Location title',
       'location_title_hint': '',
       'location_description_label': 'Description',
       'location_description_hint': 'Description of the location',

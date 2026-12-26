@@ -104,244 +104,255 @@ class NovelBottomHud extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: Padding(
-            padding: EdgeInsetsGeometry.only(left: isDesktop ? 0 : 12, right: isDesktop ? 0 : 12, bottom: isDesktop ? 0 : 12),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Positioned.fill(
-                  top: bubbleTopOffset,
-                  bottom: 14,
-                  child: Container(
-                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
-                    decoration: BoxDecoration(
-                      color: bubbleColor,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: theme.colorScheme.outlineVariant.withValues(alpha: 0.2),
+          child: SafeArea(
+            top: false,
+            bottom: !isShowInput,
+            child: Padding(
+              padding: EdgeInsetsGeometry.only(
+                left: isDesktop ? 0 : 12,
+                right: isDesktop ? 0 : 12,
+                bottom: isDesktop ? 0 : 12,
+              ),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Positioned.fill(
+                    top: bubbleTopOffset,
+                    bottom: 14,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(16, 18, 16, 18),
+                      decoration: BoxDecoration(
+                        color: bubbleColor,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: theme.colorScheme.outlineVariant.withValues(alpha: 0.2),
+                        ),
                       ),
-                    ),
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 250),
-                      child: transition != null
-                          ? LocationTransitionBanner(
-                              key: const ValueKey('transition'),
-                              transition: transition!,
-                            )
-                          : Container(
-                              alignment: Alignment.topLeft,
-                              child: SingleChildScrollView(
-                                child: SelectionArea(
-                                  child: Opacity(
-                                    opacity: isCharacterThinking ? .5 : 1,
-                                    child: GptMarkdown(
-                                      message?.content ?? '',
-                                      useDollarSignsForLatex: true,
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 15,
-                                        height: 1.4,
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 250),
+                        child: transition != null
+                            ? LocationTransitionBanner(
+                                key: const ValueKey('transition'),
+                                transition: transition!,
+                              )
+                            : Container(
+                                alignment: Alignment.topLeft,
+                                child: SingleChildScrollView(
+                                  child: SelectionArea(
+                                    child: Opacity(
+                                      opacity: isCharacterThinking ? .5 : 1,
+                                      child: GptMarkdown(
+                                        message?.content ?? '',
+                                        useDollarSignsForLatex: true,
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 15,
+                                          height: 1.4,
+                                        ),
+                                        inlinePatterns: [ItalicPattern()],
+                                        imageBuilder: (context, imageUrl, width, height) =>
+                                            LocalRoundedImage(
+                                              imagePath: imageUrl.startsWith('http')
+                                                  ? imageUrl
+                                                  : p.join(AppEnv.baseUrl, imageUrl),
+                                              width: width,
+                                              height: height,
+                                            ),
+                                        onLinkTap: (url, title) => launchUrl(Uri.parse(url)),
                                       ),
-                                      inlinePatterns: [ItalicPattern()],
-                                      imageBuilder: (context, imageUrl, width, height) =>
-                                          LocalRoundedImage(
-                                            imagePath: imageUrl.startsWith('http')
-                                                ? imageUrl
-                                                : p.join(AppEnv.baseUrl, imageUrl),
-                                            width: width,
-                                            height: height,
-                                          ),
-                                      onLinkTap: (url, title) => launchUrl(Uri.parse(url)),
                                     ),
                                   ),
                                 ),
                               ),
-                            ),
-                    ),
-                  ),
-                ),
-
-                if (isCharacterThinking)
-                  Positioned.fill(
-                    top: bubbleTopOffset,
-                    bottom: 14,
-                    child: const IgnorePointer(child: Center(child: CircularProgressIndicator())),
-                  ),
-
-                if (showPortrait)
-                  Positioned(
-                    top: isDesktop ? 5 : 9,
-                    left: 14,
-                    child: AnimatedOpacity(
-                      opacity: transition == null ? 1.0 : 0.0,
-                      duration: const Duration(milliseconds: 250),
-                      child: _CharacterPortraitCard(
-                        character: char,
-                        size: portraitSize,
-                        isThinking: isCharacterThinking,
                       ),
                     ),
                   ),
 
-                if (name != null &&
-                    name.isNotEmpty &&
-                    (char != null && char.type != CharType.novelNarrator) &&
-                    transition == null)
-                  Positioned(
-                    top: showPortrait ? (bubbleTopOffset - badgeHeight / 2) : (isDesktop ? 0 : -5),
-                    left: showPortrait ? (portraitSize + 20) : 14,
-                    right: isDesktop ? 80 : 76,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        height: badgeHeight,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                        decoration: BoxDecoration(
-                          color: btnBgColor,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: theme.textTheme.labelLarge?.copyWith(
-                                  color: theme.colorScheme.primary,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
+                  if (isCharacterThinking)
+                    Positioned.fill(
+                      top: bubbleTopOffset,
+                      bottom: 14,
+                      child: const IgnorePointer(child: Center(child: CircularProgressIndicator())),
+                    ),
+
+                  if (showPortrait)
+                    Positioned(
+                      top: isDesktop ? 5 : 9,
+                      left: 14,
+                      child: AnimatedOpacity(
+                        opacity: transition == null ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 250),
+                        child: _CharacterPortraitCard(
+                          character: char,
+                          size: portraitSize,
+                          isThinking: isCharacterThinking,
                         ),
                       ),
                     ),
-                  ),
 
-                Positioned(
-                  top: showPortrait ? bubbleTopOffset - 15 : 0,
-                  right: 14,
-                  child: ValueListenableBuilder<int>(
-                    valueListenable: context.read<NovelBloc>().backgroundTasksCount,
-                    builder: (context, count, _) {
-                      if (count <= 0) return const SizedBox.shrink();
-                      return Container(
-                        height: 30,
-                        padding: const EdgeInsets.symmetric(horizontal: 10),
-                        decoration: BoxDecoration(
-                          color: Theme.of(
-                            context,
-                          ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.35),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SizedBox(
-                              width: 10,
-                              height: 10,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Theme.of(context).colorScheme.primary,
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Icon(Icons.save_outlined, size: isDesktop ? 22 : 18),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-
-                if (message != null && transition == null)
-                  Positioned(
-                    bottom: isDesktop ? 0 : -5,
-                    right: 14,
-                    left: 14,
-                    child: _SwipeControlsRow(
-                      isDesktop: isDesktop,
-                      message: message!,
-                      player: player,
-                      isGenerating: isGenerating,
-                      showControlButtons:
-                          !isGenerating &&
-                          (lockMessageDate == null ||
-                              !message!.createdAt.isBefore(lockMessageDate!)),
-                      isAutoPlay: isAutoPlay,
-                      isRegenerationActive: isRegenerationActive,
-                      btnBgColor: btnBgColor,
-                      onPrev: onPrevSwipe != null ? () => onPrevSwipe!(message!.id) : null,
-                      onNext: onNextSwipe != null ? () => onNextSwipe!(message!.id) : null,
-                      onRegenerate: onRegenerate != null ? () => onRegenerate!(message!.id) : null,
-                      onEdit: onEditMessage,
-                      onPlayTTS: onPlayTTS,
-                    ),
-                  ),
-
-                if (isShowInput && imageFile != null)
-                  Positioned(
-                    bottom: 0,
-                    right: isDesktop ? -6 : null,
-                    left: isDesktop ? null : -10,
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Container(
-                          height: 110,
+                  if (name != null &&
+                      name.isNotEmpty &&
+                      (char != null && char.type != CharType.novelNarrator) &&
+                      transition == null)
+                    Positioned(
+                      top: showPortrait
+                          ? (bubbleTopOffset - badgeHeight / 2)
+                          : (isDesktop ? 0 : -5),
+                      left: showPortrait ? (portraitSize + 20) : 14,
+                      right: isDesktop ? 80 : 76,
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Container(
+                          height: badgeHeight,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
                           decoration: BoxDecoration(
+                            color: btnBgColor,
                             borderRadius: BorderRadius.circular(8),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.25),
-                                blurRadius: 3,
-                                spreadRadius: 3,
-                                offset: const Offset(1, -1),
+                            border: Border.all(
+                              color: theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  name,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: theme.textTheme.labelLarge?.copyWith(
+                                    color: theme.colorScheme.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
                               ),
                             ],
                           ),
-                          clipBehavior: Clip.antiAlias,
-                          child: Image.file(imageFile!, fit: BoxFit.contain),
                         ),
+                      ),
+                    ),
 
-                        Positioned(
-                          top: isDesktop ? -6 : -10,
-                          right: isDesktop ? -6 : null,
-                          left: isDesktop ? null : -10,
-                          child: InkWell(
-                            onTap: onResetImage,
-                            child: Container(
-                              padding: const EdgeInsets.all(4),
-                              decoration: BoxDecoration(
-                                color: Colors.black87.withValues(alpha: .5),
-                                shape: BoxShape.circle,
+                  Positioned(
+                    top: showPortrait ? bubbleTopOffset - 15 : 0,
+                    right: 14,
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: context.read<NovelBloc>().backgroundTasksCount,
+                      builder: (context, count, _) {
+                        if (count <= 0) return const SizedBox.shrink();
+                        return Container(
+                          height: 30,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerHighest.withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.35),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                width: 10,
+                                height: 10,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
                               ),
-                              child: Icon(
-                                Icons.close,
-                                size: isDesktop ? 12 : 20,
-                                color: theme.colorScheme.primary,
+                              const SizedBox(width: 6),
+                              Icon(Icons.save_outlined, size: isDesktop ? 22 : 18),
+                            ],
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+
+                  if (message != null && transition == null)
+                    Positioned(
+                      bottom: isDesktop ? 0 : -5,
+                      right: 14,
+                      left: 14,
+                      child: _SwipeControlsRow(
+                        isDesktop: isDesktop,
+                        message: message!,
+                        player: player,
+                        isGenerating: isGenerating,
+                        showControlButtons:
+                            !isGenerating &&
+                            (lockMessageDate == null ||
+                                !message!.createdAt.isBefore(lockMessageDate!)),
+                        isAutoPlay: isAutoPlay,
+                        isRegenerationActive: isRegenerationActive,
+                        btnBgColor: btnBgColor,
+                        onPrev: onPrevSwipe != null ? () => onPrevSwipe!(message!.id) : null,
+                        onNext: onNextSwipe != null ? () => onNextSwipe!(message!.id) : null,
+                        onRegenerate: onRegenerate != null
+                            ? () => onRegenerate!(message!.id)
+                            : null,
+                        onEdit: onEditMessage,
+                        onPlayTTS: onPlayTTS,
+                      ),
+                    ),
+
+                  if (isShowInput && imageFile != null)
+                    Positioned(
+                      bottom: 0,
+                      right: isDesktop ? null : -6,
+                      left: isDesktop ? -10 : null,
+                      child: Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            height: 110,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.25),
+                                  blurRadius: 3,
+                                  spreadRadius: 3,
+                                  offset: const Offset(1, -1),
+                                ),
+                              ],
+                            ),
+                            clipBehavior: Clip.antiAlias,
+                            child: Image.file(imageFile!, fit: BoxFit.contain),
+                          ),
+
+                          Positioned(
+                            top: isDesktop ? -6 : -10,
+                            right: isDesktop ? -6 : null,
+                            left: isDesktop ? null : -10,
+                            child: InkWell(
+                              onTap: onResetImage,
+                              child: Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  color: Colors.black87.withValues(alpha: .5),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  Icons.close,
+                                  size: isDesktop ? 12 : 20,
+                                  color: theme.colorScheme.primary,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
 
-        if (isDesktop)
-          const SizedBox(height: 8),
+        if (isDesktop) const SizedBox(height: 8),
 
         if (isShowInput)
           Container(
@@ -359,89 +370,92 @@ class NovelBottomHud extends StatelessWidget {
                   )
                 : null,
             color: isDesktop ? null : inputBgColor,
-            child: Row(
-              children: [
-                IconButton(
-                  tooltip: !actionsAvailable || isRecording
-                      ? loc.empty
-                      : (status.visionAvailable ? loc.attachImage : loc.visionUnavailable),
-                  icon: Icon(Icons.attach_file, color: theme.hintColor, size: 22),
-                  onPressed: !actionsAvailable || isRecording || !status.visionAvailable
-                      ? null
-                      : onPickImage,
-                ),
-                SizedBox(width: isDesktop ? 8 : 2),
-                Expanded(
-                  child: Shortcuts(
-                    shortcuts: <ShortcutActivator, Intent>{
-                      const SingleActivator(
-                        LogicalKeyboardKey.enter,
-                        shift: false,
-                        control: false,
-                        alt: false,
-                      ): const SendMessageIntent(),
-                    },
-                    child: Actions(
-                      actions: <Type, Action<Intent>>{
-                        SendMessageIntent: CallbackAction<SendMessageIntent>(
-                          onInvoke: (SendMessageIntent intent) {
-                            if (actionsAvailable) onSend();
-                            return null;
-                          },
-                        ),
+            child: SafeArea(
+              top: false,
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: !actionsAvailable || isRecording
+                        ? loc.empty
+                        : (status.visionAvailable ? loc.attachImage : loc.visionUnavailable),
+                    icon: Icon(Icons.attach_file, color: theme.hintColor, size: 22),
+                    onPressed: !actionsAvailable || isRecording || !status.visionAvailable
+                        ? null
+                        : onPickImage,
+                  ),
+                  SizedBox(width: isDesktop ? 8 : 2),
+                  Expanded(
+                    child: Shortcuts(
+                      shortcuts: <ShortcutActivator, Intent>{
+                        const SingleActivator(
+                          LogicalKeyboardKey.enter,
+                          shift: false,
+                          control: false,
+                          alt: false,
+                        ): const SendMessageIntent(),
                       },
-                      child: TextField(
-                        enabled: actionsAvailable && !isRecording,
-                        keyboardType: TextInputType.multiline,
-                        controller: textController,
-                        minLines: 1,
-                        maxLines: 3,
-                        decoration: InputDecoration(
-                          hintText: !chatAvailable
-                              ? loc.chatUnavailable
-                              : transition == null
-                              ? (isRecording
-                                    ? loc.recordingProcess
-                                    : (isGenerating ? loc.characterTyping : loc.writeSomething))
-                              : loc.transitionHint,
-                          fillColor: theme.cardColor,
-                          filled: true,
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(isDesktop ? 20 : 12)),
-                            borderSide: BorderSide.none,
+                      child: Actions(
+                        actions: <Type, Action<Intent>>{
+                          SendMessageIntent: CallbackAction<SendMessageIntent>(
+                            onInvoke: (SendMessageIntent intent) {
+                              if (actionsAvailable) onSend();
+                              return null;
+                            },
                           ),
-                          contentPadding: isDesktop
-                              ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
-                              : const EdgeInsets.all(6),
+                        },
+                        child: TextField(
+                          enabled: actionsAvailable && !isRecording,
+                          keyboardType: TextInputType.multiline,
+                          controller: textController,
+                          minLines: 1,
+                          maxLines: 3,
+                          decoration: InputDecoration(
+                            hintText: !chatAvailable
+                                ? loc.chatUnavailable
+                                : transition == null
+                                ? (isRecording
+                                      ? loc.recordingProcess
+                                      : (isGenerating ? loc.characterTyping : loc.writeSomething))
+                                : loc.transitionHint,
+                            fillColor: theme.cardColor,
+                            filled: true,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.all(Radius.circular(isDesktop ? 20 : 12)),
+                              borderSide: BorderSide.none,
+                            ),
+                            contentPadding: isDesktop
+                                ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6)
+                                : const EdgeInsets.all(6),
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                SizedBox(width: isDesktop ? 8 : 2),
-                IconButton(
-                  icon: Icon(
-                    (textController.text.isNotEmpty || onRecord == null) && !isRecording
-                        ? Icons.send
-                        : isRecording
-                        ? Icons.stop
-                        : Icons.mic,
-                    color: (!actionsAvailable) && !isRecording
-                        ? theme.hintColor
-                        : theme.colorScheme.primary,
-                  ),
-                  onPressed: (!actionsAvailable) && !isRecording
-                      ? null
-                      : () {
-                          final handler =
-                              onRecord != null && (isRecording || textController.text.isEmpty)
-                              ? onRecord
-                              : (textController.text.isNotEmpty ? onSend : null);
+                  SizedBox(width: isDesktop ? 8 : 2),
+                  IconButton(
+                    icon: Icon(
+                      (textController.text.isNotEmpty || onRecord == null) && !isRecording
+                          ? Icons.send
+                          : isRecording
+                          ? Icons.stop
+                          : Icons.mic,
+                      color: (!actionsAvailable) && !isRecording
+                          ? theme.hintColor
+                          : theme.colorScheme.primary,
+                    ),
+                    onPressed: (!actionsAvailable) && !isRecording
+                        ? null
+                        : () {
+                            final handler =
+                                onRecord != null && (isRecording || textController.text.isEmpty)
+                                ? onRecord
+                                : (textController.text.isNotEmpty ? onSend : null);
 
-                          handler?.call();
-                        },
-                ),
-              ],
+                            handler?.call();
+                          },
+                  ),
+                ],
+              ),
             ),
           ),
       ],

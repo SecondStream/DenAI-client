@@ -152,22 +152,6 @@ class _NovelScreenState extends State<NovelScreen> {
                   style: const TextStyle(shadows: [Shadow(blurRadius: 8, color: Colors.black87)]),
                 ),
                 actions: [
-                  if (_ttsPlayerService != null)
-                    IconButton.filledTonal(
-                      tooltip: actionsAvailable ? loc.voiceSettingsHint : loc.empty,
-                      icon: const Icon(Icons.record_voice_over_outlined),
-                      onPressed: state.isAiTyping
-                          ? null
-                          : () => _showVoiceSettings(context, loc, theme),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.indigo.shade400,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                        minimumSize: Size.zero,
-                        iconSize: 22,
-                      ),
-                    ),
-                  const SizedBox(width: 8),
                   if (state.isWithInvitedChar)
                     ElevatedButton.icon(
                       onPressed: actionsAvailable
@@ -204,150 +188,167 @@ class _NovelScreenState extends State<NovelScreen> {
                       iconSize: 22,
                     ),
                   ),
+                  const SizedBox(width: 8),
+                  if (_ttsPlayerService != null)
+                    IconButton.filledTonal(
+                      tooltip: actionsAvailable ? loc.voiceSettingsHint : loc.empty,
+                      icon: const Icon(Icons.record_voice_over_outlined),
+                      onPressed: state.isAiTyping
+                          ? null
+                          : () => _showVoiceSettings(context, loc, theme),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.indigo.shade400,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        minimumSize: Size.zero,
+                        iconSize: 22,
+                      ),
+                    ),
                 ],
               ),
-              body: SafeArea(
-                top: false,
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final isShowAvatar =
-                        sprite == null && char != null && char.type != CharType.novelNarrator;
-                    final hudHeight = isDesktop
-                        ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0) +
-                              (isShowAvatar ? 290 : 0)
-                        : (constraints.maxHeight * 0.55).clamp(300.0, 550.0) +
-                              (isShowAvatar ? 140 : 0);
+              body: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isShowAvatar =
+                      sprite == null && char != null && char.type != CharType.novelNarrator;
+                  final hudHeight = isDesktop
+                      ? (constraints.maxHeight * 0.4).clamp(250.0, 450.0) + (isShowAvatar ? 290 : 0)
+                      : (constraints.maxHeight * 0.55).clamp(300.0, 550.0) +
+                            (isShowAvatar ? 140 : 0);
 
-                    return Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        // if (locationBg != null)
-                        //   Image(image: locationBg, fit: BoxFit.cover, gaplessPlayback: true),
+                  return Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      // if (locationBg != null)
+                      //   Image(image: locationBg, fit: BoxFit.cover, gaplessPlayback: true),
 
-                        if (char != null && char.type != CharType.novelNarrator && sprite != null)
-                          Positioned(
-                            left: 0,
-                            right: 0,
-                            bottom: 0,
-                            height: math.min(constraints.maxHeight * 0.9, 1040.0),
-                            child: AnimatedOpacity(
-                              opacity: transition == null ? 1.0 : 0.0,
-                              duration: const Duration(milliseconds: 250),
-                              child: ClipRect(
-                                child: OverflowBox(
-                                  maxWidth: double.infinity,
-                                  alignment: Alignment.bottomCenter,
-                                  child: TweenAnimationBuilder<double>(
-                                    tween: Tween<double>(end: isCharacterThinking ? 0.45 : 0.0),
-                                    duration: const Duration(milliseconds: 250),
-                                    curve: Curves.easeInOut,
-                                    builder: (context, alpha, child) {
-                                      return ColorFiltered(
-                                        colorFilter: ColorFilter.mode(
-                                          Colors.black.withValues(alpha: alpha),
-                                          BlendMode.srcATop,
-                                        ),
-                                        child: child,
-                                      );
-                                    },
-                                    child: Image(
-                                      image: FileImage(File(sprite)),
-                                      fit: BoxFit.fitHeight,
-                                      alignment: Alignment.bottomCenter,
-                                      gaplessPlayback: true,
-                                    ),
+                      if (char != null && char.type != CharType.novelNarrator && sprite != null)
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: math.min(constraints.maxHeight * 0.9, 1040.0),
+                          child: AnimatedOpacity(
+                            opacity: transition == null ? 1.0 : 0.0,
+                            duration: const Duration(milliseconds: 250),
+                            child: ClipRect(
+                              child: OverflowBox(
+                                maxWidth: double.infinity,
+                                alignment: Alignment.bottomCenter,
+                                child: TweenAnimationBuilder<double>(
+                                  tween: Tween<double>(end: isCharacterThinking ? 0.45 : 0.0),
+                                  duration: const Duration(milliseconds: 250),
+                                  curve: Curves.easeInOut,
+                                  builder: (context, alpha, child) {
+                                    return ColorFiltered(
+                                      colorFilter: ColorFilter.mode(
+                                        Colors.black.withValues(alpha: alpha),
+                                        BlendMode.srcATop,
+                                      ),
+                                      child: child,
+                                    );
+                                  },
+                                  child: Image(
+                                    image: FileImage(File(sprite)),
+                                    fit: BoxFit.fitHeight,
+                                    alignment: Alignment.bottomCenter,
+                                    gaplessPlayback: true,
                                   ),
                                 ),
                               ),
                             ),
                           ),
-                        Align(
-                          alignment: Alignment.bottomCenter,
-                          child: SizedBox(
-                            height: hudHeight,
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(isDesktop ? 16 : 0, 0, isDesktop ? 16 : 0, isDesktop ? 12 : 0),
-                              child: NovelBottomHud(
-                                message: message,
-                                character: state.char,
-                                lockMessageDate: state.lockMessageDate,
-                                textController: _messageController,
-                                player: _ttsPlayerService,
-                                transition: transition,
-                                isGenerating: state.isAiTyping,
-                                isShowInput: state.chatId != null,
-                                isShowAvatar: isShowAvatar,
-                                isCharacterThinking: isCharacterThinking,
-                                isRegenerationActive: isRegenerationActive,
-                                isRecording: _audioRecordTool?.isRecording ?? false,
-                                chatAvailable: status.chatAvailable,
-                                imageFile: state.selectedImageFile,
-                                onSend: () {
-                                  if (state.isRecognizing || !actionsAvailable) return;
-                                  _sendMessage(context);
-                                },
-                                onRecord: _ttsPlayerService != null && !state.isRecognizing
-                                    ? () => _recording(context)
-                                    : null,
-                                onEditMessage: message != null
-                                    ? () => _showEditMessageDialog(context, loc, message, isDesktop)
-                                    : null,
-                                onPrevSwipe: (messageId) {
-                                  context.read<NovelBloc>().add(
-                                    SwitchMessageBranchEvent(
-                                      messageId: messageId,
-                                      direction: MessageDirection.left,
-                                    ),
-                                  );
-                                },
-                                onNextSwipe: (messageId) {
-                                  context.read<NovelBloc>().add(
-                                    SwitchMessageBranchEvent(
-                                      messageId: messageId,
-                                      direction: MessageDirection.right,
-                                    ),
-                                  );
-                                },
-                                onRegenerate: (messageId) {
-                                  context.read<NovelBloc>().add(
-                                    RegenerateLastAiMessageEvent(
-                                      messageId,
-                                      loc.locale.languageCode,
-                                      AppStatus.of(context).embeddingsAvailable,
-                                    ),
-                                  );
-                                },
-                                onPickImage: () => _pickImage(context),
-                                onResetImage: () => _resetImage(context),
-                                onPlayTTS: message != null && _ttsPlayerService != null
-                                    ? (id) {
-                                        if (state.voice != null) {
-                                          final player = _ttsPlayerService;
-                                          if (player != null) {
-                                            if (player.activeMessageId.value == null ||
-                                                player.activeMessageId.value! != id) {
-                                              _ttsPlayerService?.playMessage(
-                                                messageId: message.id,
-                                                fullText: message.content,
-                                                voice: state.voice!,
-                                              );
-                                            } else {
-                                              player.stop();
-                                            }
+                        ),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: SizedBox(
+                          height: hudHeight,
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              isDesktop ? 16 : 0,
+                              0,
+                              isDesktop ? 16 : 0,
+                              isDesktop ? 12 : 0,
+                            ),
+                            child: NovelBottomHud(
+                              message: message,
+                              character: state.char,
+                              lockMessageDate: state.lockMessageDate,
+                              textController: _messageController,
+                              player: _ttsPlayerService,
+                              transition: transition,
+                              isGenerating: state.isAiTyping,
+                              isShowInput: state.chatId != null,
+                              isShowAvatar: isShowAvatar,
+                              isCharacterThinking: isCharacterThinking,
+                              isRegenerationActive: isRegenerationActive,
+                              isRecording: _audioRecordTool?.isRecording ?? false,
+                              chatAvailable: status.chatAvailable,
+                              imageFile: state.selectedImageFile,
+                              onSend: () {
+                                if (state.isRecognizing || !actionsAvailable) return;
+                                _sendMessage(context);
+                              },
+                              onRecord: _ttsPlayerService != null && !state.isRecognizing
+                                  ? () => _recording(context)
+                                  : null,
+                              onEditMessage: message != null
+                                  ? () => _showEditMessageDialog(context, loc, message, isDesktop)
+                                  : null,
+                              onPrevSwipe: (messageId) {
+                                context.read<NovelBloc>().add(
+                                  SwitchMessageBranchEvent(
+                                    messageId: messageId,
+                                    direction: MessageDirection.left,
+                                  ),
+                                );
+                              },
+                              onNextSwipe: (messageId) {
+                                context.read<NovelBloc>().add(
+                                  SwitchMessageBranchEvent(
+                                    messageId: messageId,
+                                    direction: MessageDirection.right,
+                                  ),
+                                );
+                              },
+                              onRegenerate: (messageId) {
+                                context.read<NovelBloc>().add(
+                                  RegenerateLastAiMessageEvent(
+                                    messageId,
+                                    loc.locale.languageCode,
+                                    AppStatus.of(context).embeddingsAvailable,
+                                  ),
+                                );
+                              },
+                              onPickImage: () => _pickImage(context),
+                              onResetImage: () => _resetImage(context),
+                              onPlayTTS: message != null && _ttsPlayerService != null
+                                  ? (id) {
+                                      if (state.voice != null) {
+                                        final player = _ttsPlayerService;
+                                        if (player != null) {
+                                          if (player.activeMessageId.value == null ||
+                                              player.activeMessageId.value! != id) {
+                                            _ttsPlayerService?.playMessage(
+                                              messageId: message.id,
+                                              fullText: message.content,
+                                              voice: state.voice!,
+                                            );
+                                          } else {
+                                            player.stop();
                                           }
-                                        } else {
-                                          _showVoiceSettings(context, loc, theme);
                                         }
+                                      } else {
+                                        _showVoiceSettings(context, loc, theme);
                                       }
-                                    : null,
-                              ),
+                                    }
+                                  : null,
                             ),
                           ),
                         ),
-                      ],
-                    );
-                  },
-                ),
+                      ),
+                    ],
+                  );
+                },
               ),
             );
           }
